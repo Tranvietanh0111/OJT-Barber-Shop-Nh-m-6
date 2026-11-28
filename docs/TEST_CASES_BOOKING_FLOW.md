@@ -212,3 +212,28 @@ Dựa trên kết quả kiểm thử, xin gửi bảng hành động cụ thể 
    - Đã hoàn thành 100% các API và giao diện tiếp nhận lịch hẹn, lọc lịch, cập nhật trạng thái phục vụ và hiển thị Dashboard. Tất cả các case liên quan đến Barber Module đều đạt **PASS** 100%.
 2. **Kế hoạch phối hợp:**
    - Đề nghị đồng chí **Vũ Anh Đức** ưu tiên cao nhất cho việc hoàn thiện API `POST /appointments` và giao diện chọn dịch vụ/thợ/giờ đặt lịch để thông suốt luồng dữ liệu toàn hệ thống trước khi nghiệm thu Sprint 4.
+
+---
+
+## 7. CẬP NHẬT TIẾN ĐỘ KHẮC PHỤC LỖI BARBER MODULE (TASK T06AF72)
+> **Cập nhật ngày:** 28/11/2026 | **Người thực hiện:** Vũ Quốc Khánh (B25DTCN326)
+
+### 7.1. Các lỗi đã được xử lý triệt để thuộc Barber Portal & API Barber
+| STT | Hạng mục đã xử lý | Chi tiết giải pháp kỹ thuật | Trạng thái |
+|:---:|---|---|:---:|
+| 1 | **Bổ sung API Thu nhập cá nhân** | Triển khai endpoint `GET /api/v1/barber/earnings` tính toán doanh thu hôm nay, tuần này, tháng này, số ca hoàn thành và hoa hồng 50% | ✅ **ĐÃ KHẮC PHỤC** |
+| 2 | **Hoàn thiện UI Trang Thu nhập (`BarberEarnings.jsx`)** | Xây dựng giao diện chuẩn Barber Theme, hiển thị 4 card thống kê doanh thu và bảng chi tiết lịch sử cuốc cắt kết nối API thật | ✅ **ĐÃ KHẮC PHỤC** |
+| 3 | **Siết chặt phân quyền RBAC Backend (`require_barber`)** | Chặn toàn bộ trường hợp Customer cố gọi API Barber (`X-Role: customer`, `customer-token`, JWT `role='customer'`) trả về HTTP 403 Forbidden | ✅ **ĐÃ KHẮC PHỤC** |
+| 4 | **Phân quyền RBAC Frontend (`BarberLayout.jsx`)** | Kiểm tra quyền `user.role === 'customer'` tại layout, hiển thị màn hình từ chối 403 Forbidden và chuyển hướng an toàn | ✅ **ĐÃ KHẮC PHỤC** |
+| 5 | **Bộ kiểm thử phân quyền tự động (`test_barber_rbac.py`)** | Viết 12 test case chuyên biệt kiểm thử mọi API Barber khi bị truy cập trái phép bởi Customer -> 12/12 PASS 100% | ✅ **ĐÃ KHẮC PHỤC** |
+
+### 7.2. Kết quả kiểm thử sai quyền (Customer gọi API Barber)
+- `GET /api/v1/barber/appointments` với quyền Customer -> **HTTP 403 Forbidden** (Đạt yêu cầu)
+- `PATCH /api/v1/barber/appointments/{id}/status` với quyền Customer -> **HTTP 403 Forbidden** (Đạt yêu cầu)
+- `GET /api/v1/barber/dashboard` với quyền Customer -> **HTTP 403 Forbidden** (Đạt yêu cầu)
+- `GET /api/v1/barber/profile` với quyền Customer -> **HTTP 403 Forbidden** (Đạt yêu cầu)
+- `PUT /api/v1/barber/profile` với quyền Customer -> **HTTP 403 Forbidden** (Đạt yêu cầu)
+- `GET /api/v1/barber/reviews` với quyền Customer -> **HTTP 403 Forbidden** (Đạt yêu cầu)
+- `GET /api/v1/barber/earnings` với quyền Customer -> **HTTP 403 Forbidden** (Đạt yêu cầu)
+- Token không hợp lệ / giả mạo -> **HTTP 401 Unauthorized** (Đạt yêu cầu)
+

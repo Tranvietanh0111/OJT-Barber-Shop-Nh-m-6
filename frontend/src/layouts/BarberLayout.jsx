@@ -15,6 +15,31 @@ export default function BarberLayout() {
     navigate("/login");
   };
 
+  // Kiểm tra phân quyền RBAC: Nếu tài khoản là Customer -> Chặn truy cập Barber Portal
+  if (user && user.role === "customer") {
+    return (
+      <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "var(--bg-main)", padding: "20px" }}>
+        <div className="card" style={{ maxWidth: "500px", textAlign: "center", padding: "40px 32px", border: "1px solid #ef4444" }}>
+          <div style={{ fontSize: "56px", marginBottom: "16px" }}>🚫</div>
+          <h2 style={{ color: "#ef4444", fontSize: "22px", fontWeight: "800", marginBottom: "12px" }}>
+            403 - Quyền truy cập bị từ chối
+          </h2>
+          <p style={{ color: "var(--text-secondary)", fontSize: "15px", lineHeight: "1.6", marginBottom: "24px" }}>
+            Tài khoản <strong>{user.full_name || user.email}</strong> mang vai trò <strong>Khách hàng (Customer)</strong>. Bạn không có quyền truy cập vào Cổng công việc dành cho Barber (Barber Portal).
+          </p>
+          <div style={{ display: "flex", gap: "12px", justifyContent: "center" }}>
+            <Link to="/" className="btn btn-primary btn-md">
+              Về trang chủ khách hàng
+            </Link>
+            <button onClick={handleLogout} className="btn btn-secondary btn-md">
+              Đăng nhập tài khoản khác
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="dashboard-wrapper">
       {/* Sidebar Barber */}

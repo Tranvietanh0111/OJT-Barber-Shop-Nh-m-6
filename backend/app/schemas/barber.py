@@ -175,3 +175,23 @@ class BarberReviewsOut(BaseModel):
     total: int = 0
     average: float = 5.0
     distribution: List[BarberReviewStarCount] = Field(default_factory=list)
+
+
+class BarberEarningsHistoryItem(BaseModel):
+    id: int
+    date: str
+    time: str
+    customer_name: str
+    service_name: str
+    total_price: float
+    commission: float
+
+
+class BarberEarningsOut(BaseModel):
+    today_earnings: float = 0.0
+    weekly_earnings: float = 0.0
+    monthly_earnings: float = 0.0
+    completed_cuts: int = 0
+    commission_rate: int = 50
+    history: List[BarberEarningsHistoryItem] = Field(default_factory=list)
+
