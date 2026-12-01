@@ -1,13 +1,17 @@
-"""Router `auth` – Xác thực Đăng ký, Đăng nhập, Kiểm tra email, Quên mật khẩu (/api/v1/auth)."""
+"""Router `auth` – Xác thực Đăng ký, Đăng nhập, Kiểm tra email, Quên mật khẩu (lưu MySQL bảng `users`)."""
 from datetime import datetime
-from typing import Any, Dict, List
+from typing import Any, Dict
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
+from sqlalchemy import func
+from sqlalchemy.orm import Session
 
+from app.core.database import get_db
 from app.core.deps import get_current_user
 from app.core.security import create_access_token, hash_password, verify_password
-from app.routers import admin_users
+from app.core.seed import ensure_roles
+from app.models.user import User
 from app.utils.response import error, success
 
 router = APIRouter(prefix="/auth", tags=["Authentication (Xác thực)"])
@@ -29,68 +33,41 @@ class ForgotPasswordRequest(BaseModel):
     email: str = Field(..., min_length=5, description="Email đã đăng ký")
 
 
-# Kho tài khoản xác thực (đồng bộ sẵn 3 tài khoản demo của hệ thống)
-AUTH_ACCOUNTS: List[Dict[str, Any]] = [
-    {
-        "id": 1,
-        "full_name": "Trần Văn Thắng",
-        "email": "admin@example.com",
-        "phone": "0901234567",
-        "role": "admin",
-        "status": "active",
-        "password_hash": hash_password("123456"),
-    },
-    {
-        "id": 2,
-        "full_name": "Nguyễn Hoàng Nam",
-        "email": "barber@example.com",
-        "phone": "0912345678",
-        "role": "barber",
-        "status": "active",
-        "password_hash": hash_password("123456"),
-    },
-    {
-        "id": 4,
-        "full_name": "Hoàng Gia Huy",
-        "email": "customer@example.com",
-        "phone": "0987654321",
-        "role": "customer",
-        "status": "active",
-        "password_hash": hash_password("123456"),
-    },
-]
-
-
-def _find_by_email(email: str):
-    target = email.strip().lower()
-    for acc in AUTH_ACCOUNTS:
-        if acc["email"].lower() == target:
-            return acc
-    return None
+def _unique_username(db: Session, email: str) -> str:
+    base = (email.split("@")[0] if "@" in email else email).strip().lower() or "user"
+    base = "".join(ch for ch in base if ch.isalnum() or ch in ("_", "."))[:60] or "user"
+    candidate = base
+    suffix = 1
+    while db.query(User).filter(User.username == candidate).first() is not None:
+        candidate = f"{base}_{suffix}"
+        suffix += 1
+    return candidate
 
 
 @router.post("/login")
-def login(payload: LoginRequest):
-    """Đăng nhập và trả về JWT access_token + thông tin user."""
-    acc = _find_by_email(payload.email)
-    if not acc or not verify_password(payload.password, acc["password_hash"]):
+def login(payload: LoginRequest, db: Session = Depends(get_db)):
+    """Đăng nhập từ bảng `users` trên MySQL và trả về JWT access_token + thông tin user."""
+    clean_email = payload.email.strip().lower()
+    user = db.query(User).filter(func.lower(User.email) == clean_email).first()
+    if not user or not verify_password(payload.password, user.password_hash):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail=error("INVALID_CREDENTIALS", "Email hoặc mật khẩu không đúng."),
         )
-    if acc.get("status") == "locked":
+    if (user.status or "active").lower() == "locked":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail=error("ACCOUNT_LOCKED", "Tài khoản của bạn đang bị tạm khóa."),
         )
 
+    role_name = user.role.role_name.lower() if user.role and user.role.role_name else "customer"
     token = create_access_token(
         {
-            "sub": str(acc["id"]),
-            "id": acc["id"],
-            "email": acc["email"],
-            "full_name": acc["full_name"],
-            "role": acc["role"],
+            "sub": str(user.user_id),
+            "id": user.user_id,
+            "email": user.email,
+            "full_name": user.full_name or user.username,
+            "role": role_name,
         }
     )
     return success(
@@ -98,11 +75,11 @@ def login(payload: LoginRequest):
             "access_token": token,
             "token_type": "bearer",
             "user": {
-                "id": acc["id"],
-                "email": acc["email"],
-                "full_name": acc["full_name"],
-                "phone": acc["phone"],
-                "role": acc["role"],
+                "id": user.user_id,
+                "email": user.email,
+                "full_name": user.full_name or user.username,
+                "phone": user.phone or "",
+                "role": role_name,
             },
         },
         message="Đăng nhập thành công",
@@ -110,70 +87,62 @@ def login(payload: LoginRequest):
 
 
 @router.post("/register", status_code=status.HTTP_201_CREATED)
-def register(payload: RegisterRequest):
-    """Đăng ký tài khoản khách hàng mới và đồng bộ vào danh sách quản lý người dùng."""
-    email = payload.email.strip().lower()
-    if _find_by_email(email):
+def register(payload: RegisterRequest, db: Session = Depends(get_db)):
+    """Đăng ký tài khoản khách hàng mới và lưu vĩnh viễn vào bảng `users` trong MySQL."""
+    clean_email = payload.email.strip().lower()
+    if db.query(User).filter(func.lower(User.email) == clean_email).first():
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail=error("EMAIL_ALREADY_EXISTS", "Email này đã được đăng ký."),
         )
 
-    next_id = max((a["id"] for a in AUTH_ACCOUNTS), default=0) + 1
-    new_acc = {
-        "id": next_id,
-        "full_name": payload.full_name.strip(),
-        "email": email,
-        "phone": payload.phone.strip(),
-        "role": "customer",
-        "status": "active",
-        "password_hash": hash_password(payload.password),
-    }
-    AUTH_ACCOUNTS.append(new_acc)
-
-    # Đồng bộ sang USERS_DB của Admin nếu chưa tồn tại
-    if not any(u["email"].lower() == email for u in admin_users.USERS_DB):
-        usr_id = max((u["id"] for u in admin_users.USERS_DB), default=0) + 1
-        admin_users.USERS_DB.append(
-            {
-                "id": usr_id,
-                "code": f"USR-{usr_id:03d}",
-                "full_name": new_acc["full_name"],
-                "email": new_acc["email"],
-                "phone": new_acc["phone"],
-                "role": "customer",
-                "status": "active",
-                "created_at": datetime.now().strftime("%Y-%m-%d"),
-            }
-        )
+    roles = ensure_roles(db)
+    new_user = User(
+        username=_unique_username(db, clean_email),
+        password_hash=hash_password(payload.password),
+        full_name=payload.full_name.strip(),
+        email=clean_email,
+        phone=payload.phone.strip(),
+        role_id=roles["customer"].role_id,
+        status="active",
+        created_at=datetime.now(),
+    )
+    db.add(new_user)
+    db.commit()
+    db.refresh(new_user)
 
     return success(
-        data={"id": new_acc["id"], "email": new_acc["email"], "full_name": new_acc["full_name"]},
+        data={"id": new_user.user_id, "email": new_user.email, "full_name": new_user.full_name},
         message="Đăng ký tài khoản thành công",
     )
 
 
 @router.get("/check-email")
-def check_email(email: str = Query(..., min_length=3, description="Email cần kiểm tra")):
-    """Kiểm tra email còn khả dụng để đăng ký hay chưa."""
-    available = _find_by_email(email) is None
+def check_email(
+    email: str = Query(..., min_length=3, description="Email cần kiểm tra"),
+    db: Session = Depends(get_db),
+):
+    """Kiểm tra email còn khả dụng trong bảng `users` hay chưa."""
+    clean_email = email.strip().lower()
+    available = db.query(User).filter(func.lower(User.email) == clean_email).first() is None
     return success(
-        data={"email": email.strip().lower(), "available": available},
+        data={"email": clean_email, "available": available},
         message="Email có thể sử dụng" if available else "Email này đã được đăng ký",
     )
 
 
 @router.post("/forgot-password")
-def forgot_password(payload: ForgotPasswordRequest):
-    """Gửi yêu cầu đặt lại mật khẩu."""
-    acc = _find_by_email(payload.email)
-    if not acc:
+def forgot_password(payload: ForgotPasswordRequest, db: Session = Depends(get_db)):
+    """Gửi yêu cầu đặt lại mật khẩu cho email đã đăng ký."""
+    clean_email = payload.email.strip().lower()
+    user = db.query(User).filter(func.lower(User.email) == clean_email).first()
+    if not user:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=error("EMAIL_NOT_FOUND", "Email này chưa được đăng ký trong hệ thống."),
         )
     return success(
-        data={"email": acc["email"]},
+        data={"email": user.email},
         message="Đã gửi liên kết đặt lại mật khẩu tới email của bạn.",
     )
 

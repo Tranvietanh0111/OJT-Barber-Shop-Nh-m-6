@@ -1,11 +1,14 @@
-"""3. API Quản lý hóa đơn (Invoice Management API) – Phụ trách: Trần Văn Thắng."""
-from copy import deepcopy
+"""3. API Quản lý hóa đơn (Invoice Management API – lưu MySQL qua SQLAlchemy) – Phụ trách: Trần Văn Thắng."""
 from datetime import datetime
+import json
 from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
+from sqlalchemy.orm import Session
 
+from app.core.database import get_db
+from app.models.invoice import Invoice
 from app.routers.admin_users import require_admin
 from app.utils.response import error, success
 
@@ -14,10 +17,6 @@ router = APIRouter(tags=["Admin - 3. Quản lý hóa đơn"])
 VALID_PAYMENT_STATUSES = {"paid", "unpaid", "refunded"}
 VALID_PAYMENT_METHODS = {"cash", "transfer", "card"}
 
-
-# ============================================================================
-# SCHEMAS DỮ LIỆU HÓA ĐƠN
-# ============================================================================
 
 class InvoiceItemPayload(BaseModel):
     service_name: str = Field(..., description="Tên dịch vụ hoặc sản phẩm")
@@ -43,96 +42,32 @@ class InvoiceStatusPatchRequest(BaseModel):
     notes: Optional[str] = None
 
 
-# ============================================================================
-# DỮ LIỆU HÓA ĐƠN MẪU
-# ============================================================================
+def serialize_invoice(inv: Invoice) -> Dict[str, Any]:
+    created_dt = inv.created_at or datetime.now()
+    created_str = created_dt.strftime("%Y-%m-%d %H:%M")
+    try:
+        items = json.loads(inv.items_json) if inv.items_json else []
+    except Exception:
+        items = []
 
-INVOICES_DB: List[Dict[str, Any]] = [
-    {
-        "id": 1,
-        "invoice_code": "INV-2026-001",
-        "appointment_code": "BK-2026-101",
-        "customer_name": "Hoàng Gia Huy",
-        "customer_phone": "0987654321",
-        "barber_name": "Nguyễn Hoàng Nam",
-        "created_at": "2026-11-14 10:25",
-        "date": "2026-11-14",
-        "payment_method": "transfer",
-        "payment_status": "paid",
-        "subtotal": 270000,
-        "discount": 20000,
-        "total": 250000,
-        "notes": "Thanh toán chuyển khoản VietQR",
-        "items": [
-            {"service_name": "Combo Đế Vương 7 Bước", "quantity": 1, "unit_price": 220000},
-            {"service_name": "Sáp vuốt tóc Volcanic Clay", "quantity": 1, "unit_price": 50000},
-        ],
-    },
-    {
-        "id": 2,
-        "invoice_code": "INV-2026-002",
-        "appointment_code": "BK-2026-102",
-        "customer_name": "Đặng Quang Vinh",
-        "customer_phone": "0978123456",
-        "barber_name": "Lê Minh Tuấn",
-        "created_at": "2026-11-14 12:10",
-        "date": "2026-11-14",
-        "payment_method": "card",
-        "payment_status": "paid",
-        "subtotal": 500000,
-        "discount": 50000,
-        "total": 450000,
-        "notes": "Giảm 50.000đ ưu đãi combo Uốn + Cắt",
-        "items": [
-            {"service_name": "Uốn Định Hình Hàn Quốc", "quantity": 1, "unit_price": 380000},
-            {"service_name": "Cắt Tóc Thương Gia", "quantity": 1, "unit_price": 120000},
-        ],
-    },
-    {
-        "id": 3,
-        "invoice_code": "INV-2026-003",
-        "appointment_code": "BK-2026-103",
-        "customer_name": "Vũ Đình Khoa",
-        "customer_phone": "0965432109",
-        "barber_name": "Phạm Quốc Bảo",
-        "created_at": "2026-11-14 14:45",
-        "date": "2026-11-14",
-        "payment_method": "cash",
-        "payment_status": "unpaid",
-        "subtotal": 200000,
-        "discount": 0,
-        "total": 200000,
-        "notes": "Khách chờ thanh toán tại quầy",
-        "items": [
-            {"service_name": "Cắt Tóc Thương Gia", "quantity": 1, "unit_price": 120000},
-            {"service_name": "Cạo Râu Khăn Nóng", "quantity": 1, "unit_price": 80000},
-        ],
-    },
-    {
-        "id": 4,
-        "invoice_code": "INV-2026-004",
-        "appointment_code": "BK-2026-092",
-        "customer_name": "Lương Thế Thành",
-        "customer_phone": "0918273645",
-        "barber_name": "Nguyễn Hoàng Nam",
-        "created_at": "2026-11-12 19:05",
-        "date": "2026-11-12",
-        "payment_method": "transfer",
-        "payment_status": "refunded",
-        "subtotal": 380000,
-        "discount": 0,
-        "total": 380000,
-        "notes": "Hoàn tiền cọc do khách dời lịch",
-        "items": [
-            {"service_name": "Uốn Định Hình Hàn Quốc", "quantity": 1, "unit_price": 380000},
-        ],
-    },
-]
+    return {
+        "id": inv.invoice_id,
+        "invoice_code": inv.invoice_code or f"INV-2026-{inv.invoice_id:03d}",
+        "appointment_code": inv.appointment_code or f"BK-2026-{inv.appointment_id or inv.invoice_id}",
+        "customer_name": inv.customer_name or (inv.customer.full_name if inv.customer else "Khách hàng"),
+        "customer_phone": inv.customer_phone or (inv.customer.phone if inv.customer else ""),
+        "barber_name": inv.barber_name or "",
+        "created_at": created_str,
+        "date": created_dt.strftime("%Y-%m-%d"),
+        "payment_method": (inv.payment_method or "transfer").lower(),
+        "payment_status": (inv.payment_status or "unpaid").lower(),
+        "subtotal": int(round(float(inv.subtotal or inv.total_amount or 0))),
+        "discount": int(round(float(inv.discount or 0))),
+        "total": int(round(float(inv.total_amount or 0))),
+        "notes": inv.notes or "",
+        "items": items,
+    }
 
-
-# ============================================================================
-# CÁC ENDPOINT QUẢN LÝ HÓA ĐƠN (/api/v1/admin/invoices)
-# ============================================================================
 
 @router.get("/invoices")
 def list_invoices(
@@ -140,10 +75,12 @@ def list_invoices(
     payment_status: Optional[str] = Query(default=None, alias="status", description="paid | unpaid | refunded"),
     payment_method: Optional[str] = Query(default=None, description="cash | transfer | card"),
     date: Optional[str] = Query(default=None, description="Lọc theo ngày tạo (YYYY-MM-DD)"),
+    db: Session = Depends(get_db),
     _: Dict[str, Any] = Depends(require_admin),
 ):
-    """Lấy danh sách hóa đơn kèm bộ lọc và tổng hợp doanh thu hóa đơn."""
-    items = deepcopy(INVOICES_DB)
+    """Lấy danh sách hóa đơn từ MySQL kèm bộ lọc và tổng hợp doanh thu hóa đơn."""
+    all_invoices = [serialize_invoice(i) for i in db.query(Invoice).order_by(Invoice.invoice_id.desc()).all()]
+    items = list(all_invoices)
 
     if search:
         kw = search.strip().lower()
@@ -166,10 +103,10 @@ def list_invoices(
         items = [inv for inv in items if inv["date"] == date]
 
     summary = {
-        "total_invoices": len(INVOICES_DB),
-        "paid_amount": sum(i["total"] for i in INVOICES_DB if i["payment_status"] == "paid"),
-        "unpaid_amount": sum(i["total"] for i in INVOICES_DB if i["payment_status"] == "unpaid"),
-        "refunded_amount": sum(i["total"] for i in INVOICES_DB if i["payment_status"] == "refunded"),
+        "total_invoices": len(all_invoices),
+        "paid_amount": sum(i["total"] for i in all_invoices if i["payment_status"] == "paid"),
+        "unpaid_amount": sum(i["total"] for i in all_invoices if i["payment_status"] == "unpaid"),
+        "refunded_amount": sum(i["total"] for i in all_invoices if i["payment_status"] == "refunded"),
     }
 
     return success(
@@ -179,20 +116,28 @@ def list_invoices(
 
 
 @router.get("/invoices/{invoice_id}")
-def get_invoice_detail(invoice_id: int, _: Dict[str, Any] = Depends(require_admin)):
-    """Xem chi tiết một hóa đơn (bao gồm danh sách dịch vụ chi tiết)."""
-    for inv in INVOICES_DB:
-        if inv["id"] == invoice_id:
-            return success(data=inv, message="Lấy chi tiết hóa đơn thành công")
-    raise HTTPException(
-        status_code=status.HTTP_404_NOT_FOUND,
-        detail=error("INVOICE_NOT_FOUND", f"Không tìm thấy hóa đơn có ID={invoice_id}"),
-    )
+def get_invoice_detail(
+    invoice_id: int,
+    db: Session = Depends(get_db),
+    _: Dict[str, Any] = Depends(require_admin),
+):
+    """Xem chi tiết một hóa đơn."""
+    inv = db.query(Invoice).filter(Invoice.invoice_id == invoice_id).first()
+    if not inv:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=error("INVOICE_NOT_FOUND", f"Không tìm thấy hóa đơn có ID={invoice_id}"),
+        )
+    return success(data=serialize_invoice(inv), message="Lấy chi tiết hóa đơn thành công")
 
 
 @router.post("/invoices", status_code=status.HTTP_201_CREATED)
-def create_invoice(payload: InvoiceCreateRequest, _: Dict[str, Any] = Depends(require_admin)):
-    """Tạo hóa đơn thanh toán mới."""
+def create_invoice(
+    payload: InvoiceCreateRequest,
+    db: Session = Depends(get_db),
+    _: Dict[str, Any] = Depends(require_admin),
+):
+    """Tạo hóa đơn thanh toán mới và lưu vào bảng `invoices` trong MySQL."""
     p_status = payload.payment_status.strip().lower()
     if p_status not in VALID_PAYMENT_STATUSES:
         raise HTTPException(
@@ -210,37 +155,37 @@ def create_invoice(payload: InvoiceCreateRequest, _: Dict[str, Any] = Depends(re
     items_data = [item.model_dump() for item in payload.items]
     subtotal = sum(i["quantity"] * i["unit_price"] for i in items_data)
     total = max(0, subtotal - payload.discount)
-    next_id = max((inv["id"] for inv in INVOICES_DB), default=0) + 1
-    now_str = datetime.now().strftime("%Y-%m-%d %H:%M")
 
-    new_invoice = {
-        "id": next_id,
-        "invoice_code": f"INV-2026-{next_id:03d}",
-        "appointment_code": payload.appointment_code,
-        "customer_name": payload.customer_name.strip(),
-        "customer_phone": payload.customer_phone.strip(),
-        "barber_name": payload.barber_name.strip(),
-        "created_at": now_str,
-        "date": now_str.split(" ")[0],
-        "payment_method": p_method,
-        "payment_status": p_status,
-        "subtotal": subtotal,
-        "discount": payload.discount,
-        "total": total,
-        "notes": payload.notes or "",
-        "items": items_data,
-    }
-    INVOICES_DB.append(new_invoice)
-    return success(data=new_invoice, message="Tạo hóa đơn mới thành công")
+    inv = Invoice(
+        appointment_code=payload.appointment_code.strip(),
+        customer_name=payload.customer_name.strip(),
+        customer_phone=payload.customer_phone.strip(),
+        barber_name=payload.barber_name.strip(),
+        subtotal=subtotal,
+        discount=payload.discount,
+        total_amount=total,
+        payment_method=p_method,
+        payment_status=p_status,
+        notes=(payload.notes or "").strip(),
+        items_json=json.dumps(items_data, ensure_ascii=False),
+        created_at=datetime.now(),
+    )
+    db.add(inv)
+    db.flush()
+    inv.invoice_code = f"INV-2026-{inv.invoice_id:03d}"
+    db.commit()
+    db.refresh(inv)
+    return success(data=serialize_invoice(inv), message="Tạo hóa đơn mới thành công")
 
 
 @router.patch("/invoices/{invoice_id}/status")
 def update_invoice_status(
     invoice_id: int,
     payload: InvoiceStatusPatchRequest,
+    db: Session = Depends(get_db),
     _: Dict[str, Any] = Depends(require_admin),
 ):
-    """Cập nhật trạng thái thanh toán của hóa đơn."""
+    """Cập nhật trạng thái thanh toán của hóa đơn trong MySQL."""
     p_status = payload.payment_status.strip().lower()
     if p_status not in VALID_PAYMENT_STATUSES:
         raise HTTPException(
@@ -248,35 +193,44 @@ def update_invoice_status(
             detail=error("INVALID_PAYMENT_STATUS", "Trạng thái thanh toán chỉ nhận: paid, unpaid, refunded."),
         )
 
-    for inv in INVOICES_DB:
-        if inv["id"] == invoice_id:
-            inv["payment_status"] = p_status
-            if payload.payment_method:
-                method = payload.payment_method.strip().lower()
-                if method not in VALID_PAYMENT_METHODS:
-                    raise HTTPException(
-                        status_code=status.HTTP_400_BAD_REQUEST,
-                        detail=error("INVALID_PAYMENT_METHOD", "Phương thức thanh toán không hợp lệ."),
-                    )
-                inv["payment_method"] = method
-            if payload.notes is not None:
-                inv["notes"] = payload.notes
-            return success(data=inv, message="Cập nhật trạng thái hóa đơn thành công")
+    inv = db.query(Invoice).filter(Invoice.invoice_id == invoice_id).first()
+    if not inv:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=error("INVOICE_NOT_FOUND", f"Không tìm thấy hóa đơn có ID={invoice_id}"),
+        )
 
-    raise HTTPException(
-        status_code=status.HTTP_404_NOT_FOUND,
-        detail=error("INVOICE_NOT_FOUND", f"Không tìm thấy hóa đơn có ID={invoice_id}"),
-    )
+    inv.payment_status = p_status
+    if payload.payment_method:
+        method = payload.payment_method.strip().lower()
+        if method not in VALID_PAYMENT_METHODS:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=error("INVALID_PAYMENT_METHOD", "Phương thức thanh toán không hợp lệ."),
+            )
+        inv.payment_method = method
+    if payload.notes is not None:
+        inv.notes = payload.notes.strip()
+
+    db.commit()
+    db.refresh(inv)
+    return success(data=serialize_invoice(inv), message="Cập nhật trạng thái hóa đơn thành công")
 
 
 @router.delete("/invoices/{invoice_id}")
-def delete_invoice(invoice_id: int, _: Dict[str, Any] = Depends(require_admin)):
-    """Xóa hóa đơn theo ID."""
-    for idx, inv in enumerate(INVOICES_DB):
-        if inv["id"] == invoice_id:
-            deleted = INVOICES_DB.pop(idx)
-            return success(data=deleted, message="Xóa hóa đơn thành công")
-    raise HTTPException(
-        status_code=status.HTTP_404_NOT_FOUND,
-        detail=error("INVOICE_NOT_FOUND", f"Không tìm thấy hóa đơn có ID={invoice_id}"),
-    )
+def delete_invoice(
+    invoice_id: int,
+    db: Session = Depends(get_db),
+    _: Dict[str, Any] = Depends(require_admin),
+):
+    """Xóa hóa đơn khỏi MySQL theo ID."""
+    inv = db.query(Invoice).filter(Invoice.invoice_id == invoice_id).first()
+    if not inv:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=error("INVOICE_NOT_FOUND", f"Không tìm thấy hóa đơn có ID={invoice_id}"),
+        )
+    deleted_data = serialize_invoice(inv)
+    db.delete(inv)
+    db.commit()
+    return success(data=deleted_data, message="Xóa hóa đơn thành công")
