@@ -57,10 +57,7 @@ export function validateField(name, value, values = {}) {
     }
     case "password": {
       if (!value) return "Vui lòng nhập mật khẩu.";
-      if (value.length < 8) return "Mật khẩu phải có ít nhất 8 ký tự.";
-      if (!/[a-z]/.test(value)) return "Mật khẩu phải có chữ thường.";
-      if (!/[A-Z]/.test(value)) return "Mật khẩu phải có chữ hoa.";
-      if (!/\d/.test(value)) return "Mật khẩu phải có ít nhất 1 chữ số.";
+      if (value.length < 6) return "Mật khẩu phải có ít nhất 6 ký tự.";
       return "";
     }
     case "confirmPassword": {
@@ -77,10 +74,10 @@ export function validateField(name, value, values = {}) {
 
 export function passwordStrength(password) {
   let score = 0;
-  if (password.length >= 8) score++;
-  if (/[a-z]/.test(password) && /[A-Z]/.test(password)) score++;
-  if (/\d/.test(password)) score++;
-  if (/[^A-Za-z0-9]/.test(password)) score++;
+  if (password.length >= 6) score = 1;
+  if (password.length >= 10) score = 2;
+  if (password.length >= 14) score = 3;
+  if (/[^A-Za-z0-9]/.test(password)) score = Math.min(score + 1, 4);
   return score; // 0..4
 }
 
@@ -311,7 +308,7 @@ export default function RegisterForm() {
         <input
           {...inputProps("password")}
           type={showPassword ? "text" : "password"}
-          placeholder="Ít nhất 8 ký tự"
+          placeholder="Ít nhất 6 ký tự"
           autoComplete="new-password"
         />
         {values.password && (

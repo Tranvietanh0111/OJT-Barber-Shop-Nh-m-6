@@ -202,10 +202,8 @@ function validatePasswordForm(data) {
   }
   if (!data.newPass) {
     errors.newPass = "Vui lòng nhập mật khẩu mới.";
-  } else if (data.newPass.length < 8) {
-    errors.newPass = "Mật khẩu mới phải có ít nhất 8 ký tự.";
-  } else if (!/[a-z]/.test(data.newPass) || !/[A-Z]/.test(data.newPass) || !/\d/.test(data.newPass)) {
-    errors.newPass = "Mật khẩu mới cần gồm chữ thường, chữ hoa và ít nhất 1 chữ số.";
+  } else if (data.newPass.length < 6) {
+    errors.newPass = "Mật khẩu mới phải có ít nhất 6 ký tự.";
   } else if (data.oldPass && data.newPass === data.oldPass) {
     errors.newPass = "Mật khẩu mới không được trùng mật khẩu hiện tại.";
   }
