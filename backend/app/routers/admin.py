@@ -1,4 +1,4 @@
-"""Router tổng hợp phân hệ `admin` – Phụ trách: Trần Văn Thắng.
+"""Router tổng hợp phân hệ `admin`.
 
 Đã được tách thành 5 file riêng biệt cho từng chức năng để dễ đọc và quản lý:
 1. `admin_users.py`        : API Quản lý người dùng (/api/v1/admin/users)

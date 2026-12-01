@@ -1,4 +1,3 @@
-// Lịch làm việc Barber & Xem khung giờ trống theo ngày (/schedule)
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { appointmentsApi, barbersApi, formatDateVn } from "../admin/adminApi";

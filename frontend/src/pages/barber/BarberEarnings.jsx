@@ -1,4 +1,3 @@
-// Thu nhập & Hoa hồng của Barber (hoàn thiện từ stub – đồng bộ thiết kế BarberHub)
 import { useEffect, useMemo, useState } from "react";
 import { appointmentsApi, barbersApi, formatDateVn, formatVnd } from "../admin/adminApi";
 import "../admin/admin.css";

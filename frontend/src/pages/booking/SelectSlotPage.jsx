@@ -1,4 +1,3 @@
-// Đặt lịch hẹn – Bước 3: Chọn ngày & khung giờ trống (Khách vãng lai)
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { appointmentsApi, formatDateVn, formatVnd } from "../admin/adminApi";

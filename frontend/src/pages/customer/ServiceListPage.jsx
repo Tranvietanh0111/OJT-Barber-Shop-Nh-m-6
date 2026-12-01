@@ -1,5 +1,3 @@
-// Phụ trách: Lương Trọng Đạt - Customer Module
-// Route: /services (Danh sách bảng giá dịch vụ Barber & Salon - Tích hợp đầy đủ Giao diện, Tìm kiếm, Lọc & Phong cách Royal Gold)
 import { useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -90,7 +88,6 @@ export default function ServiceListPage() {
 
   return (
     <div className="cust-srv-list-wrap">
-      {/* Self-contained CSS styles for Service List Page */}
       <style>{`
         .cust-srv-list-wrap {
           max-width: 1240px;
@@ -106,7 +103,7 @@ export default function ServiceListPage() {
           align-items: flex-end;
           flex-wrap: wrap;
           gap: 16px;
-          border-bottom: 1px solid #232736;
+          border-bottom: 1px solid var(--border-medium);
           padding-bottom: 24px;
           margin-bottom: 32px;
         }
@@ -426,7 +423,6 @@ export default function ServiceListPage() {
         }
       `}</style>
 
-      {/* HEADER */}
       <div className="cust-header">
         <div>
           <span className="cust-header-tag">Bảng Giá Niêm Yết</span>
@@ -439,7 +435,6 @@ export default function ServiceListPage() {
         </Link>
       </div>
 
-      {/* SEARCH & FILTERS */}
       <div className="cust-filter-search-box">
         <div className="cust-filter-pills">
           {categories.map((cat) => (
@@ -465,7 +460,6 @@ export default function ServiceListPage() {
         </div>
       </div>
 
-      {/* SERVICES GRID OR EMPTY STATE */}
       {filteredServices.length === 0 ? (
         <div className="cust-empty-state">
           <div className="cust-empty-icon">✂️</div>
@@ -517,7 +511,6 @@ export default function ServiceListPage() {
         </div>
       )}
 
-      {/* COMMITMENTS / STANDARDS SECTION */}
       <div className="cust-standards-box">
         <div style={{ textAlign: "center", maxWidth: "600px", margin: "0 auto 28px" }}>
           <span className="cust-header-tag">Cam Kết Chất Lượng</span>

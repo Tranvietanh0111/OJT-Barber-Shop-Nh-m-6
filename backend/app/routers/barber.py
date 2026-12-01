@@ -1,14 +1,14 @@
-"""Router `barber` – Phụ trách: Vũ Quốc Khánh.
+"""Router `barber`.
 
 Cung cấp:
-1. API Công khai (Customer Module - Lương Trọng Đạt):
+1. API công khai cho khách hàng:
    - GET /api/v1/barbers: Danh sách Barber công khai kèm danh sách dịch vụ và điểm đánh giá.
    - GET /api/v1/barbers/{barber_id}: Chi tiết Barber công khai kèm đánh giá của khách hàng.
    - Hỗ trợ các alias: /api/v1/barber, /api/v1/barber/{barber_id}.
 2. API Hồ sơ cá nhân (Chỉ vai trò Barber):
    - GET /api/v1/barber/profile: Barber xem thông tin hồ sơ của chính mình.
    - PUT /api/v1/barber/profile: Barber cập nhật thông tin hồ sơ của chính mình.
-3. API Lịch hẹn của Barber (Task T06AF14 - Chỉ vai trò Barber):
+3. API lịch hẹn (chỉ dành cho Barber):
    - GET /api/v1/barber/appointments: Barber xem danh sách lịch hẹn của mình (lọc theo ngày/trạng thái).
    - PATCH /api/v1/barber/appointments/{appointment_id}/status: Barber đánh dấu xác nhận / đang phục vụ / hoàn thành / khách không đến.
 """
@@ -56,10 +56,7 @@ router = APIRouter(tags=["Thợ cắt tóc & Lịch hẹn (Barbers)"])
 bearer_scheme = HTTPBearer(auto_error=False)
 
 
-# ============================================================================
 # TIỆN ÍCH PHÂN QUYỀN VAI TRÒ BARBER (REQUIRE_BARBER)
-# ============================================================================
-
 def require_barber(
     credentials: Optional[HTTPAuthorizationCredentials] = Depends(bearer_scheme),
     x_role: Optional[str] = Header(
@@ -137,10 +134,7 @@ def require_barber(
     }
 
 
-# ============================================================================
 # CÁC HÀM TIỆN ÍCH DỮ LIỆU BARBER (HELPER FUNCTIONS)
-# ============================================================================
-
 def _parse_specialties(raw: Optional[str]) -> List[str]:
     if not raw:
         return ["Cắt tóc nam", "Fade / Undercut"]
@@ -281,10 +275,7 @@ def _build_appointment_out(db: Session, a: Appointment) -> BarberAppointmentOut:
     )
 
 
-# ============================================================================
 # 1. API CÔNG KHAI (PUBLIC / CUSTOMER - PHỤC VỤ TRANG KHÁCH HÀNG CỦA ĐẠT)
-# ============================================================================
-
 @router.get(
     "/barbers",
     response_model=BarberListOut,
@@ -371,10 +362,7 @@ def get_barber_alias(barber_id: int, db: Session = Depends(get_db)):
     return get_barber_public(barber_id=barber_id, db=db)
 
 
-# ============================================================================
 # 2. API HỒ SƠ BARBER (CHỈ VAI TRÒ BARBER – PHỤC VỤ TRANG HỒ SƠ CỦA KHÁNH)
-# ============================================================================
-
 @router.get(
     "/barber/profile",
     response_model=BarberProfileOut,
@@ -525,10 +513,7 @@ def update_my_barber_profile(
     )
 
 
-# ============================================================================
 # 3. API LỊCH HẸN BARBER (TASK T06AF14 – CHỈ VAI TRÒ BARBER)
-# ============================================================================
-
 @router.get(
     "/barber/appointments",
     response_model=BarberAppointmentListOut,

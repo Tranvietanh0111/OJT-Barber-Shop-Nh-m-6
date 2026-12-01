@@ -3,6 +3,7 @@ from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
@@ -51,6 +52,35 @@ def list_public_appointments(
     return success(data={"items": items, "total": len(items)}, message="Lấy danh sách lịch hẹn thành công")
 
 
+@router.get("/lookup")
+def lookup_public_appointments(
+    query: str = Query(..., min_length=3, description="Mã lịch hoặc số điện thoại chính xác"),
+    db: Session = Depends(get_db),
+):
+    """Khách vãng lai tra cứu lịch bằng mã lịch hoặc số điện thoại chính xác."""
+    lookup = query.strip()
+    if not lookup:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=error("VALIDATION_ERROR", "Nhập mã lịch hoặc số điện thoại để tra cứu."),
+        )
+    if lookup.startswith("#"):
+        lookup = lookup[1:]
+    if lookup.lower().startswith("bk-"):
+        query_filter = func.lower(Appointment.code) == lookup.lower()
+    else:
+        query_filter = Appointment.customer_phone == lookup
+
+    appointments = (
+        db.query(Appointment)
+        .filter(query_filter)
+        .order_by(Appointment.appointment_date.desc())
+        .all()
+    )
+    items = [serialize_appointment(item) for item in appointments]
+    return success(data={"items": items, "total": len(items)}, message="Tra cứu lịch hẹn thành công")
+
+
 @router.post("", status_code=status.HTTP_201_CREATED)
 def create_public_booking(payload: PublicBookingRequest, db: Session = Depends(get_db)):
     """Khách vãng lai hoặc khách hàng đặt lịch hẹn mới và lưu vào MySQL."""
@@ -82,13 +112,23 @@ def get_public_appointment(appointment_id: int, db: Session = Depends(get_db)):
 
 
 @router.patch("/{appointment_id}/cancel")
-def cancel_public_appointment(appointment_id: int, db: Session = Depends(get_db)):
+def cancel_public_appointment(
+    appointment_id: int,
+    phone: str = Query(..., min_length=8),
+    code: str = Query(..., min_length=3),
+    db: Session = Depends(get_db),
+):
     """Hủy lịch hẹn trong MySQL khi còn ở trạng thái pending hoặc confirmed."""
     item = db.query(Appointment).filter(Appointment.appointment_id == appointment_id).first()
     if not item:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=error("APPOINTMENT_NOT_FOUND", f"Không tìm thấy lịch hẹn có ID={appointment_id}"),
+        )
+    if item.code != code.strip() or item.customer_phone != phone.strip():
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=error("FORBIDDEN", "Mã lịch hoặc số điện thoại không khớp."),
         )
     if (item.status or "").lower() in ("completed", "cancelled"):
         raise HTTPException(

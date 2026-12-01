@@ -1,5 +1,3 @@
-// Phụ trách: Trần Văn Thắng
-// Quản lý lịch hẹn – Đầy đủ Thêm, Sửa, Duyệt/Từ chối/Hoàn thành/Hủy, Xóa, Lọc theo ngày & trạng thái
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { appointmentsApi, barbersApi, formatDateVn, formatVnd, servicesApi } from "./adminApi";
 import { AdminAlert, ConfirmDeleteModal } from "./AdminUiHelpers";
@@ -33,13 +31,11 @@ export default function AppointmentManagement() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
-  // Bộ lọc
   const [dateFilter, setDateFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [barberFilter, setBarberFilter] = useState("");
   const [search, setSearch] = useState("");
 
-  // Modal Thêm / Sửa & Xem chi tiết
   const [formModalOpen, setFormModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
@@ -413,7 +409,6 @@ export default function AppointmentManagement() {
         </div>
       </div>
 
-      {/* Modal Thêm / Sửa lịch hẹn */}
       {formModalOpen && (
         <div className="adm-modal-backdrop" onClick={() => !saving && setFormModalOpen(false)}>
           <div className="adm-modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
@@ -574,7 +569,6 @@ export default function AppointmentManagement() {
         </div>
       )}
 
-      {/* Modal Chi tiết lịch hẹn */}
       {detailItem && (
         <div className="adm-modal-backdrop" onClick={() => setDetailItem(null)}>
           <div className="adm-modal adm-modal-sm" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">

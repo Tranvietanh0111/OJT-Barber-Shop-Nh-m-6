@@ -1,5 +1,5 @@
-"""Model `role` – phụ trách: Đỗ Ngọc Dân. Thiết kế theo ERD trong docs/ERD.md."""
-from app.core.database import Base  # noqa: F401
+"""Model `role` theo thiết kế trong docs/ERD.md."""
+from app.core.database import Base
 from sqlalchemy import Column, Integer, String
 from sqlalchemy.orm import relationship
 

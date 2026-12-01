@@ -1,10 +1,10 @@
-"""Router `services` – Phụ trách: Vũ Quốc Khánh.
+"""Router `services`.
 
 Cung cấp:
 1. API công khai (Public):
    - GET /api/v1/services: Danh sách dịch vụ kèm bộ lọc (tên, giá, thời lượng) và sắp xếp.
    - GET /api/v1/services/{service_id}: Chi tiết dịch vụ công khai.
-2. API quản trị (Admin Only - yêu cầu quyền admin):
+2. API quản trị (yêu cầu quyền admin):
    - POST /api/v1/services: Thêm dịch vụ mới.
    - PUT /api/v1/services/{service_id}: Cập nhật thông tin dịch vụ.
    - DELETE /api/v1/services/{service_id}: Ẩn dịch vụ (soft-delete, is_active=False).
@@ -27,7 +27,6 @@ from app.schemas.service import (
     ServiceUpdate,
 )
 
-# Phân quyền Admin: Sử dụng dependency của Thiều Tiến Dũng / Trần Văn Thắng
 try:
     from app.routers.admin_users import require_admin
 except ImportError:
@@ -43,10 +42,7 @@ SORT_COLUMNS = {
 }
 
 
-# ============================================================================
 # 1. API CÔNG KHAI (CUSTOMER & PUBLIC)
-# ============================================================================
-
 @router.get(
     "",
     response_model=ServiceListOut,
@@ -73,7 +69,6 @@ def list_services(
     db: Session = Depends(get_db),
 ):
     """Lấy danh sách dịch vụ có lọc, tìm kiếm, sắp xếp và phân trang."""
-    # Kiểm tra tính hợp lệ của khoảng giá
     if isinstance(min_price, (int, float)) and isinstance(max_price, (int, float)):
         if min_price > max_price:
             raise HTTPException(
@@ -81,7 +76,6 @@ def list_services(
                 detail="Giá tối thiểu không được lớn hơn giá tối đa",
             )
 
-    # Kiểm tra tính hợp lệ của khoảng thời lượng
     if isinstance(min_duration, int) and isinstance(max_duration, int):
         if min_duration > max_duration:
             raise HTTPException(
@@ -91,21 +85,17 @@ def list_services(
 
     query = db.query(Service)
 
-    # Khách hàng chỉ xem dịch vụ đang hoạt động
     if not include_inactive:
         query = query.filter(Service.is_active.is_(True))
 
-    # Lọc theo từ khóa tên
     if search and isinstance(search, str) and search.strip():
         query = query.filter(Service.name.ilike(f"%{search.strip()}%"))
 
-    # Lọc theo khoảng giá
     if isinstance(min_price, (int, float)):
         query = query.filter(Service.price >= min_price)
     if isinstance(max_price, (int, float)):
         query = query.filter(Service.price <= max_price)
 
-    # Lọc theo khoảng thời lượng
     if isinstance(min_duration, int):
         query = query.filter(Service.duration >= min_duration)
     if isinstance(max_duration, int):
@@ -113,14 +103,12 @@ def list_services(
 
     total = query.count()
 
-    # Sắp xếp
     sort_col = sort_by if isinstance(sort_by, str) else "name"
     order_dir = order if isinstance(order, str) else "asc"
     column = SORT_COLUMNS.get(sort_col, Service.name)
     order_clause = column.desc() if order_dir == "desc" else column.asc()
     query = query.order_by(order_clause, Service.service_id.asc())
 
-    # Phân trang
     page_num = page if isinstance(page, int) else 1
     limit_num = limit if isinstance(limit, int) else 20
     items = query.offset((page_num - 1) * limit_num).limit(limit_num).all()
@@ -153,10 +141,7 @@ def get_service(
     return service
 
 
-# ============================================================================
 # 2. API QUẢN TRỊ (CHỈ ADMIN - PHỤC VỤ MÀN HÌNH QUẢN LÝ DỊCH VỤ CỦA THẮNG)
-# ============================================================================
-
 @router.post(
     "",
     response_model=ServiceOut,

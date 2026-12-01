@@ -1,4 +1,4 @@
-"""Model review – phụ trách: Đỗ Ngọc Dân.
+"""Model review.
 Thiết kế theo ERD trong docs/ERD.md.
 """
 
@@ -32,7 +32,6 @@ class Review(Base):
     comment = Column(Text)
     created_at = Column(DateTime, server_default=text("CURRENT_TIMESTAMP"))
 
-    # Relationships
     customer = relationship("User", back_populates="reviews")
     barber = relationship("Barber", back_populates="reviews")
     appointment = relationship("Appointment", back_populates="review")

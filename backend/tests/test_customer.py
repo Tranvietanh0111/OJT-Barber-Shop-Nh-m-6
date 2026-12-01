@@ -1,4 +1,4 @@
-"""Bộ unit test kiểm tra toàn diện API Khách hàng (Customer Module) – Phụ trách: Lương Trọng Đạt."""
+"""Kiểm thử API khách hàng."""
 from copy import deepcopy
 from datetime import datetime, timedelta, timezone
 
@@ -51,11 +51,7 @@ def _make_jwt(payload: dict) -> str:
     return jwt.encode(payload, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
 
 
-# ============================================================================
 # 1. KIỂM TRA PHÂN QUYỀN & XÁC THỰC CUSTOMER (require_customer)
-# ============================================================================
-
-
 def test_require_customer_default_and_header_switch():
     """Mặc định trả về khách hàng ID=4; truyền X-Customer-Id=5 trả về khách hàng 5."""
     c4 = require_customer(credentials=None, x_role="customer", x_customer_id=None)
@@ -135,11 +131,7 @@ def test_require_customer_not_found_and_locked():
     assert exc_locked.value.status_code == 403
 
 
-# ============================================================================
 # 2. HỒ SƠ KHÁCH HÀNG (/customer/profile)
-# ============================================================================
-
-
 def test_get_customer_profile_success():
     """Lấy hồ sơ khách hàng kèm thống kê cắt tóc, chi tiêu, barber ruột và đánh giá."""
     c4 = require_customer(credentials=None, x_role="customer", x_customer_id=4)
@@ -216,11 +208,7 @@ def test_update_customer_profile_validation_errors():
     assert exc_bday.value.status_code == 400
 
 
-# ============================================================================
 # 3. LỊCH SỬ ĐẶT LỊCH (/customer/bookings)
-# ============================================================================
-
-
 def test_list_customer_bookings_and_filters():
     """Khách hàng chỉ thấy lịch hẹn của chính mình, hỗ trợ lọc status, search và phân trang."""
     c4 = require_customer(credentials=None, x_role="customer", x_customer_id=4)
@@ -281,11 +269,7 @@ def test_get_customer_booking_detail_permissions():
     assert exc_not_found.value.status_code == 404
 
 
-# ============================================================================
 # 4. HÓA ĐƠN KHÁCH HÀNG (/customer/invoices)
-# ============================================================================
-
-
 def test_list_customer_invoices_and_filters():
     """Danh sách hóa đơn của khách hàng 4 kèm summary, lọc trạng thái/thanh toán và tìm kiếm."""
     c4 = require_customer(credentials=None, x_role="customer", x_customer_id=4)
@@ -358,11 +342,7 @@ def test_get_customer_invoice_detail_permissions():
     assert exc_not_found.value.status_code == 404
 
 
-# ============================================================================
 # 5. ĐÁNH GIÁ DỊCH VỤ (/customer/reviews)
-# ============================================================================
-
-
 def test_list_customer_reviews():
     """Danh sách đánh giá kèm điểm trung bình, phân bổ sao và lọc mine_only / rating."""
     c4 = require_customer(credentials=None, x_role="customer", x_customer_id=4)

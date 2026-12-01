@@ -1,4 +1,4 @@
-"""Bộ unit test kiểm tra toàn diện API Barber (Thợ cắt tóc & Hồ sơ cá nhân) – Phụ trách: Vũ Quốc Khánh."""
+"""Kiểm thử API Barber và hồ sơ cá nhân."""
 import pytest
 from datetime import datetime
 from fastapi import HTTPException
@@ -7,6 +7,7 @@ from sqlalchemy import func
 from app.core.database import Base, SessionLocal, engine
 from app.models.appointment import Appointment
 from app.models.barber import Barber
+from app.models.customer_profile import CustomerProfile
 from app.models.review import Review
 from app.models.role import Role
 from app.models.service import Service
@@ -42,6 +43,7 @@ def db_session():
     db.query(Appointment).delete()
     db.query(Barber).delete()
     db.query(Service).delete()
+    db.query(CustomerProfile).delete()
     db.query(User).delete()
     db.commit()
 

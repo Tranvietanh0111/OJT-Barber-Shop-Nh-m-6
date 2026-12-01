@@ -1,4 +1,4 @@
-"""Router `customer` – phụ trách: Lương Trọng Đạt.
+"""Router `customer`.
 
 Cung cấp các API cho phân hệ Khách hàng (/api/v1/customer):
 - GET  /customer/profile                : Lấy thông tin hồ sơ khách hàng
@@ -19,8 +19,16 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 import jwt
 from pydantic import BaseModel, Field
+from sqlalchemy.orm import Session
 
 from app.core.config import settings
+from app.core.database import get_db
+from app.models.appointment import Appointment
+from app.models.customer_profile import CustomerProfile
+from app.models.invoice import Invoice
+from app.models.review import Review
+from app.models.service import Service
+from app.models.user import User
 from app.utils.response import error, success
 
 router = APIRouter(prefix="/customer", tags=["customer"])
@@ -32,10 +40,7 @@ VALID_PAYMENT_METHODS = {"cash", "transfer", "card"}
 DEFAULT_CUSTOMER_ID = 4
 
 
-# ============================================================================
 # SCHEMAS DỮ LIỆU CUSTOMER
-# ============================================================================
-
 class CustomerProfileUpdateRequest(BaseModel):
     full_name: Optional[str] = Field(default=None, min_length=2, max_length=100, description="Họ và tên khách hàng")
     phone: Optional[str] = Field(default=None, min_length=8, max_length=20, description="Số điện thoại liên hệ")
@@ -45,7 +50,7 @@ class CustomerProfileUpdateRequest(BaseModel):
 
 
 class CustomerReviewCreateRequest(BaseModel):
-    appointment_id: Optional[int] = Field(default=None, ge=1, description="ID lịch hẹn đã hoàn thành")
+    appointment_id: int = Field(..., ge=1, description="ID lịch hẹn đã hoàn thành")
     barber_id: Optional[int] = Field(default=None, ge=1, description="ID thợ cắt tóc")
     barber_name: Optional[str] = Field(default=None, max_length=100, description="Tên thợ cắt tóc")
     service_id: Optional[int] = Field(default=None, ge=1, description="ID dịch vụ")
@@ -54,10 +59,7 @@ class CustomerReviewCreateRequest(BaseModel):
     comment: str = Field(..., min_length=3, max_length=1000, description="Nội dung đánh giá")
 
 
-# ============================================================================
 # DỮ LIỆU MẪU PHÂN HỆ KHÁCH HÀNG (ĐỒNG BỘ VỚI ADMIN & FRONTEND)
-# ============================================================================
-
 CUSTOMERS_DB: List[Dict[str, Any]] = [
     {
         "id": 4,
@@ -117,7 +119,7 @@ CUSTOMER_BOOKINGS_DB: List[Dict[str, Any]] = [
         "barber_id": 2,
         "barber_name": "Lê Minh Tuấn",
         "service_id": 3,
-        "service_name": "Uốn Xoăn Hàn Quốc / Fly / Texture",
+        "service_name": "Uốn Xoăn Hàn Quốc",
         "category": "Uốn Tóc Nam",
         "chair": "Ghế 02",
         "branch": "Hàng Bạc, Hoàn Kiếm, Hà Nội",
@@ -242,7 +244,7 @@ CUSTOMER_INVOICES_DB: List[Dict[str, Any]] = [
         "customer_name": "Hoàng Gia Huy",
         "barber_name": "Lê Minh Tuấn",
         "chair": "Ghế 02",
-        "service_name": "Uốn Xoăn Hàn Quốc / Fly / Texture",
+        "service_name": "Uốn Xoăn Hàn Quốc",
         "created_at": "2026-11-28 10:00",
         "date": "2026-11-28",
         "time": "10:00",
@@ -292,11 +294,27 @@ CUSTOMER_REVIEWS_DB: List[Dict[str, Any]] = [
 ]
 
 
-# ============================================================================
 # HÀM HỖ TRỢ & PHÂN QUYỀN CUSTOMER
-# ============================================================================
-
-def _find_customer(customer_id: int) -> Optional[Dict[str, Any]]:
+def _find_customer(customer_id: int, db: Optional[Session] = None) -> Optional[Dict[str, Any]]:
+    if db is not None:
+        user = db.query(User).filter(User.user_id == customer_id).first()
+        if user:
+            seeded = next((c for c in CUSTOMERS_DB if c["id"] == customer_id), None)
+            return {
+                "id": user.user_id,
+                "code": (seeded or {}).get("code", f"USR-{user.user_id:03d}"),
+                "username": user.username,
+                "full_name": user.full_name or user.username,
+                "email": user.email or "",
+                "phone": user.phone or "",
+                "avatar": user.customer_profile.avatar if user.customer_profile else (seeded or {}).get("avatar", ""),
+                "birthday": user.customer_profile.birthday if user.customer_profile else (seeded or {}).get("birthday", ""),
+                "address": user.customer_profile.address if user.customer_profile else (seeded or {}).get("address", ""),
+                "role": user.role.role_name.lower() if user.role else "customer",
+                "tier": (seeded or {}).get("tier", "Thân Thiết"),
+                "status": user.status or "active",
+                "created_at": str(user.created_at.date()) if user.created_at else "",
+            }
     return next((c for c in CUSTOMERS_DB if c["id"] == customer_id), None)
 
 
@@ -311,7 +329,29 @@ def _paginate(items: List[Dict[str, Any]], page: int, limit: int) -> Dict[str, A
     }
 
 
-def _build_customer_stats(customer_id: int) -> Dict[str, Any]:
+def _build_customer_stats(customer_id: int, db: Optional[Session] = None) -> Dict[str, Any]:
+    if db is not None and db.query(User.user_id).filter(User.user_id == customer_id).first():
+        bookings = db.query(Appointment).filter(Appointment.customer_id == customer_id).all()
+        invoices = db.query(Invoice).filter(Invoice.customer_id == customer_id).all()
+        reviews = db.query(Review).filter(Review.customer_id == customer_id).all()
+        barber_counts: Dict[str, int] = {}
+        for booking in bookings:
+            if (booking.status or "").lower() != "cancelled":
+                name = booking.barber_name or (booking.barber.full_name if booking.barber else "")
+                if name:
+                    barber_counts[name] = barber_counts.get(name, 0) + 1
+        return {
+            "cut_count": sum(1 for booking in bookings if (booking.status or "").lower() == "completed"),
+            "total_bookings": len(bookings),
+            "total_spent": sum(
+                float(invoice.total_amount or 0)
+                for invoice in invoices
+                if (invoice.payment_status or "").lower() == "paid"
+            ),
+            "fav_barber": max(barber_counts, key=barber_counts.get) if barber_counts else None,
+            "reviews_sent": len(reviews),
+        }
+
     bookings = [b for b in CUSTOMER_BOOKINGS_DB if b["customer_id"] == customer_id]
     invoices = [inv for inv in CUSTOMER_INVOICES_DB if inv["customer_id"] == customer_id]
     reviews = [r for r in CUSTOMER_REVIEWS_DB if r["customer_id"] == customer_id]
@@ -335,9 +375,9 @@ def _build_customer_stats(customer_id: int) -> Dict[str, Any]:
     }
 
 
-def _format_profile(customer: Dict[str, Any]) -> Dict[str, Any]:
+def _format_profile(customer: Dict[str, Any], db: Optional[Session] = None) -> Dict[str, Any]:
     profile = deepcopy(customer)
-    profile["stats"] = _build_customer_stats(customer["id"])
+    profile["stats"] = _build_customer_stats(customer["id"], db)
     return profile
 
 
@@ -374,6 +414,7 @@ def require_customer(
         alias="X-Customer-Id",
         description="ID khách hàng mẫu khi thử nghiệm Swagger (mặc định: 4)",
     ),
+    db: Session = Depends(get_db),
 ) -> Dict[str, Any]:
     """Kiểm tra quyền Customer qua `Authorization: Bearer <token>` hoặc Header `X-Role`."""
     if x_role is not None and x_role.strip().lower() != "customer":
@@ -415,7 +456,7 @@ def require_customer(
                         detail=error("UNAUTHORIZED", "Token chứa định danh người dùng không hợp lệ."),
                     )
 
-    customer = _find_customer(customer_id)
+    customer = _find_customer(customer_id, db)
     if not customer:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -429,15 +470,15 @@ def require_customer(
     return customer
 
 
-# ============================================================================
 # CÁC ENDPOINT MODULE KHÁCH HÀNG (/api/v1/customer)
-# ============================================================================
-
 @router.get("/profile")
-def get_customer_profile(current_customer: Dict[str, Any] = Depends(require_customer)):
+def get_customer_profile(
+    current_customer: Dict[str, Any] = Depends(require_customer),
+    db: Session = Depends(get_db),
+):
     """Lấy thông tin hồ sơ của khách hàng đang đăng nhập."""
     return success(
-        data=_format_profile(current_customer),
+        data=_format_profile(current_customer, db),
         message="Lấy thông tin hồ sơ khách hàng thành công",
     )
 
@@ -446,6 +487,7 @@ def get_customer_profile(current_customer: Dict[str, Any] = Depends(require_cust
 def update_customer_profile(
     payload: CustomerProfileUpdateRequest,
     current_customer: Dict[str, Any] = Depends(require_customer),
+    db: Session = Depends(get_db),
 ):
     """Cập nhật thông tin hồ sơ khách hàng (họ tên, số điện thoại, avatar, ngày sinh, địa chỉ)."""
     if payload.full_name is not None:
@@ -459,6 +501,15 @@ def update_customer_profile(
 
     if payload.phone is not None:
         cleaned_phone = _validate_phone(payload.phone)
+        duplicate_user = db.query(User).filter(
+            User.phone == cleaned_phone,
+            User.user_id != current_customer["id"],
+        ).first()
+        if duplicate_user:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=error("PHONE_ALREADY_EXISTS", "Số điện thoại này đã được tài khoản khác sử dụng."),
+            )
         for existing in CUSTOMERS_DB:
             if existing["id"] != current_customer["id"] and existing["phone"].strip() == cleaned_phone:
                 raise HTTPException(
@@ -476,8 +527,25 @@ def update_customer_profile(
     if payload.address is not None:
         current_customer["address"] = payload.address.strip()
 
+    user = db.query(User).filter(User.user_id == current_customer["id"]).first()
+    if user:
+        user.full_name = current_customer["full_name"]
+        user.phone = current_customer["phone"]
+        profile = db.query(CustomerProfile).filter(
+            CustomerProfile.user_id == current_customer["id"]
+        ).first()
+        if not profile:
+            profile = CustomerProfile(user_id=current_customer["id"])
+            db.add(profile)
+        profile.avatar = current_customer["avatar"]
+        profile.birthday = current_customer["birthday"]
+        profile.address = current_customer["address"]
+        db.commit()
+        db.refresh(user)
+
+    persisted_customer = _find_customer(current_customer["id"], db) or current_customer
     return success(
-        data=_format_profile(current_customer),
+        data=_format_profile(persisted_customer, db),
         message="Cập nhật hồ sơ khách hàng thành công",
     )
 
@@ -493,13 +561,34 @@ def list_customer_bookings(
     page: int = Query(default=1, ge=1, description="Trang hiện tại"),
     limit: int = Query(default=10, ge=1, le=100, description="Số bản ghi mỗi trang"),
     current_customer: Dict[str, Any] = Depends(require_customer),
+    db: Session = Depends(get_db),
 ):
     """Lấy danh sách lịch sử đặt lịch của khách hàng hiện tại."""
-    my_bookings = [
-        deepcopy(b)
-        for b in CUSTOMER_BOOKINGS_DB
-        if b["customer_id"] == current_customer["id"]
-    ]
+    db_appointments = db.query(Appointment).filter(
+        Appointment.customer_id == current_customer["id"]
+    ).all()
+    my_bookings = []
+    for app in db_appointments:
+        my_bookings.append({
+            "id": app.appointment_id,
+            "booking_code": app.code or f"BK-{app.appointment_id}",
+            "customer_id": app.customer_id,
+            "customer_name": app.customer_name or (app.customer.full_name if app.customer else ""),
+            "customer_phone": app.customer_phone or (app.customer.phone if app.customer else ""),
+            "barber_id": app.barber_id,
+            "barber_name": app.barber_name or (app.barber.full_name if app.barber else ""),
+            "service_id": app.service_id,
+            "service_name": app.service_name or (app.service.name if app.service else ""),
+            "chair": "Khu BarberHub",
+            "branch": "Hàng Bạc, Hoàn Kiếm, Hà Nội",
+            "appointment_date": app.appointment_date.isoformat(),
+            "date": app.appointment_date.strftime("%Y-%m-%d"),
+            "time": app.appointment_date.strftime("%H:%M"),
+            "total_price": float(app.total_price or 0),
+            "status": app.status or "pending",
+            "notes": app.notes or "",
+            "can_cancel": (app.status or "").lower() in ("pending", "confirmed"),
+        })
     my_bookings.sort(key=lambda b: b["appointment_date"], reverse=True)
 
     summary = {
@@ -547,9 +636,30 @@ def list_customer_bookings(
 def get_customer_booking_detail(
     booking_id: int,
     current_customer: Dict[str, Any] = Depends(require_customer),
+    db: Session = Depends(get_db),
 ):
     """Lấy chi tiết một lịch hẹn của khách hàng hiện tại."""
-    booking = next((b for b in CUSTOMER_BOOKINGS_DB if b["id"] == booking_id), None)
+    app = db.query(Appointment).filter(Appointment.appointment_id == booking_id).first()
+    if app:
+        booking = {
+            "id": app.appointment_id,
+            "booking_code": app.code or f"BK-{app.appointment_id}",
+            "customer_id": app.customer_id,
+            "customer_name": app.customer_name or (app.customer.full_name if app.customer else ""),
+            "customer_phone": app.customer_phone or (app.customer.phone if app.customer else ""),
+            "barber_id": app.barber_id,
+            "barber_name": app.barber_name or (app.barber.full_name if app.barber else ""),
+            "service_id": app.service_id,
+            "service_name": app.service_name or (app.service.name if app.service else ""),
+            "appointment_date": app.appointment_date.isoformat(),
+            "date": app.appointment_date.strftime("%Y-%m-%d"),
+            "time": app.appointment_date.strftime("%H:%M"),
+            "total_price": float(app.total_price or 0),
+            "status": app.status or "pending",
+            "notes": app.notes or "",
+        }
+    else:
+        booking = next((b for b in CUSTOMER_BOOKINGS_DB if b["id"] == booking_id), None)
     if not booking:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -580,13 +690,35 @@ def list_customer_invoices(
     page: int = Query(default=1, ge=1, description="Trang hiện tại"),
     limit: int = Query(default=10, ge=1, le=100, description="Số bản ghi mỗi trang"),
     current_customer: Dict[str, Any] = Depends(require_customer),
+    db: Session = Depends(get_db),
 ):
     """Lấy danh sách hóa đơn của khách hàng hiện tại."""
-    my_invoices = [
-        deepcopy(inv)
-        for inv in CUSTOMER_INVOICES_DB
-        if inv["customer_id"] == current_customer["id"]
-    ]
+    db_invoices = db.query(Invoice).filter(Invoice.customer_id == current_customer["id"]).all()
+    if db_invoices:
+        my_invoices = []
+        for inv in db_invoices:
+            appointment = inv.appointment
+            my_invoices.append({
+                "id": inv.invoice_id,
+                "invoice_code": inv.invoice_code or f"INV-{inv.invoice_id}",
+                "appointment_code": inv.appointment_code or (appointment.code if appointment else ""),
+                "customer_id": inv.customer_id,
+                "service_name": (appointment.service_name if appointment and appointment.service_name else
+                                 (appointment.service.name if appointment and appointment.service else "")),
+                "barber_name": inv.barber_name or "",
+                "subtotal": float(inv.subtotal or 0),
+                "discount": float(inv.discount or 0),
+                "total_amount": float(inv.total_amount or 0),
+                "payment_method": inv.payment_method or "transfer",
+                "payment_status": inv.payment_status or "paid",
+                "created_at": inv.created_at.isoformat() if inv.created_at else "",
+            })
+    else:
+        my_invoices = [
+            deepcopy(inv)
+            for inv in CUSTOMER_INVOICES_DB
+            if inv["customer_id"] == current_customer["id"]
+        ]
     my_invoices.sort(key=lambda inv: inv["created_at"], reverse=True)
 
     summary = {
@@ -635,9 +767,28 @@ def list_customer_invoices(
 def get_customer_invoice_detail(
     invoice_id: int,
     current_customer: Dict[str, Any] = Depends(require_customer),
+    db: Session = Depends(get_db),
 ):
     """Lấy chi tiết một hóa đơn điện tử của khách hàng hiện tại."""
-    invoice = next((inv for inv in CUSTOMER_INVOICES_DB if inv["id"] == invoice_id), None)
+    inv = db.query(Invoice).filter(Invoice.invoice_id == invoice_id).first()
+    if inv:
+        appointment = inv.appointment
+        invoice = {
+            "id": inv.invoice_id,
+            "invoice_code": inv.invoice_code or f"INV-{inv.invoice_id}",
+            "appointment_code": inv.appointment_code or (appointment.code if appointment else ""),
+            "customer_id": inv.customer_id,
+            "service_name": (appointment.service_name if appointment and appointment.service_name else ""),
+            "barber_name": inv.barber_name or "",
+            "subtotal": float(inv.subtotal or 0),
+            "discount": float(inv.discount or 0),
+            "total_amount": float(inv.total_amount or 0),
+            "payment_method": inv.payment_method or "transfer",
+            "payment_status": inv.payment_status or "paid",
+            "created_at": inv.created_at.isoformat() if inv.created_at else "",
+        }
+    else:
+        invoice = next((inv for inv in CUSTOMER_INVOICES_DB if inv["id"] == invoice_id), None)
     if not invoice:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -658,9 +809,28 @@ def list_customer_reviews(
     page: int = Query(default=1, ge=1, description="Trang hiện tại"),
     limit: int = Query(default=10, ge=1, le=100, description="Số bản ghi mỗi trang"),
     current_customer: Dict[str, Any] = Depends(require_customer),
+    db: Session = Depends(get_db),
 ):
     """Lấy danh sách đánh giá dịch vụ và thống kê điểm trung bình."""
-    items = deepcopy(CUSTOMER_REVIEWS_DB)
+    db_reviews = db.query(Review).all()
+    items = []
+    for review in db_reviews:
+        appointment = review.appointment
+        items.append({
+            "id": review.review_id,
+            "customer_id": review.customer_id,
+            "customer_name": review.customer.full_name if review.customer else "Khách hàng",
+            "customer_tier": "Thân Thiết",
+            "appointment_id": review.appointment_id,
+            "barber_id": review.barber_id,
+            "barber_name": review.barber.full_name if review.barber else "",
+            "service_id": appointment.service_id if appointment else None,
+            "service_name": appointment.service_name if appointment and appointment.service_name else "",
+            "rating": review.rating,
+            "comment": review.comment or "",
+            "verified": True,
+            "created_at": review.created_at.isoformat() if review.created_at else "",
+        })
     items.sort(key=lambda r: r["id"], reverse=True)
 
     if mine_only:
@@ -686,8 +856,9 @@ def list_customer_reviews(
 def create_customer_review(
     payload: CustomerReviewCreateRequest,
     current_customer: Dict[str, Any] = Depends(require_customer),
+    db: Session = Depends(get_db),
 ):
-    """Gửi đánh giá mới cho buổi cắt tóc đã hoàn thành."""
+    """Gửi đánh giá cho lịch hẹn đã hoàn thành của khách hàng đang đăng nhập."""
     cleaned_comment = payload.comment.strip()
     if len(cleaned_comment) < 3:
         raise HTTPException(
@@ -695,62 +866,65 @@ def create_customer_review(
             detail=error("VALIDATION_ERROR", "Nội dung đánh giá phải có ít nhất 3 ký tự."),
         )
 
-    barber_id = payload.barber_id
-    barber_name = payload.barber_name.strip() if payload.barber_name else None
-    service_id = payload.service_id
-    service_name = payload.service_name.strip() if payload.service_name else None
-    verified = False
-
-    if payload.appointment_id is not None:
-        booking = next((b for b in CUSTOMER_BOOKINGS_DB if b["id"] == payload.appointment_id), None)
-        if not booking:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail=error("NOT_FOUND", f"Không tìm thấy lịch hẹn có ID={payload.appointment_id}."),
-            )
-        if booking["customer_id"] != current_customer["id"]:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail=error("FORBIDDEN", "Bạn chỉ có thể đánh giá lịch hẹn của chính mình."),
-            )
-        if booking["status"] != "completed":
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail=error("APPOINTMENT_NOT_COMPLETED", "Chỉ có thể gửi đánh giá cho lịch hẹn đã hoàn thành."),
-            )
-        duplicate = next((r for r in CUSTOMER_REVIEWS_DB if r.get("appointment_id") == payload.appointment_id), None)
-        if duplicate:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail=error("REVIEW_ALREADY_EXISTS", "Lịch hẹn này đã được đánh giá trước đó."),
-            )
-
-        barber_id = barber_id or booking["barber_id"]
-        barber_name = barber_name or booking["barber_name"]
-        service_id = service_id or booking["service_id"]
-        service_name = service_name or booking["service_name"]
-        verified = True
-    elif not barber_id and not barber_name:
+    booking = db.query(Appointment).filter(
+        Appointment.appointment_id == payload.appointment_id
+    ).first()
+    if not booking:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=error("NOT_FOUND", f"Không tìm thấy lịch hẹn có ID={payload.appointment_id}."),
+        )
+    if booking.customer_id != current_customer["id"]:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=error("FORBIDDEN", "Bạn chỉ có thể đánh giá lịch hẹn của chính mình."),
+        )
+    if (booking.status or "").lower() != "completed":
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=error("VALIDATION_ERROR", "Vui lòng cung cấp appointment_id hoặc thông tin thợ cắt tóc."),
+            detail=error("APPOINTMENT_NOT_COMPLETED", "Chỉ có thể gửi đánh giá cho lịch hẹn đã hoàn thành."),
+        )
+    if db.query(Review).filter(Review.appointment_id == booking.appointment_id).first():
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=error("REVIEW_ALREADY_EXISTS", "Lịch hẹn này đã được đánh giá trước đó."),
+        )
+    if not booking.barber_id:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=error("VALIDATION_ERROR", "Lịch hẹn chưa được gán Barber."),
         )
 
-    next_id = max((r["id"] for r in CUSTOMER_REVIEWS_DB), default=0) + 1
-    new_review = {
-        "id": next_id,
-        "customer_id": current_customer["id"],
-        "customer_name": current_customer["full_name"],
-        "customer_tier": current_customer.get("tier", "Mới"),
-        "appointment_id": payload.appointment_id,
-        "barber_id": barber_id,
-        "barber_name": barber_name or f"Barber #{barber_id}",
-        "service_id": service_id,
-        "service_name": service_name or "Dịch vụ tại BarberHub",
-        "rating": payload.rating,
-        "comment": cleaned_comment,
-        "verified": verified,
-        "created_at": datetime.now().strftime("%Y-%m-%d %H:%M"),
-    }
-    CUSTOMER_REVIEWS_DB.append(new_review)
-    return success(data=deepcopy(new_review), message="Gửi đánh giá thành công")
+    review = Review(
+        customer_id=current_customer["id"],
+        barber_id=booking.barber_id,
+        appointment_id=booking.appointment_id,
+        rating=payload.rating,
+        comment=cleaned_comment,
+    )
+    db.add(review)
+    db.commit()
+    db.refresh(review)
+
+    return success(
+        data={
+            "id": review.review_id,
+            "customer_id": review.customer_id,
+            "customer_name": current_customer["full_name"],
+            "customer_tier": current_customer.get("tier", "Mới"),
+            "appointment_id": review.appointment_id,
+            "barber_id": review.barber_id,
+            "barber_name": booking.barber_name or (
+                booking.barber.full_name if booking.barber else f"Barber #{booking.barber_id}"
+            ),
+            "service_id": booking.service_id,
+            "service_name": booking.service_name or (
+                booking.service.name if booking.service else "Dịch vụ tại BarberHub"
+            ),
+            "rating": review.rating,
+            "comment": review.comment,
+            "verified": True,
+            "created_at": review.created_at.isoformat() if review.created_at else datetime.now().isoformat(),
+        },
+        message="Gửi đánh giá thành công",
+    )

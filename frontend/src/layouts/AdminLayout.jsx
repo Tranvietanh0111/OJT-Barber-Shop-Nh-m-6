@@ -1,4 +1,3 @@
-// Phụ trách: Trần Việt Anh – Layout quản trị Admin (Fix & Tối ưu an toàn)
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { LineIcon } from "../components/Header";
@@ -80,7 +79,6 @@ export default function AdminLayout() {
 
   return (
     <div className="dashboard-wrapper">
-      {/* Sidebar Admin */}
       <aside className="sidebar">
         <div className="sidebar-header">
           <div className="brand-icon"><LineIcon name="shield" size={22} /></div>
@@ -146,9 +144,7 @@ export default function AdminLayout() {
         </div>
       </aside>
 
-      {/* Main Content Area */}
       <div className="dashboard-main">
-        {/* Topbar */}
         <header className="dashboard-topbar">
           <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
             <h2 style={{ fontSize: "18px", fontWeight: "700", color: "var(--text-primary)" }}>
@@ -166,7 +162,6 @@ export default function AdminLayout() {
           </div>
         </header>
 
-        {/* Dynamic page content */}
         <div className="dashboard-body">
           <Outlet />
         </div>

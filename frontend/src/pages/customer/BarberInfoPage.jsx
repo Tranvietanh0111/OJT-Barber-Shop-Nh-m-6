@@ -1,5 +1,3 @@
-// Phụ trách: Lương Trọng Đạt - Customer Module
-// Route: /barbers (Thông tin & Đội ngũ Nghệ nhân Cắt Tóc Master Barber - Tích hợp đầy đủ Giao diện, Lọc & Phong cách Royal Gold)
 import { useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -80,7 +78,6 @@ export default function BarberInfoPage() {
 
   return (
     <div className="cust-barber-info-wrap">
-      {/* Self-contained CSS styles for Barber Info Page */}
       <style>{`
         .cust-barber-info-wrap {
           max-width: 1240px;
@@ -96,7 +93,7 @@ export default function BarberInfoPage() {
           align-items: flex-end;
           flex-wrap: wrap;
           gap: 16px;
-          border-bottom: 1px solid #232736;
+          border-bottom: 1px solid var(--border-medium);
           padding-bottom: 24px;
           margin-bottom: 32px;
         }
@@ -337,7 +334,6 @@ export default function BarberInfoPage() {
         }
       `}</style>
 
-      {/* HEADER */}
       <div className="cust-header">
         <div>
           <span className="cust-header-tag">Đội Ngũ Tay Nghề Cao</span>
@@ -350,7 +346,6 @@ export default function BarberInfoPage() {
         </Link>
       </div>
 
-      {/* FILTER PILLS */}
       <div className="cust-filter-pills">
         <button
           onClick={() => setFilter("all")}
@@ -384,7 +379,6 @@ export default function BarberInfoPage() {
         </button>
       </div>
 
-      {/* BARBERS GRID */}
       <div className="cust-barbers-grid">
         {filteredBarbers.map((b) => (
           <div key={b.id} className="cust-barber-card">
@@ -431,7 +425,6 @@ export default function BarberInfoPage() {
         ))}
       </div>
 
-      {/* STANDARDS / PHILOSOPHY SECTION */}
       <div className="cust-standards-box">
         <div style={{ textAlign: "center", maxWidth: "600px", margin: "0 auto 32px" }}>
           <span className="cust-header-tag">Tiêu Chuẩn Nghệ Nhân</span>

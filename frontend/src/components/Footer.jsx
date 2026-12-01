@@ -1,4 +1,3 @@
-// Phụ trách: Trần Việt Anh – Footer dùng chung toàn ứng dụng
 import { Link } from "react-router-dom";
 import { LineIcon } from "./Header";
 
@@ -9,7 +8,6 @@ export default function Footer() {
     <footer className="site-footer">
       <div className="container">
         <div className="footer-grid">
-          {/* Cột 1: Thông tin thương hiệu */}
           <div className="footer-col">
             <div className="brand-logo" style={{ marginBottom: "16px" }}>
               <div className="brand-icon"><LineIcon name="scissors" size={22} /></div>
@@ -25,7 +23,6 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* Cột 2: Liên kết nhanh */}
           <div className="footer-col">
             <h4>LIÊN KẾT NHANH</h4>
             <ul className="footer-links">
@@ -37,7 +34,6 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Cột 3: Thời gian làm việc */}
           <div className="footer-col">
             <h4>GIỜ PHỤC VỤ</h4>
             <p style={{ margin: "4px 0", color: "var(--text-secondary)" }}>
@@ -51,7 +47,6 @@ export default function Footer() {
             </p>
           </div>
 
-          {/* Cột 4: Thông tin liên hệ */}
           <div className="footer-col">
             <h4>ĐỊA CHỈ & LIÊN HỆ</h4>
             <p>📍 Số 10 Đan Phượng</p>
@@ -60,7 +55,6 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Bản quyền */}
         <div className="footer-bottom">
           <div>
             © {currentYear} <strong>BarberHub</strong> – Dự án OJT Barber Shop Nhóm 6. Mọi quyền được bảo lưu.

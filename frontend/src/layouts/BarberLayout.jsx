@@ -1,4 +1,3 @@
-// Phụ trách: Trần Việt Anh – Layout dành cho Barber (Fix & Tối ưu an toàn)
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { LineIcon } from "../components/Header";
@@ -17,7 +16,6 @@ export default function BarberLayout() {
 
   return (
     <div className="dashboard-wrapper">
-      {/* Sidebar Barber */}
       <aside className="sidebar">
         <div className="sidebar-header">
           <div className="brand-icon"><LineIcon name="scissors" size={22} /></div>
@@ -71,9 +69,7 @@ export default function BarberLayout() {
         </div>
       </aside>
 
-      {/* Main Content Area */}
       <div className="dashboard-main">
-        {/* Topbar */}
         <header className="dashboard-topbar">
           <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
             <h2 style={{ fontSize: "18px", fontWeight: "700", color: "var(--text-primary)" }}>
@@ -92,7 +88,6 @@ export default function BarberLayout() {
           </div>
         </header>
 
-        {/* Dynamic page content */}
         <div className="dashboard-body">
           <Outlet />
         </div>

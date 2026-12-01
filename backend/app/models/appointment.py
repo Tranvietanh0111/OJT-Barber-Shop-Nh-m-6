@@ -25,7 +25,6 @@ class Appointment(Base):
     total_price = Column(Numeric(12, 2), nullable=False, default=0)
     notes = Column(Text, nullable=True)
 
-    # Relationships
     customer = relationship("User", back_populates="appointments")
     barber = relationship("Barber", back_populates="appointments")
     service = relationship("Service", back_populates="appointments")

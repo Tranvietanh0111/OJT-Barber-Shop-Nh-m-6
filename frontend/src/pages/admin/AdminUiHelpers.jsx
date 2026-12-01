@@ -1,5 +1,3 @@
-// Phụ trách: Trần Văn Thắng
-// Component thông báo (Alert) và hộp thoại xác nhận xóa (ConfirmModal) dùng chung cho các trang Admin
 export function AdminAlert({ notice, onClose }) {
   if (!notice?.text) return null;
   return (

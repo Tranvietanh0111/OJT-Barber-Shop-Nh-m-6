@@ -4,30 +4,6 @@ import "./RegisterForm.css";
 import "./AuthStates.css";
 import { checkEmail, register } from "../api/authApi";
 
-/**
- * Sprint 1 - Ngày 5: Form đăng ký có validation phía giao diện (React)
- * Sprint 2 - Ngày 9: Các trạng thái loading, lỗi, thành công
- * Sprint 2 - Ngày 10: Sẵn sàng kết nối backend + luồng chuyển trang
- * Sprint 3 - Ngày 11: Kiểm tra email trùng ngay khi rời ô email (GET /auth/check-email):
- *   - Email đã đăng ký -> lỗi đỏ "Email này đã được đăng ký."
- *   - Email còn dùng được -> chữ xanh "✓ Email có thể sử dụng"
- *   - Không gọi được máy chủ -> bỏ qua, vẫn cho bấm Đăng ký (server kiểm tra lại)
- *   - Gọi qua api/authApi.js (VITE_USE_MOCK=true: dữ liệu giả, false: backend thật)
- *   - Thành công: tự chuyển sang /login; link "Đã có tài khoản? Đăng nhập"
- *
- * Tiêu chí nghiệm thu:
- *  1. Form có: Họ tên, Email, Số điện thoại, Mật khẩu, Xác nhận mật khẩu,
- *     checkbox đồng ý điều khoản, nút Đăng ký.
- *  2. Validation theo từng ô (viền đỏ + thông báo dưới ô), kiểm tra khi blur và khi bấm Đăng ký.
- *  3. Có thanh đánh giá độ mạnh mật khẩu.
- *  4. LOADING: bấm Đăng ký hợp lệ -> nút hiện spinner "Đang đăng ký...",
- *     banner xanh dương "Đang tạo tài khoản...", khóa toàn bộ form (chống bấm nhiều lần).
- *  5. LỖI: email đã tồn tại (banner đỏ + lỗi dưới ô email); lỗi máy chủ (banner đỏ + nút "Thử lại").
- *  6. THÀNH CÔNG: banner xanh lá "Đăng ký thành công!" và form được làm trống.
- *
- * Email test: exists@example.com -> email đã tồn tại; error@example.com -> lỗi máy chủ
- */
-
 const EMAIL_RE = /^[\w.+-]+@[\w-]+\.[\w.-]+$/;
 const PHONE_RE = /^0\d{9}$/;
 const NAME_RE = /^[\p{L}\s]+$/u;
@@ -100,7 +76,6 @@ const initialValues = {
   agree: false,
 };
 
-// ---------- Component ----------
 export default function RegisterForm() {
   const navigate = useNavigate();
   const redirectTimer = useRef(null);

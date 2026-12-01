@@ -1,4 +1,3 @@
-// Phụ trách: Trần Việt Anh – Layout Auth (Tone Vàng Đen)
 import { Link, Outlet } from "react-router-dom";
 import { LineIcon } from "../components/Header";
 
@@ -11,7 +10,6 @@ export default function AuthLayout() {
       backgroundColor: "var(--bg-app)",
       color: "var(--text-primary)"
     }}>
-      {/* Top Header */}
       <header style={{
         height: "var(--header-height)",
         padding: "0 28px",
@@ -30,7 +28,6 @@ export default function AuthLayout() {
         </Link>
       </header>
 
-      {/* Main Content Form Vàng Đen */}
       <main style={{
         flex: 1,
         display: "flex",
@@ -51,7 +48,6 @@ export default function AuthLayout() {
         </div>
       </main>
 
-      {/* Auth Footer */}
       <footer style={{
         textAlign: "center",
         padding: "20px",

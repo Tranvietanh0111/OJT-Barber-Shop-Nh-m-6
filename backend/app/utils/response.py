@@ -1,4 +1,4 @@
-"""Phụ trách: Đỗ Ngọc Dân – chuẩn hóa response/error (xem docs/API_CONVENTIONS.md)."""
+"""Chuẩn hóa response và error theo quy ước trong docs/API_CONVENTIONS.md."""
 
 
 def success(data=None, message: str = "OK"):

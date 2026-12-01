@@ -1,4 +1,3 @@
-// Phụ trách: Vũ Quốc Khánh – Trang tổng quan Barber (dữ liệu mẫu, Sprint 2)
 import { useEffect, useState } from "react";
 import { barberDashboardMock } from "../../mocks/barberDashboard";
 import { LineIcon } from "../../components/Header";
@@ -73,14 +72,12 @@ export default function BarberDashboard() {
         Tổng quan công việc
       </h1>
 
-      {/* 3 thẻ thống kê */}
       <div style={{ display: "flex", gap: "16px", flexWrap: "wrap" }}>
         <StatCard icon={<LineIcon name="calendar" size={24} />} label="Lịch hẹn hôm nay" value={todayAppointments.length} />
         <StatCard icon={<LineIcon name="users" size={24} />} label="Lượt khách trong tuần" value={weeklyCustomers} />
         <StatCard icon={<LineIcon name="star" size={24} />} label="Điểm đánh giá trung bình" value={averageRating.toFixed(1)} />
       </div>
 
-      {/* Lịch hẹn hôm nay */}
       <div style={cardStyle}>
         <h2 style={{ fontSize: "17px", fontWeight: 700, marginBottom: "12px", color: "var(--text-primary)" }}>
           Lịch hẹn hôm nay
@@ -113,7 +110,6 @@ export default function BarberDashboard() {
         </div>
       </div>
 
-      {/* Lịch hẹn sắp tới */}
       <div style={cardStyle}>
         <h2 style={{ fontSize: "17px", fontWeight: 700, marginBottom: "12px", color: "var(--text-primary)" }}>
           Lịch hẹn sắp tới

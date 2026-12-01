@@ -1,4 +1,4 @@
-"""3. API Quản lý hóa đơn (Invoice Management API – lưu MySQL qua SQLAlchemy) – Phụ trách: Trần Văn Thắng."""
+"""API quản lý hóa đơn lưu trong MySQL qua SQLAlchemy."""
 from datetime import datetime
 import json
 from typing import Any, Dict, List, Optional

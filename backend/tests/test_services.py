@@ -1,4 +1,4 @@
-"""Bộ unit test kiểm tra toàn diện API Dịch vụ (Services) – Phụ trách: Vũ Quốc Khánh."""
+"""Kiểm thử API dịch vụ."""
 import pytest
 from decimal import Decimal
 from fastapi import HTTPException

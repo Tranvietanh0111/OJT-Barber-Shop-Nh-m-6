@@ -1,4 +1,3 @@
-// Phụ trách: Trần Việt Anh – Trang 404 Không tìm thấy (Tone Vàng Đen)
 import { Link, useNavigate } from "react-router-dom";
 
 export default function NotFoundPage() {
@@ -22,7 +21,6 @@ export default function NotFoundPage() {
         boxShadow: "var(--shadow-card), var(--gold-glow-subtle)",
         position: "relative"
       }}>
-        {/* Biểu tượng 404 Barber Vàng Đen */}
         <div style={{
           fontSize: "64px",
           marginBottom: "20px",
@@ -57,7 +55,6 @@ export default function NotFoundPage() {
           Vui lòng kiểm tra lại đường dẫn hoặc chọn các hướng dẫn nhanh bên dưới.
         </p>
 
-        {/* Nút hành động */}
         <div style={{ display: "flex", gap: "14px", justifyContent: "center", flexWrap: "wrap" }}>
           <button
             onClick={() => navigate(-1)}
