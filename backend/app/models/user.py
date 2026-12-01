@@ -2,7 +2,7 @@
 Thiết kế theo ERD trong docs/ERD.md.
 """
 
-from sqlalchemy import Column, Integer, String, ForeignKey
+from sqlalchemy import Column, ForeignKey, Integer, String
 from sqlalchemy.orm import relationship
 
 from app.core.database import Base
@@ -25,5 +25,7 @@ class User(Base):
     # Quan hệ 1-1 với Barber
     barber = relationship("Barber", back_populates="user", uselist=False)
 
-    # Quan hệ 1-1 với Customer (nếu ERD có)
-    customer = relationship("Customer", back_populates="user", uselist=False)
+    # Quan hệ 1-N với Appointment, Invoice và Review (vai trò khách hàng)
+    appointments = relationship("Appointment", back_populates="customer")
+    invoices = relationship("Invoice", back_populates="customer")
+    reviews = relationship("Review", back_populates="customer")

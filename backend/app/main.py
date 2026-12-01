@@ -2,6 +2,8 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import settings
+from app.core.database import Base, engine
+import app.models  # noqa: F401 - nạp toàn bộ SQLAlchemy models để khởi tạo bảng
 from app.routers import auth
 from app.routers import customer
 from app.routers import admin
@@ -9,6 +11,8 @@ from app.routers import appointments
 from app.routers import schedules
 from app.routers import barber
 from app.routers import services
+
+Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="BarberHub API", version="0.1.0")
 

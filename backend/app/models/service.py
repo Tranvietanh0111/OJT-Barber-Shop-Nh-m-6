@@ -2,7 +2,7 @@
 Thiết kế theo ERD trong docs/ERD.md.
 """
 
-from sqlalchemy import Boolean, Column, Integer, String, Text, Numeric
+from sqlalchemy import Boolean, Column, Integer, Numeric, String, Text
 from sqlalchemy.orm import relationship
 
 from app.core.database import Base
@@ -18,8 +18,5 @@ class Service(Base):
     duration = Column(Integer, nullable=False)
     is_active = Column(Boolean, nullable=False, default=True, server_default="1")
 
-    # Quan hệ với AppointmentDetail
-    appointment_details = relationship(
-        "AppointmentDetail",
-        back_populates="service"
-    )
+    # Quan hệ 1-N với Appointment
+    appointments = relationship("Appointment", back_populates="service")
