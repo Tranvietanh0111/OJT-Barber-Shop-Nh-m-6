@@ -10,7 +10,7 @@ dist/
 # Env / secrets
 *.db
 *.sqlite3
-.env
+
 **.db
 *.sqlite3
 .env.local
