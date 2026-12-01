@@ -7,3 +7,4 @@ def success(data=None, message: str = "OK"):
 
 def error(code: str, message: str):
     return {"success": False, "error": {"code": code, "message": message}}
+    
