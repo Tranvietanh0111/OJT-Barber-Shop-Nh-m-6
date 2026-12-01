@@ -1,6 +1,8 @@
 """Model `appointment` – phụ trách: Đỗ Ngọc Dân. Thiết kế theo ERD trong docs/ERD.md."""
-from app.core.database import Base  # noqa: F401
 from sqlalchemy import Column, DateTime, ForeignKey, Integer, Numeric, String
+from sqlalchemy.orm import relationship
+
+from app.core.database import Base
 
 
 class Appointment(Base):
@@ -15,3 +17,10 @@ class Appointment(Base):
     appointment_date = Column(DateTime, nullable=False)
     status = Column(String(20), default="PENDING")
     total_price = Column(Numeric(10, 2), nullable=False)
+
+    # Relationships
+    customer = relationship("User", back_populates="appointments")
+    barber = relationship("Barber", back_populates="appointments")
+    service = relationship("Service", back_populates="appointments")
+    invoice = relationship("Invoice", back_populates="appointment", uselist=False)
+    review = relationship("Review", back_populates="appointment", uselist=False)
