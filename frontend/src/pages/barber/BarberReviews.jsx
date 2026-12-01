@@ -1,6 +1,7 @@
 // Phụ trách: Vũ Quốc Khánh – Đánh giá khách hàng của Barber (dữ liệu mẫu, Sprint 3)
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { barberReviewsMock } from "../../mocks/barberReviews";
+import client from "../../api/client";
 
 const cardStyle = {
   background: "var(--bg-card)",
@@ -52,8 +53,33 @@ function FilterButton({ active, onClick, children }) {
 export default function BarberReviews() {
   const [starFilter, setStarFilter] = useState("all");
   const [sortOrder, setSortOrder] = useState("newest");
+  const [reviews, setReviews] = useState(barberReviewsMock);
 
-  const reviews = barberReviewsMock;
+  useEffect(() => {
+    const loadReviews = async () => {
+      try {
+        const profile = await client.get("/barber/profile");
+        const profileData = profile?.data || profile;
+        const barberId = profileData?.barber_id;
+        if (!barberId) return;
+        const res = await client.get(`/barbers/${barberId}`);
+        const data = res?.data || res;
+        if (Array.isArray(data?.reviews) && data.reviews.length) {
+          setReviews(data.reviews.map((r) => ({
+            id: r.review_id,
+            customer: r.customer_name || "Khách hàng",
+            service: "",
+            rating: r.rating,
+            date: r.created_at || "",
+            comment: r.comment || "",
+          })));
+        }
+      } catch {
+        // Giữ dữ liệu mẫu khi backend chưa chạy.
+      }
+    };
+    loadReviews();
+  }, []);
   const total = reviews.length;
   const average = total ? reviews.reduce((sum, r) => sum + r.rating, 0) / total : 0;
 

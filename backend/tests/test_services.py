@@ -4,6 +4,9 @@ from decimal import Decimal
 from fastapi import HTTPException
 
 from app.core.database import Base, SessionLocal, engine
+from app.models.appointment import Appointment
+from app.models.invoice import Invoice
+from app.models.review import Review
 from app.models.service import Service
 from app.schemas.service import ServiceCreate, ServiceStatusUpdate, ServiceUpdate
 from app.routers.services import (
@@ -25,6 +28,9 @@ def db_session():
     db = SessionLocal()
 
     # Dọn dẹp dữ liệu cũ trước khi test
+    db.query(Review).delete()
+    db.query(Invoice).delete()
+    db.query(Appointment).delete()
     db.query(Service).delete()
     db.commit()
 

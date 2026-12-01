@@ -33,6 +33,11 @@ class ForgotPasswordRequest(BaseModel):
     email: str = Field(..., min_length=5, description="Email đã đăng ký")
 
 
+class ChangePasswordRequest(BaseModel):
+    old_password: str = Field(..., min_length=1, description="Mật khẩu hiện tại")
+    new_password: str = Field(..., min_length=6, description="Mật khẩu mới")
+
+
 def _unique_username(db: Session, email: str) -> str:
     base = (email.split("@")[0] if "@" in email else email).strip().lower() or "user"
     base = "".join(ch for ch in base if ch.isalnum() or ch in ("_", "."))[:60] or "user"
@@ -151,3 +156,40 @@ def forgot_password(payload: ForgotPasswordRequest, db: Session = Depends(get_db
 def get_me(current_user: Dict[str, Any] = Depends(get_current_user)):
     """Lấy thông tin tài khoản đang đăng nhập."""
     return success(data=current_user, message="Lấy thông tin tài khoản thành công")
+
+
+@router.put("/change-password")
+def change_password(
+    payload: ChangePasswordRequest,
+    db: Session = Depends(get_db),
+    current_user: Dict[str, Any] = Depends(get_current_user),
+):
+    """Đổi mật khẩu bằng tài khoản đang đăng nhập."""
+    try:
+        user_id = int(current_user.get("id"))
+    except (TypeError, ValueError):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=error("UNAUTHORIZED", "Không xác định được tài khoản đăng nhập."),
+        )
+
+    user = db.query(User).filter(User.user_id == user_id).first()
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=error("USER_NOT_FOUND", "Không tìm thấy tài khoản."),
+        )
+    if not verify_password(payload.old_password, user.password_hash):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=error("INVALID_OLD_PASSWORD", "Mật khẩu hiện tại không đúng."),
+        )
+    if verify_password(payload.new_password, user.password_hash):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=error("PASSWORD_REUSED", "Mật khẩu mới không được trùng mật khẩu hiện tại."),
+        )
+
+    user.password_hash = hash_password(payload.new_password)
+    db.commit()
+    return success(data=None, message="Đổi mật khẩu thành công.")
