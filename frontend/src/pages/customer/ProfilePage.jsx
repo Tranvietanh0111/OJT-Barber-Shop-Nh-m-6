@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import client from "../../api/client";
+import { changePassword } from "../../api/authApi";
 import { useAuth } from "../../context/AuthContext";
 import { formatDateVn, formatVnd } from "../admin/adminApi";
 import { LineIcon } from "../../components/Header";
@@ -448,7 +449,7 @@ export default function ProfilePage() {
     }
   };
 
-  const handleChangePassword = (e) => {
+  const handleChangePassword = async (e) => {
     e.preventDefault();
     const errors = validatePasswordForm(passData);
     setPassErrors(errors);
@@ -456,9 +457,25 @@ export default function ProfilePage() {
       return;
     }
 
-    setPassData({ oldPass: "", newPass: "", confirmPass: "" });
-    setPassErrors({});
-    showToast("Mật khẩu mới hợp lệ (phiên demo — backend chưa mở API đổi mật khẩu).");
+    if (!hasRealJwt) {
+      showToast("Tài khoản demo không hỗ trợ lưu mật khẩu mới. Hãy đăng nhập bằng tài khoản thật.");
+      return;
+    }
+
+    try {
+      const result = await changePassword(passData.oldPass, passData.newPass);
+      setPassData({ oldPass: "", newPass: "", confirmPass: "" });
+      setPassErrors({});
+      showToast(result.message || "Đổi mật khẩu thành công.");
+    } catch (err) {
+      const message = err?.message || "Không thể đổi mật khẩu.";
+      setPassErrors((prev) => ({
+        ...prev,
+        oldPass: err?.code === "INVALID_OLD_PASSWORD" ? message : "",
+        newPass: err?.code === "PASSWORD_REUSED" ? message : "",
+      }));
+      showToast(message);
+    }
   };
 
   const stats = currentClient?.stats || {};
@@ -1166,7 +1183,7 @@ export default function ProfilePage() {
                       <input
                         id="pass-new"
                         type={showPasswords ? "text" : "password"}
-                        placeholder="Ít nhất 8 ký tự (hoa, thường, số)"
+                        placeholder="Ít nhất 6 ký tự"
                         value={passData.newPass}
                         onChange={(e) => handlePassChange("newPass", e.target.value)}
                         className={`cust-input ${passErrors.newPass ? "is-invalid" : ""}`}

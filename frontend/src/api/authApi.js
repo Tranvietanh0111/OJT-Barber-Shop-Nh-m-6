@@ -130,6 +130,16 @@ export async function forgotPassword(email) {
   );
 }
 
+export async function changePassword(oldPassword, newPassword) {
+  const client = await getClient();
+  return unwrap(
+    await client.put("/auth/change-password", {
+      old_password: oldPassword,
+      new_password: newPassword,
+    })
+  );
+}
+
 // ---------- Phiên đăng nhập & điều hướng ----------
 /** Lưu token (client.js đọc "access_token" để gắn vào header) */
 export function saveToken(token) {

@@ -1,6 +1,8 @@
 // Phụ trách: Vũ Quốc Khánh – Trang tổng quan Barber (dữ liệu mẫu, Sprint 2)
+import { useEffect, useState } from "react";
 import { barberDashboardMock } from "../../mocks/barberDashboard";
 import { LineIcon } from "../../components/Header";
+import client from "../../api/client";
 
 const cardStyle = {
   background: "var(--bg-card)",
@@ -24,7 +26,46 @@ function StatCard({ icon, label, value }) {
 }
 
 export default function BarberDashboard() {
-  const { todayAppointments, weeklyCustomers, averageRating, upcomingAppointments } = barberDashboardMock;
+  const [todayAppointments, setTodayAppointments] = useState(barberDashboardMock.todayAppointments);
+  const [weeklyCustomers, setWeeklyCustomers] = useState(barberDashboardMock.weeklyCustomers);
+  const [averageRating, setAverageRating] = useState(barberDashboardMock.averageRating);
+  const [upcomingAppointments, setUpcomingAppointments] = useState(barberDashboardMock.upcomingAppointments);
+
+  useEffect(() => {
+    const loadDashboard = async () => {
+      try {
+        const [appointmentsRes, profileRes] = await Promise.all([
+          client.get("/barber/appointments", { params: { limit: 100 } }),
+          client.get("/barber/profile"),
+        ]);
+        const items = appointmentsRes?.data?.items || appointmentsRes?.items || [];
+        const today = new Date().toISOString().slice(0, 10);
+        const todayItems = items.filter((a) => a.date === today);
+        setTodayAppointments(todayItems.map((a) => ({
+          id: a.appointment_id,
+          time: a.time,
+          customer: a.customer_name,
+          service: a.service_name,
+          status: a.status,
+        })));
+        setUpcomingAppointments(items
+          .filter((a) => a.date >= today)
+          .slice(0, 6)
+          .map((a) => ({
+            id: a.appointment_id,
+            date: a.date.split("-").reverse().join("/"),
+            time: a.time,
+            customer: a.customer_name,
+            service: a.service_name,
+          })));
+        setWeeklyCustomers(items.filter((a) => a.status === "completed").length);
+        setAverageRating(profileRes?.data?.rating || profileRes?.rating || 0);
+      } catch {
+        // Giữ dữ liệu mẫu khi backend chưa chạy.
+      }
+    };
+    loadDashboard();
+  }, []);
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>

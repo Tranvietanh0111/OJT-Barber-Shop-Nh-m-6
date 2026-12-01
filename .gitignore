@@ -8,6 +8,10 @@ venv/
 node_modules/
 dist/
 # Env / secrets
+.env
+backend/.env
+frontend/.env
+**/.env
 *.db
 *.sqlite3
 

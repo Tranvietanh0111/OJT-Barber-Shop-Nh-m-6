@@ -80,6 +80,33 @@ def test_register_and_immediately_login():
     assert me_res.status_code == 200
     assert me_res.json()["data"]["email"] == "newuser@example.com"
 
+    wrong_old = client.put(
+        "/api/v1/auth/change-password",
+        headers={"Authorization": f"Bearer {token}"},
+        json={"old_password": "sai123", "new_password": "MatMoi123"},
+    )
+    assert wrong_old.status_code == 400
+    assert wrong_old.json()["detail"]["error"]["code"] == "INVALID_OLD_PASSWORD"
+
+    changed = client.put(
+        "/api/v1/auth/change-password",
+        headers={"Authorization": f"Bearer {token}"},
+        json={"old_password": "Password123", "new_password": "MatMoi123"},
+    )
+    assert changed.status_code == 200
+
+    old_login = client.post(
+        "/api/v1/auth/login",
+        json={"email": "newuser@example.com", "password": "Password123"},
+    )
+    assert old_login.status_code == 401
+
+    new_login = client.post(
+        "/api/v1/auth/login",
+        json={"email": "newuser@example.com", "password": "MatMoi123"},
+    )
+    assert new_login.status_code == 200
+
 
 def test_login_invalid_and_forgot_password():
     bad = client.post("/api/v1/auth/login", json={"email": "admin@example.com", "password": "wrongpassword"})

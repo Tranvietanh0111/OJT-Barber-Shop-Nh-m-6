@@ -1,7 +1,7 @@
     # BarberHub – Hệ thống quản lý Barber Shop
 
     Dự án nhóm 3 tuần (15 ngày làm việc), 7 thành viên.
-    Công nghệ: ReactJS (Vite), FastAPI, MySQL, SQLAlchemy, JWT, bcrypt.
+    Công nghệ: ReactJS (Vite), FastAPI, MySQL, SQLAlchemy, JWT, PBKDF2-SHA256.
 
     ## Cấu trúc thư mục
 

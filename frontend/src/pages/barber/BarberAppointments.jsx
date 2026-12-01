@@ -1,5 +1,6 @@
 // Phụ trách: Vũ Quốc Khánh – Danh sách lịch hẹn của Barber (dữ liệu mẫu, Sprint 2)
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import client from "../../api/client";
 import { barberAppointmentsMock } from "../../mocks/barberAppointments";
 
 const STATUS = {
@@ -71,7 +72,39 @@ export default function BarberAppointments() {
   );
   const selected = appointments.find((a) => a.id === selectedId);
 
-  const changeStatus = (id, next) => {
+  useEffect(() => {
+    const loadAppointments = async () => {
+      try {
+        const res = await client.get("/barber/appointments", { params: { limit: 100 } });
+        const items = res?.data?.items || res?.items || [];
+        if (items.length) {
+          setAppointments(items.map((a) => ({
+            id: a.appointment_id,
+            date: a.date,
+            time: a.time,
+            customer: a.customer_name,
+            phone: a.customer_phone || "",
+            service: a.service_name,
+            price: a.total_price,
+            duration: a.service_duration,
+            note: a.note || "",
+            status: a.status,
+          })));
+          setSelectedId(items[0].appointment_id);
+        }
+      } catch {
+        // Giữ dữ liệu mẫu khi backend chưa chạy.
+      }
+    };
+    loadAppointments();
+  }, []);
+
+  const changeStatus = async (id, next) => {
+    try {
+      await client.patch(`/barber/appointments/${id}/status`, { status: next });
+    } catch {
+      // Cho phép giao diện tiếp tục hoạt động; dữ liệu thật được đồng bộ khi tải lại.
+    }
     setAppointments((list) => list.map((a) => (a.id === id ? { ...a, status: next } : a)));
   };
 
