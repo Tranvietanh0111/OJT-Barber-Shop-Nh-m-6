@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { forgotPassword } from "../api/authApi";
 import "./ForgotPassword.css";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -10,34 +12,6 @@ function validateEmail(value) {
   if (!email) return "Vui lòng nhập email.";
   if (!EMAIL_REGEX.test(email)) return "Email không hợp lệ.";
   return "";
-}
-
-/**
- * TODO: thay bằng gọi API backend thật, ví dụ:
- *   const res = await fetch("/api/auth/forgot-password", {
- *     method: "POST",
- *     headers: { "Content-Type": "application/json" },
- *     body: JSON.stringify({ email }),
- *   });
- *   if (!res.ok) throw new Error((await res.json()).message);
- *
- * Đang giả lập:
- *  - notfound@example.com -> email chưa đăng ký
- *  - error@example.com    -> lỗi máy chủ
- */
-function requestPasswordReset(email) {
-  return new Promise((resolve, reject) => {
-    setTimeout(() => {
-      const value = email.trim().toLowerCase();
-      if (value === "error@example.com") {
-        reject(new Error("Lỗi máy chủ, vui lòng thử lại sau."));
-      } else if (value === "notfound@example.com") {
-        reject(new Error("Email này chưa được đăng ký."));
-      } else {
-        resolve();
-      }
-    }, 1200);
-  });
 }
 
 export default function ForgotPassword() {
@@ -90,7 +64,7 @@ export default function ForgotPassword() {
 
     setLoading(true);
     try {
-      await requestPasswordReset(email);
+      await forgotPassword(email);
       setSent(true);
       setCooldown(RESEND_SECONDS);
       showToast(
@@ -98,7 +72,10 @@ export default function ForgotPassword() {
         "success"
       );
     } catch (err) {
-      showToast(err.message || "Có lỗi xảy ra, vui lòng thử lại.", "error");
+      if (err?.code === "EMAIL_NOT_FOUND") {
+        setError(err.message || "Email này chưa được đăng ký.");
+      }
+      showToast(err?.message || "Có lỗi xảy ra, vui lòng thử lại.", "error");
     } finally {
       setLoading(false);
     }
@@ -160,9 +137,9 @@ export default function ForgotPassword() {
           </p>
         )}
 
-        <a className="fp-back" href="/login">
+        <Link className="fp-back" to="/login">
           ← Quay lại đăng nhập
-        </a>
+        </Link>
       </form>
 
       {/* Thông báo (toast) */}

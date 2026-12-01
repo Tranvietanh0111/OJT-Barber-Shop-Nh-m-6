@@ -64,12 +64,30 @@
   color: #d93025;
 }
 
+.login-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 2px;
+}
+
 .show-password {
   display: flex;
   align-items: center;
   gap: 6px;
   font-weight: 400 !important;
   cursor: pointer;
+}
+
+.login-forgot {
+  font-size: 13px;
+  color: #1a73e8;
+  text-decoration: none;
+}
+
+.login-forgot:hover {
+  text-decoration: underline;
 }
 
 .login-banner {

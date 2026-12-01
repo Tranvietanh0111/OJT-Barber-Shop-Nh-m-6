@@ -1,54 +1,26 @@
-import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { homePathFor, login, saveToken } from "../api/authApi";
 import "./LoginForm.css";
+import "./AuthStates.css";
 
 /**
- * Sprint 2 - Ngày 6: Form đăng nhập và trạng thái lỗi (React)
+ * Form đăng nhập BarberHub (kết nối backend FastAPI + MySQL qua api/authApi.js)
  *
- * Tiêu chí nghiệm thu:
- *  1. Form có: Email, Mật khẩu, nút hiện/ẩn mật khẩu, nút Đăng nhập.
- *  2. Lỗi theo từng ô (viền đỏ + thông báo dưới ô):
- *     - Để trống email / mật khẩu
- *     - Email sai định dạng
- *     - Mật khẩu ngắn hơn 6 ký tự
- *  3. Lỗi chung (banner đỏ): sai email hoặc mật khẩu.
- *  4. Khóa tạm 30 giây sau 3 lần đăng nhập sai liên tiếp.
- *  5. Trạng thái thành công (banner xanh) khi đăng nhập đúng.
- *  6. Lỗi biến mất khi người dùng nhập lại.
- *
- * Tài khoản demo (mật khẩu 123456): admin, barber và customer.
+ * Tính năng:
+ *  1. Validate từng ô: Email, Mật khẩu (>= 6 ký tự), nút hiện/ẩn mật khẩu.
+ *  2. Gọi authApi.login() (POST /api/v1/auth/login) + lưu JWT access_token và thông tin user (không lưu mật khẩu).
+ *  3. Trạng thái loading (spinner + khóa form chống bấm nhiều lần), lỗi máy chủ có nút Thử lại.
+ *  4. Khóa tạm 30 giây sau 3 lần sai email/mật khẩu liên tiếp; báo rõ khi tài khoản bị khóa (ACCOUNT_LOCKED).
+ *  5. Điều hướng theo vai trò (admin -> /admin, barber -> /barber, customer -> /) hoặc trang trước đó (location.state.from).
+ *  6. Có liên kết sang Quên mật khẩu (/forgot-password) và Đăng ký (/register).
  */
 
-const DEMO_USERS = {
-  "admin@example.com": {
-    password: "123456",
-    id: 1,
-    full_name: "Quản trị viên Demo",
-    role: "admin",
-  },
-  "barber@example.com": {
-    password: "123456",
-    id: 2,
-    full_name: "Thợ Barber Demo",
-    role: "barber",
-  },
-  "customer@example.com": {
-    password: "123456",
-    id: 3,
-    full_name: "Khách hàng Demo",
-    role: "customer",
-  },
-};
 const MAX_ATTEMPTS = 3;
 const LOCK_SECONDS = 30;
 const MIN_PASSWORD_LEN = 6;
 const EMAIL_RE = /^[\w.+-]+@[\w-]+\.[\w.-]+$/;
-const ROLE_HOME_PATHS = {
-  admin: "/admin",
-  barber: "/barber",
-  customer: "/",
-};
 
 // ---------- Logic (tách riêng để dễ kiểm thử) ----------
 export function validateEmail(email) {
@@ -64,32 +36,47 @@ export function validatePassword(password) {
   return "";
 }
 
-export function authenticate(email, password) {
-  const normalizedEmail = email.trim().toLowerCase();
-  const demoUser = DEMO_USERS[normalizedEmail];
-  if (!demoUser || demoUser.password !== password) return null;
-  return { ...demoUser, email: normalizedEmail };
+export function getRoleHomePath(role) {
+  return homePathFor({ role });
 }
 
-export function getRoleHomePath(role) {
-  return ROLE_HOME_PATHS[role] || "/overview";
+function resolveRedirectPath(fromPath, user) {
+  const defaultPath = homePathFor(user);
+  if (!fromPath || typeof fromPath !== "string") return defaultPath;
+  if (fromPath === "/login" || fromPath === "/register" || fromPath === "/forgot-password") {
+    return defaultPath;
+  }
+  const role = user?.role || "customer";
+  if (fromPath.startsWith("/admin") && role !== "admin") return defaultPath;
+  if (fromPath.startsWith("/barber") && role !== "barber" && role !== "admin") {
+    return defaultPath;
+  }
+  return fromPath;
 }
 
 // ---------- Component ----------
 export default function LoginForm() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { setUser } = useAuth();
+  const redirectTimer = useRef(null);
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState({ email: "", password: "" });
-  const [banner, setBanner] = useState({ type: "", text: "" });
+  const [banner, setBanner] = useState({ type: "", text: "", canRetry: false });
+  const [loading, setLoading] = useState(false);
   const [failedAttempts, setFailedAttempts] = useState(0);
   const [lockLeft, setLockLeft] = useState(0);
 
   const locked = lockLeft > 0;
+  const disabled = locked || loading;
 
-  // Đếm ngược khi bị khóa
+  // Dọn timer chuyển trang khi rời khỏi component
+  useEffect(() => () => clearTimeout(redirectTimer.current), []);
+
+  // Đếm ngược khi bị khóa tạm sau 3 lần sai
   useEffect(() => {
     if (lockLeft <= 0) return;
     const timer = setTimeout(() => setLockLeft((s) => s - 1), 1000);
@@ -101,11 +88,11 @@ export default function LoginForm() {
       setBanner({
         type: "error",
         text: `Quá nhiều lần thử sai. Thử lại sau ${lockLeft} giây.`,
+        canRetry: false,
       });
     } else if (failedAttempts >= MAX_ATTEMPTS) {
-      // Hết thời gian khóa: reset
       setFailedAttempts(0);
-      setBanner({ type: "", text: "" });
+      setBanner({ type: "", text: "", canRetry: false });
     }
   }, [lockLeft]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -113,12 +100,74 @@ export default function LoginForm() {
     if (field === "email") setEmail(value);
     else setPassword(value);
     setErrors((prev) => ({ ...prev, [field]: "" }));
-    if (!locked) setBanner({ type: "", text: "" });
+    if (!locked && !loading) setBanner({ type: "", text: "", canRetry: false });
+  };
+
+  const performLogin = async () => {
+    if (locked || loading) return;
+
+    setLoading(true);
+    setBanner({ type: "loading", text: "Đang xác thực tài khoản...", canRetry: false });
+
+    try {
+      const data = await login(email, password);
+      const token = data?.access_token;
+      const rawUser = data?.user || {};
+      const safeUser = {
+        id: rawUser.id,
+        email: rawUser.email || email.trim().toLowerCase(),
+        full_name: rawUser.full_name || rawUser.email || "Thành viên",
+        phone: rawUser.phone || "",
+        role: (rawUser.role || "customer").toLowerCase(),
+      };
+
+      if (token) saveToken(token);
+      setUser(safeUser);
+      setFailedAttempts(0);
+      setBanner({ type: "success", text: "Đăng nhập thành công!", canRetry: false });
+
+      const targetPath = resolveRedirectPath(location.state?.from, safeUser);
+      redirectTimer.current = setTimeout(
+        () => navigate(targetPath, { replace: true }),
+        350
+      );
+    } catch (err) {
+      const code = err?.code || "UNKNOWN_ERROR";
+      if (code === "INVALID_CREDENTIALS") {
+        const attempts = failedAttempts + 1;
+        setFailedAttempts(attempts);
+        if (attempts >= MAX_ATTEMPTS) {
+          setLockLeft(LOCK_SECONDS);
+        } else {
+          setBanner({
+            type: "error",
+            text: `Email hoặc mật khẩu không đúng. Bạn còn ${
+              MAX_ATTEMPTS - attempts
+            } lần thử.`,
+            canRetry: false,
+          });
+        }
+      } else if (code === "ACCOUNT_LOCKED") {
+        setBanner({
+          type: "error",
+          text: err.message || "Tài khoản của bạn đang bị tạm khóa.",
+          canRetry: false,
+        });
+      } else {
+        setBanner({
+          type: "error",
+          text: err.message || "Không thể đăng nhập lúc này. Vui lòng thử lại.",
+          canRetry: true,
+        });
+      }
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (locked) return;
+    if (disabled) return;
 
     const emailErr = validateEmail(email);
     const passErr = validatePassword(password);
@@ -128,43 +177,43 @@ export default function LoginForm() {
       setBanner({
         type: "error",
         text: "Vui lòng kiểm tra lại thông tin đã nhập.",
+        canRetry: false,
       });
       return;
     }
 
-    const demoUser = authenticate(email, password);
-    if (demoUser) {
-      setFailedAttempts(0);
-      setBanner({ type: "success", text: "Đăng nhập thành công!" });
-      localStorage.setItem("access_token", `demo-${demoUser.role}-token`);
-      setUser(demoUser);
-      window.setTimeout(() => navigate(getRoleHomePath(demoUser.role), { replace: true }), 300);
-      return;
-    }
-
-    const attempts = failedAttempts + 1;
-    setFailedAttempts(attempts);
-    if (attempts >= MAX_ATTEMPTS) {
-      setLockLeft(LOCK_SECONDS);
-    } else {
-      setBanner({
-        type: "error",
-        text: `Email hoặc mật khẩu không đúng. Bạn còn ${
-          MAX_ATTEMPTS - attempts
-        } lần thử.`,
-      });
-    }
+    performLogin();
   };
 
   return (
     <div className="login-page">
-      <form className="login-card" onSubmit={handleSubmit} noValidate>
+      <form
+        className="login-card"
+        onSubmit={handleSubmit}
+        noValidate
+        aria-busy={loading}
+      >
         <h1>Đăng nhập</h1>
         <p className="login-subtitle">Chào mừng bạn quay lại</p>
 
         {banner.text && (
-          <div className={`login-banner ${banner.type}`} role="alert">
-            {banner.text}
+          <div
+            className={`login-banner ${banner.type}`}
+            role={banner.type === "error" ? "alert" : "status"}
+          >
+            {banner.type === "loading" && (
+              <span className="banner-spinner" aria-hidden="true" />
+            )}
+            <span>{banner.text}</span>
+            {banner.canRetry && (
+              <button
+                type="button"
+                className="banner-retry"
+                onClick={performLogin}
+              >
+                Thử lại
+              </button>
+            )}
           </div>
         )}
 
@@ -172,12 +221,13 @@ export default function LoginForm() {
         <input
           id="email"
           type="email"
+          autoComplete="email"
           value={email}
           placeholder="ten@example.com"
           className={errors.email ? "input-error" : ""}
           onChange={(e) => handleChange("email", e.target.value)}
           aria-invalid={!!errors.email}
-          disabled={locked}
+          disabled={disabled}
         />
         <span className="field-error">{errors.email}</span>
 
@@ -185,30 +235,50 @@ export default function LoginForm() {
         <input
           id="password"
           type={showPassword ? "text" : "password"}
+          autoComplete="current-password"
           value={password}
           placeholder="••••••"
           className={errors.password ? "input-error" : ""}
           onChange={(e) => handleChange("password", e.target.value)}
           aria-invalid={!!errors.password}
-          disabled={locked}
+          disabled={disabled}
         />
         <span className="field-error">{errors.password}</span>
 
-        <label className="show-password">
-          <input
-            type="checkbox"
-            checked={showPassword}
-            onChange={(e) => setShowPassword(e.target.checked)}
-          />
-          Hiện mật khẩu
-        </label>
+        <div className="login-options">
+          <label className="show-password">
+            <input
+              type="checkbox"
+              checked={showPassword}
+              onChange={(e) => setShowPassword(e.target.checked)}
+              disabled={loading}
+            />
+            Hiện mật khẩu
+          </label>
+          <Link to="/forgot-password" className="login-forgot">
+            Quên mật khẩu?
+          </Link>
+        </div>
 
-        <button type="submit" className="login-btn" disabled={locked}>
-          {locked ? `Thử lại sau ${lockLeft}s` : "Đăng nhập"}
+        <button
+          type="submit"
+          className="login-btn btn-loading"
+          disabled={disabled}
+        >
+          {loading && <span className="btn-spinner" aria-hidden="true" />}
+          {loading
+            ? "Đang đăng nhập..."
+            : locked
+            ? `Thử lại sau ${lockLeft}s`
+            : "Đăng nhập"}
         </button>
 
+        <p className="login-links">
+          Chưa có tài khoản? <Link to="/register">Đăng ký ngay</Link>
+        </p>
+
         <p className="login-demo">
-          Demo (mật khẩu 123456): admin@example.com, barber@example.com, customer@example.com
+          Tài khoản mẫu (mật khẩu 123456): admin@example.com · barber@example.com · customer@example.com
         </p>
       </form>
     </div>

@@ -30,19 +30,35 @@ client.interceptors.response.use(
   },
   (error) => {
     if (error.response) {
-      // Khi token hết hạn hoặc không hợp lệ (401)
-      if (error.response.status === 401) {
+      const { status, data } = error.response;
+      const reqUrl = error.config?.url || "";
+
+      // Khi token hết hạn hoặc không hợp lệ (401) ở các API khác ngoài /auth/login
+      if (status === 401 && !reqUrl.includes("/auth/login")) {
         localStorage.removeItem("access_token");
-        // Có thể redirect nếu cần: window.location.href = "/login";
+        localStorage.removeItem("auth_user");
       }
 
-      // Trả về error object chuẩn hóa
-      return Promise.reject(
-        error.response.data?.error || {
-          code: `HTTP_${error.response.status}`,
-          message: error.response.data?.message || "Đã xảy ra lỗi từ phía máy chủ.",
-        }
-      );
+      // Chuẩn hóa lỗi từ FastAPI (hỗ trợ cả data.error và data.detail.error của HTTPException)
+      const nestedError = data?.error || data?.detail?.error;
+      if (nestedError && typeof nestedError === "object") {
+        return Promise.reject({
+          code: nestedError.code || `HTTP_${status}`,
+          message: nestedError.message || "Đã xảy ra lỗi từ phía máy chủ.",
+        });
+      }
+
+      let fallbackMessage = data?.message;
+      if (!fallbackMessage && typeof data?.detail === "string") {
+        fallbackMessage = data.detail;
+      } else if (!fallbackMessage && Array.isArray(data?.detail) && data.detail.length > 0) {
+        fallbackMessage = data.detail[0]?.msg || "Dữ liệu gửi lên không hợp lệ.";
+      }
+
+      return Promise.reject({
+        code: `HTTP_${status}`,
+        message: fallbackMessage || "Đã xảy ra lỗi từ phía máy chủ.",
+      });
     } else if (error.request) {
       // Không nhận được phản hồi từ máy chủ (mất mạng hoặc server chưa bật)
       return Promise.reject({
