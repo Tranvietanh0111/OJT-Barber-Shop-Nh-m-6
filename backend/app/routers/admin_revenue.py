@@ -1,9 +1,11 @@
-"""4. API Thống kê doanh thu (Revenue Statistics API) – Phụ trách: Trần Văn Thắng."""
+"""4. API Thống kê doanh thu (Revenue Statistics API – đọc Barber & Hóa đơn từ MySQL) – Phụ trách: Trần Văn Thắng."""
 from typing import Any, Dict, List
 
 from fastapi import APIRouter, Depends, Query
+from sqlalchemy.orm import Session
 
-from app.routers.admin_barbers import BARBERS_DB
+from app.core.database import get_db
+from app.models.barber import Barber
 from app.routers.admin_users import require_admin
 from app.utils.response import success
 
@@ -39,7 +41,7 @@ REVENUE_CHARTS: Dict[str, List[Dict[str, Any]]] = {
 }
 
 
-def _calculate_revenue_payload(period: str = "month") -> Dict[str, Any]:
+def _calculate_revenue_payload(db: Session, period: str = "month") -> Dict[str, Any]:
     period_key = period.lower() if period.lower() in REVENUE_CHARTS else "month"
     chart_data = REVENUE_CHARTS[period_key]
     total_revenue = sum(item["revenue"] for item in chart_data)
@@ -53,17 +55,20 @@ def _calculate_revenue_payload(period: str = "month") -> Dict[str, Any]:
         {"category": "Chăm sóc Râu & Da mặt", "revenue": round(total_revenue * 0.09), "percent": 9},
     ]
 
+    barbers = db.query(Barber).order_by(Barber.barber_id.asc()).all()
     by_barber = [
         {
-            "barber_id": b["id"],
-            "code": b["code"],
-            "full_name": b["full_name"],
-            "completed_orders": b["completed_orders"],
-            "revenue": b["monthly_revenue"],
-            "commission_rate": b["commission_rate"],
-            "commission_amount": round(b["monthly_revenue"] * b["commission_rate"] / 100),
+            "barber_id": b.barber_id,
+            "code": f"BB-{b.barber_id:02d}",
+            "full_name": b.full_name,
+            "completed_orders": b.completed_orders or 0,
+            "revenue": b.monthly_revenue or 0,
+            "commission_rate": b.commission_rate if b.commission_rate is not None else 35,
+            "commission_amount": round(
+                (b.monthly_revenue or 0) * (b.commission_rate if b.commission_rate is not None else 35) / 100
+            ),
         }
-        for b in BARBERS_DB
+        for b in barbers
     ]
 
     by_payment_method = [
@@ -91,11 +96,12 @@ def _calculate_revenue_payload(period: str = "month") -> Dict[str, Any]:
 @router.get("/revenue")
 def get_revenue_statistics(
     period: str = Query(default="month", description="Kỳ báo cáo: 7d | month | quarter | year"),
+    db: Session = Depends(get_db),
     _: Dict[str, Any] = Depends(require_admin),
 ):
-    """API thống kê doanh thu (Thẻ KPI, biểu đồ theo kỳ, theo dịch vụ, theo Barber và phương thức thanh toán)."""
+    """API thống kê doanh thu (đọc danh sách Barber từ MySQL)."""
     return success(
-        data=_calculate_revenue_payload(period),
+        data=_calculate_revenue_payload(db, period),
         message="Lấy thống kê doanh thu thành công",
     )
 
@@ -103,10 +109,11 @@ def get_revenue_statistics(
 @router.get("/revenue/stats")
 def get_revenue_statistics_alias(
     period: str = Query(default="month", description="Kỳ báo cáo: 7d | month | quarter | year"),
+    db: Session = Depends(get_db),
     _: Dict[str, Any] = Depends(require_admin),
 ):
     """Endpoint alias cho thống kê doanh thu chi tiết."""
     return success(
-        data=_calculate_revenue_payload(period),
+        data=_calculate_revenue_payload(db, period),
         message="Lấy thống kê doanh thu thành công",
     )

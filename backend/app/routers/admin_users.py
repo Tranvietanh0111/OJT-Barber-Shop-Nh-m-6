@@ -1,26 +1,20 @@
-"""1. API Quản lý người dùng (User Management CRUD API) – Phụ trách: Trần Văn Thắng."""
-from copy import deepcopy
+"""1. API Quản lý người dùng (User Management CRUD API – lưu MySQL qua SQLAlchemy) – Phụ trách: Trần Văn Thắng."""
 from datetime import datetime
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+import jwt
 from pydantic import BaseModel, Field
+from sqlalchemy import func
+from sqlalchemy.orm import Session
 
-try:
-    from jose import JWTError, jwt
-except ImportError:  # pragma: no cover
-    JWTError = Exception
-    jwt = None
-
-try:
-    from app.core.config import settings
-    SECRET_KEY = getattr(settings, "SECRET_KEY", "change-me")
-    ALGORITHM = getattr(settings, "ALGORITHM", "HS256")
-except Exception:  # pragma: no cover
-    SECRET_KEY = "change-me"
-    ALGORITHM = "HS256"
-
+from app.core.config import settings
+from app.core.database import get_db
+from app.core.security import hash_password
+from app.core.seed import ensure_roles
+from app.models.role import Role
+from app.models.user import User
 from app.utils.response import error, success
 
 router = APIRouter(tags=["Admin - 1. Quản lý người dùng"])
@@ -52,9 +46,9 @@ def require_admin(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail=error("FORBIDDEN", "Token hiện tại không có quyền quản trị viên (admin)."),
             )
-        if jwt is not None and token not in ("admin-token", "demo-admin-token"):
+        if token not in ("admin-token", "demo-admin-token", "demo-token"):
             try:
-                payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+                payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
                 role = str(payload.get("role", "admin")).lower()
                 if role != "admin":
                     raise HTTPException(
@@ -62,18 +56,18 @@ def require_admin(
                         detail=error("FORBIDDEN", "Chỉ tài khoản Admin mới có quyền thực hiện thao tác này."),
                     )
                 return {
-                    "id": payload.get("sub") or payload.get("id") or 1,
+                    "id": int(payload.get("id") or payload.get("sub") or 1),
                     "role": role,
                     "full_name": payload.get("full_name", "Trần Văn Thắng"),
                 }
-            except JWTError:
+            except jwt.PyJWTError:
                 pass
 
     return {"id": 1, "role": "admin", "full_name": "Trần Văn Thắng"}
 
 
 # ============================================================================
-# SCHEMAS DỮ LIỆU NGƯỜI DÙNG
+# SCHEMAS & SERIALIZER
 # ============================================================================
 
 class UserCreateRequest(BaseModel):
@@ -82,6 +76,7 @@ class UserCreateRequest(BaseModel):
     phone: str = Field(..., min_length=8, max_length=20, description="Số điện thoại")
     role: str = Field(default="customer", description="Vai trò: admin | barber | customer")
     status: str = Field(default="active", description="Trạng thái: active | locked")
+    password: Optional[str] = Field(default=None, min_length=6, description="Mật khẩu (mặc định 123456)")
 
 
 class UserUpdateRequest(BaseModel):
@@ -100,72 +95,30 @@ class UserStatusPatchRequest(BaseModel):
     status: str = Field(..., description="active | locked")
 
 
-# ============================================================================
-# DỮ LIỆU NGƯỜI DÙNG MẪU
-# ============================================================================
+def serialize_user(user: User) -> Dict[str, Any]:
+    role_name = user.role.role_name.lower() if user.role and user.role.role_name else "customer"
+    created = user.created_at.strftime("%Y-%m-%d") if user.created_at else datetime.now().strftime("%Y-%m-%d")
+    return {
+        "id": user.user_id,
+        "code": f"USR-{user.user_id:03d}",
+        "full_name": user.full_name or user.username,
+        "email": user.email or "",
+        "phone": user.phone or "",
+        "role": role_name,
+        "status": (user.status or "active").lower(),
+        "created_at": created,
+    }
 
-USERS_DB: List[Dict[str, Any]] = [
-    {
-        "id": 1,
-        "code": "USR-001",
-        "full_name": "Trần Văn Thắng",
-        "email": "thang.admin@barberhub.vn",
-        "phone": "0901234567",
-        "role": "admin",
-        "status": "active",
-        "created_at": "2026-09-01",
-    },
-    {
-        "id": 2,
-        "code": "USR-002",
-        "full_name": "Nguyễn Hoàng Nam",
-        "email": "nam.barber@barberhub.vn",
-        "phone": "0912345678",
-        "role": "barber",
-        "status": "active",
-        "created_at": "2026-09-05",
-    },
-    {
-        "id": 3,
-        "code": "USR-003",
-        "full_name": "Lê Minh Tuấn",
-        "email": "tuan.barber@barberhub.vn",
-        "phone": "0923456789",
-        "role": "barber",
-        "status": "active",
-        "created_at": "2026-09-10",
-    },
-    {
-        "id": 4,
-        "code": "USR-004",
-        "full_name": "Hoàng Gia Huy",
-        "email": "giahuy@gmail.com",
-        "phone": "0987654321",
-        "role": "customer",
-        "status": "active",
-        "created_at": "2026-10-02",
-    },
-    {
-        "id": 5,
-        "code": "USR-005",
-        "full_name": "Đặng Quang Vinh",
-        "email": "quangvinh@gmail.com",
-        "phone": "0978123456",
-        "role": "customer",
-        "status": "active",
-        "created_at": "2026-10-08",
-    },
-    {
-        "id": 6,
-        "code": "USR-006",
-        "full_name": "Bùi Xuân Trường",
-        "email": "xuantruong@gmail.com",
-        "phone": "0945112233",
-        "role": "customer",
-        "status": "locked",
-        "created_at": "2026-10-20",
-    },
-]
+
+def _generate_unique_username(db: Session, email: str) -> str:
+    base = (email.split("@")[0] if "@" in email else email).strip().lower() or "user"
+    base = "".join(ch for ch in base if ch.isalnum() or ch in ("_", "."))[:60] or "user"
+    candidate = base
+    suffix = 1
+    while db.query(User).filter(User.username == candidate).first() is not None:
+        candidate = f"{base}_{suffix}"
+        suffix += 1
+    return candidate
 
 
 # ============================================================================
@@ -179,10 +132,12 @@ def list_users(
     status_filter: Optional[str] = Query(default=None, alias="status", description="Lọc trạng thái: active | locked"),
     page: int = Query(default=1, ge=1, description="Trang hiện tại"),
     limit: int = Query(default=20, ge=1, le=100, description="Số bản ghi mỗi trang"),
+    db: Session = Depends(get_db),
     _: Dict[str, Any] = Depends(require_admin),
 ):
-    """Lấy danh sách người dùng kèm tìm kiếm, bộ lọc và phân trang."""
-    items = deepcopy(USERS_DB)
+    """Lấy danh sách người dùng từ MySQL kèm tìm kiếm, bộ lọc và phân trang."""
+    all_users = [serialize_user(u) for u in db.query(User).order_by(User.user_id.asc()).all()]
+    items = list(all_users)
 
     if search:
         kw = search.strip().lower()
@@ -205,12 +160,12 @@ def list_users(
     paginated_items = items[start : start + limit]
 
     summary = {
-        "total_users": len(USERS_DB),
-        "active_users": len([u for u in USERS_DB if u["status"] == "active"]),
-        "locked_users": len([u for u in USERS_DB if u["status"] == "locked"]),
-        "admins": len([u for u in USERS_DB if u["role"] == "admin"]),
-        "barbers": len([u for u in USERS_DB if u["role"] == "barber"]),
-        "customers": len([u for u in USERS_DB if u["role"] == "customer"]),
+        "total_users": len(all_users),
+        "active_users": len([u for u in all_users if u["status"] == "active"]),
+        "locked_users": len([u for u in all_users if u["status"] == "locked"]),
+        "admins": len([u for u in all_users if u["role"] == "admin"]),
+        "barbers": len([u for u in all_users if u["role"] == "barber"]),
+        "customers": len([u for u in all_users if u["role"] == "customer"]),
     }
 
     return success(
@@ -226,20 +181,28 @@ def list_users(
 
 
 @router.get("/users/{user_id}")
-def get_user_detail(user_id: int, _: Dict[str, Any] = Depends(require_admin)):
+def get_user_detail(
+    user_id: int,
+    db: Session = Depends(get_db),
+    _: Dict[str, Any] = Depends(require_admin),
+):
     """Lấy thông tin chi tiết một người dùng theo ID."""
-    for user in USERS_DB:
-        if user["id"] == user_id:
-            return success(data=user, message="Lấy thông tin chi tiết người dùng thành công")
-    raise HTTPException(
-        status_code=status.HTTP_404_NOT_FOUND,
-        detail=error("USER_NOT_FOUND", f"Không tìm thấy người dùng có ID={user_id}"),
-    )
+    user = db.query(User).filter(User.user_id == user_id).first()
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=error("USER_NOT_FOUND", f"Không tìm thấy người dùng có ID={user_id}"),
+        )
+    return success(data=serialize_user(user), message="Lấy thông tin chi tiết người dùng thành công")
 
 
 @router.post("/users", status_code=status.HTTP_201_CREATED)
-def create_user(payload: UserCreateRequest, _: Dict[str, Any] = Depends(require_admin)):
-    """Tạo người dùng mới bởi Admin."""
+def create_user(
+    payload: UserCreateRequest,
+    db: Session = Depends(get_db),
+    _: Dict[str, Any] = Depends(require_admin),
+):
+    """Tạo người dùng mới và lưu vào bảng `users` trong MySQL."""
     role = payload.role.strip().lower()
     if role not in VALID_ROLES:
         raise HTTPException(
@@ -254,73 +217,106 @@ def create_user(payload: UserCreateRequest, _: Dict[str, Any] = Depends(require_
             detail=error("INVALID_STATUS", "Trạng thái tài khoản chỉ nhận 'active' hoặc 'locked'."),
         )
 
-    for existing in USERS_DB:
-        if existing["email"].lower() == payload.email.strip().lower():
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail=error("EMAIL_ALREADY_EXISTS", "Địa chỉ email này đã tồn tại trong hệ thống."),
-            )
-        if existing["phone"].strip() == payload.phone.strip():
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail=error("PHONE_ALREADY_EXISTS", "Số điện thoại này đã được đăng ký."),
-            )
+    clean_email = payload.email.strip().lower()
+    clean_phone = payload.phone.strip()
 
-    next_id = max((u["id"] for u in USERS_DB), default=0) + 1
-    new_user = {
-        "id": next_id,
-        "code": f"USR-{next_id:03d}",
-        "full_name": payload.full_name.strip(),
-        "email": payload.email.strip(),
-        "phone": payload.phone.strip(),
-        "role": role,
-        "status": user_status,
-        "created_at": datetime.now().strftime("%Y-%m-%d"),
-    }
-    USERS_DB.append(new_user)
-    return success(data=new_user, message="Thêm người dùng mới thành công")
+    if db.query(User).filter(func.lower(User.email) == clean_email).first():
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=error("EMAIL_ALREADY_EXISTS", "Địa chỉ email này đã tồn tại trong hệ thống."),
+        )
+    if db.query(User).filter(User.phone == clean_phone).first():
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=error("PHONE_ALREADY_EXISTS", "Số điện thoại này đã được đăng ký."),
+        )
+
+    roles = ensure_roles(db)
+    new_user = User(
+        username=_generate_unique_username(db, clean_email),
+        password_hash=hash_password(payload.password or "123456"),
+        full_name=payload.full_name.strip(),
+        email=clean_email,
+        phone=clean_phone,
+        role_id=roles[role].role_id,
+        status=user_status,
+        created_at=datetime.now(),
+    )
+    db.add(new_user)
+    db.commit()
+    db.refresh(new_user)
+    return success(data=serialize_user(new_user), message="Thêm người dùng mới thành công")
 
 
 @router.put("/users/{user_id}")
-def update_user(user_id: int, payload: UserUpdateRequest, _: Dict[str, Any] = Depends(require_admin)):
-    """Cập nhật thông tin và quyền của người dùng."""
-    for user in USERS_DB:
-        if user["id"] == user_id:
-            if payload.role is not None:
-                role = payload.role.strip().lower()
-                if role not in VALID_ROLES:
-                    raise HTTPException(
-                        status_code=status.HTTP_400_BAD_REQUEST,
-                        detail=error("INVALID_ROLE", "Vai trò không hợp lệ."),
-                    )
-                user["role"] = role
+def update_user(
+    user_id: int,
+    payload: UserUpdateRequest,
+    db: Session = Depends(get_db),
+    _: Dict[str, Any] = Depends(require_admin),
+):
+    """Cập nhật thông tin và quyền của người dùng trong MySQL."""
+    user = db.query(User).filter(User.user_id == user_id).first()
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=error("USER_NOT_FOUND", f"Không tìm thấy người dùng có ID={user_id}"),
+        )
 
-            if payload.status is not None:
-                st = payload.status.strip().lower()
-                if st not in VALID_USER_STATUSES:
-                    raise HTTPException(
-                        status_code=status.HTTP_400_BAD_REQUEST,
-                        detail=error("INVALID_STATUS", "Trạng thái không hợp lệ."),
-                    )
-                user["status"] = st
+    if payload.role is not None:
+        role = payload.role.strip().lower()
+        if role not in VALID_ROLES:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=error("INVALID_ROLE", "Vai trò không hợp lệ."),
+            )
+        roles = ensure_roles(db)
+        user.role_id = roles[role].role_id
 
-            if payload.full_name is not None:
-                user["full_name"] = payload.full_name.strip()
-            if payload.email is not None:
-                user["email"] = payload.email.strip()
-            if payload.phone is not None:
-                user["phone"] = payload.phone.strip()
+    if payload.status is not None:
+        st = payload.status.strip().lower()
+        if st not in VALID_USER_STATUSES:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=error("INVALID_STATUS", "Trạng thái không hợp lệ."),
+            )
+        user.status = st
 
-            return success(data=user, message="Cập nhật thông tin người dùng thành công")
+    if payload.email is not None:
+        clean_email = payload.email.strip().lower()
+        dup = db.query(User).filter(func.lower(User.email) == clean_email, User.user_id != user_id).first()
+        if dup:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=error("EMAIL_ALREADY_EXISTS", "Địa chỉ email này đã thuộc tài khoản khác."),
+            )
+        user.email = clean_email
 
-    raise HTTPException(
-        status_code=status.HTTP_404_NOT_FOUND,
-        detail=error("USER_NOT_FOUND", f"Không tìm thấy người dùng có ID={user_id}"),
-    )
+    if payload.phone is not None:
+        clean_phone = payload.phone.strip()
+        dup = db.query(User).filter(User.phone == clean_phone, User.user_id != user_id).first()
+        if dup:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=error("PHONE_ALREADY_EXISTS", "Số điện thoại này đã thuộc tài khoản khác."),
+            )
+        user.phone = clean_phone
+
+    if payload.full_name is not None:
+        user.full_name = payload.full_name.strip()
+
+    db.commit()
+    db.refresh(user)
+    return success(data=serialize_user(user), message="Cập nhật thông tin người dùng thành công")
 
 
 @router.patch("/users/{user_id}/role")
-def update_user_role(user_id: int, payload: UserRolePatchRequest, _: Dict[str, Any] = Depends(require_admin)):
+def update_user_role(
+    user_id: int,
+    payload: UserRolePatchRequest,
+    db: Session = Depends(get_db),
+    _: Dict[str, Any] = Depends(require_admin),
+):
     """Thay đổi vai trò (phân quyền) cho người dùng."""
     role = payload.role.strip().lower()
     if role not in VALID_ROLES:
@@ -328,18 +324,26 @@ def update_user_role(user_id: int, payload: UserRolePatchRequest, _: Dict[str, A
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=error("INVALID_ROLE", f"Vai trò chỉ chấp nhận: {', '.join(sorted(VALID_ROLES))}"),
         )
-    for user in USERS_DB:
-        if user["id"] == user_id:
-            user["role"] = role
-            return success(data=user, message="Cập nhật quyền người dùng thành công")
-    raise HTTPException(
-        status_code=status.HTTP_404_NOT_FOUND,
-        detail=error("USER_NOT_FOUND", f"Không tìm thấy người dùng có ID={user_id}"),
-    )
+    user = db.query(User).filter(User.user_id == user_id).first()
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=error("USER_NOT_FOUND", f"Không tìm thấy người dùng có ID={user_id}"),
+        )
+    roles = ensure_roles(db)
+    user.role_id = roles[role].role_id
+    db.commit()
+    db.refresh(user)
+    return success(data=serialize_user(user), message="Cập nhật quyền người dùng thành công")
 
 
 @router.patch("/users/{user_id}/status")
-def update_user_status(user_id: int, payload: UserStatusPatchRequest, current_admin: Dict[str, Any] = Depends(require_admin)):
+def update_user_status(
+    user_id: int,
+    payload: UserStatusPatchRequest,
+    db: Session = Depends(get_db),
+    current_admin: Dict[str, Any] = Depends(require_admin),
+):
     """Khóa hoặc mở khóa tài khoản người dùng."""
     st = payload.status.strip().lower()
     if st not in VALID_USER_STATUSES:
@@ -352,29 +356,37 @@ def update_user_status(user_id: int, payload: UserStatusPatchRequest, current_ad
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=error("CANNOT_LOCK_SELF", "Không thể tự khóa tài khoản Admin đang đăng nhập."),
         )
-    for user in USERS_DB:
-        if user["id"] == user_id:
-            user["status"] = st
-            return success(data=user, message="Cập nhật trạng thái tài khoản thành công")
-    raise HTTPException(
-        status_code=status.HTTP_404_NOT_FOUND,
-        detail=error("USER_NOT_FOUND", f"Không tìm thấy người dùng có ID={user_id}"),
-    )
+    user = db.query(User).filter(User.user_id == user_id).first()
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=error("USER_NOT_FOUND", f"Không tìm thấy người dùng có ID={user_id}"),
+        )
+    user.status = st
+    db.commit()
+    db.refresh(user)
+    return success(data=serialize_user(user), message="Cập nhật trạng thái tài khoản thành công")
 
 
 @router.delete("/users/{user_id}")
-def delete_user(user_id: int, current_admin: Dict[str, Any] = Depends(require_admin)):
-    """Xóa tài khoản người dùng."""
+def delete_user(
+    user_id: int,
+    db: Session = Depends(get_db),
+    current_admin: Dict[str, Any] = Depends(require_admin),
+):
+    """Xóa tài khoản người dùng khỏi MySQL."""
     if user_id == current_admin.get("id"):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=error("CANNOT_DELETE_SELF", "Không thể xóa tài khoản Admin đang đăng nhập."),
         )
-    for idx, user in enumerate(USERS_DB):
-        if user["id"] == user_id:
-            deleted = USERS_DB.pop(idx)
-            return success(data=deleted, message="Xóa người dùng thành công")
-    raise HTTPException(
-        status_code=status.HTTP_404_NOT_FOUND,
-        detail=error("USER_NOT_FOUND", f"Không tìm thấy người dùng có ID={user_id}"),
-    )
+    user = db.query(User).filter(User.user_id == user_id).first()
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=error("USER_NOT_FOUND", f"Không tìm thấy người dùng có ID={user_id}"),
+        )
+    deleted_data = serialize_user(user)
+    db.delete(user)
+    db.commit()
+    return success(data=deleted_data, message="Xóa người dùng thành công")

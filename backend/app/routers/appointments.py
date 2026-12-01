@@ -1,11 +1,13 @@
-"""Router `appointments` – API Đặt lịch công khai & tra cứu lịch hẹn (/api/v1/appointments)."""
-from copy import deepcopy
+"""Router `appointments` – API Đặt lịch công khai & tra cứu lịch hẹn (lưu MySQL bảng `appointments`)."""
 from typing import Optional
 
-from fastapi import APIRouter, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
+from sqlalchemy.orm import Session
 
-from app.routers import admin_appointments
+from app.core.database import get_db
+from app.models.appointment import Appointment
+from app.routers.admin_appointments import create_appointment_record, serialize_appointment
 from app.utils.response import error, success
 
 router = APIRouter(prefix="/appointments", tags=["Đặt lịch hẹn (Appointments)"])
@@ -28,9 +30,13 @@ def list_public_appointments(
     code: Optional[str] = Query(default=None, description="Tra cứu theo mã lịch hẹn #BK-..."),
     barber_name: Optional[str] = Query(default=None, description="Lọc theo tên Barber"),
     date: Optional[str] = Query(default=None, description="Lọc theo ngày (YYYY-MM-DD)"),
+    db: Session = Depends(get_db),
 ):
-    """Lấy danh sách / tra cứu lịch hẹn (đồng bộ trực tiếp với Admin Appointments)."""
-    items = deepcopy(admin_appointments.APPOINTMENTS_DB)
+    """Lấy danh sách / tra cứu lịch hẹn từ MySQL."""
+    items = [
+        serialize_appointment(a)
+        for a in db.query(Appointment).order_by(Appointment.appointment_id.desc()).all()
+    ]
     if phone:
         kw = phone.strip()
         items = [a for a in items if kw in a["customer_phone"]]
@@ -46,63 +52,50 @@ def list_public_appointments(
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)
-def create_public_booking(payload: PublicBookingRequest):
-    """Khách vãng lai hoặc khách hàng đặt lịch hẹn mới (tự kiểm tra trùng khung giờ Barber)."""
-    for existing in admin_appointments.APPOINTMENTS_DB:
-        if (
-            existing["barber_name"].strip().lower() == payload.barber_name.strip().lower()
-            and existing["date"] == payload.date.strip()
-            and existing["time"] == payload.time.strip()
-            and existing["status"] not in ("cancelled", "rejected")
-        ):
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail=error("SLOT_CONFLICT", "Barber đã có khách đặt khung giờ này. Vui lòng chọn giờ khác."),
-            )
-
-    next_id = max((a["id"] for a in admin_appointments.APPOINTMENTS_DB), default=0) + 1
-    new_item = {
-        "id": next_id,
-        "code": f"BK-2026-{100 + next_id}",
-        "customer_name": payload.customer_name.strip(),
-        "customer_phone": payload.customer_phone.strip(),
-        "barber_name": payload.barber_name.strip(),
-        "service_name": payload.service_name.strip(),
-        "date": payload.date.strip(),
-        "time": payload.time.strip(),
-        "price": payload.price,
-        "status": "pending",
-        "notes": (payload.notes or "Đặt lịch trực tuyến").strip(),
-    }
-    admin_appointments.APPOINTMENTS_DB.insert(0, new_item)
-    return success(data=new_item, message="Đặt lịch hẹn thành công")
+def create_public_booking(payload: PublicBookingRequest, db: Session = Depends(get_db)):
+    """Khách vãng lai hoặc khách hàng đặt lịch hẹn mới và lưu vào MySQL."""
+    created = create_appointment_record(
+        db,
+        customer_name=payload.customer_name,
+        customer_phone=payload.customer_phone,
+        barber_name=payload.barber_name,
+        service_name=payload.service_name,
+        date_str=payload.date,
+        time_str=payload.time,
+        price=payload.price,
+        status_val="pending",
+        notes=payload.notes or "Đặt lịch trực tuyến",
+    )
+    return success(data=serialize_appointment(created), message="Đặt lịch hẹn thành công")
 
 
 @router.get("/{appointment_id}")
-def get_public_appointment(appointment_id: int):
+def get_public_appointment(appointment_id: int, db: Session = Depends(get_db)):
     """Xem chi tiết một lịch hẹn theo ID."""
-    for item in admin_appointments.APPOINTMENTS_DB:
-        if item["id"] == appointment_id:
-            return success(data=item, message="Lấy chi tiết lịch hẹn thành công")
-    raise HTTPException(
-        status_code=status.HTTP_404_NOT_FOUND,
-        detail=error("APPOINTMENT_NOT_FOUND", f"Không tìm thấy lịch hẹn có ID={appointment_id}"),
-    )
+    item = db.query(Appointment).filter(Appointment.appointment_id == appointment_id).first()
+    if not item:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=error("APPOINTMENT_NOT_FOUND", f"Không tìm thấy lịch hẹn có ID={appointment_id}"),
+        )
+    return success(data=serialize_appointment(item), message="Lấy chi tiết lịch hẹn thành công")
 
 
 @router.patch("/{appointment_id}/cancel")
-def cancel_public_appointment(appointment_id: int):
-    """Hủy lịch hẹn khi còn ở trạng thái pending hoặc confirmed."""
-    for item in admin_appointments.APPOINTMENTS_DB:
-        if item["id"] == appointment_id:
-            if item["status"] in ("completed", "cancelled"):
-                raise HTTPException(
-                    status_code=status.HTTP_400_BAD_REQUEST,
-                    detail=error("CANNOT_CANCEL", "Không thể hủy lịch hẹn đã hoàn thành hoặc đã hủy."),
-                )
-            item["status"] = "cancelled"
-            return success(data=item, message="Đã hủy lịch hẹn thành công")
-    raise HTTPException(
-        status_code=status.HTTP_404_NOT_FOUND,
-        detail=error("APPOINTMENT_NOT_FOUND", f"Không tìm thấy lịch hẹn có ID={appointment_id}"),
-    )
+def cancel_public_appointment(appointment_id: int, db: Session = Depends(get_db)):
+    """Hủy lịch hẹn trong MySQL khi còn ở trạng thái pending hoặc confirmed."""
+    item = db.query(Appointment).filter(Appointment.appointment_id == appointment_id).first()
+    if not item:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=error("APPOINTMENT_NOT_FOUND", f"Không tìm thấy lịch hẹn có ID={appointment_id}"),
+        )
+    if (item.status or "").lower() in ("completed", "cancelled"):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=error("CANNOT_CANCEL", "Không thể hủy lịch hẹn đã hoàn thành hoặc đã hủy."),
+        )
+    item.status = "cancelled"
+    db.commit()
+    db.refresh(item)
+    return success(data=serialize_appointment(item), message="Đã hủy lịch hẹn thành công")

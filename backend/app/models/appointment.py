@@ -1,5 +1,5 @@
-"""Model `appointment` – phụ trách: Đỗ Ngọc Dân. Thiết kế theo ERD trong docs/ERD.md."""
-from sqlalchemy import Column, DateTime, ForeignKey, Integer, Numeric, String
+"""Model `appointment` – thiết kế theo ERD trong docs/ERD.md (hỗ trợ cả khách có tài khoản lẫn khách vãng lai)."""
+from sqlalchemy import Column, DateTime, ForeignKey, Integer, Numeric, String, Text
 from sqlalchemy.orm import relationship
 
 from app.core.database import Base
@@ -8,15 +8,22 @@ from app.core.database import Base
 class Appointment(Base):
     __tablename__ = "appointments"
 
-    appointment_id = Column(Integer, primary_key=True, index=True)
+    appointment_id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    code = Column(String(30), unique=True, nullable=True)
 
-    customer_id = Column(Integer, ForeignKey("users.user_id"), nullable=False)
-    barber_id = Column(Integer, ForeignKey("barbers.barber_id"), nullable=False)
-    service_id = Column(Integer, ForeignKey("services.service_id"), nullable=False)
+    customer_id = Column(Integer, ForeignKey("users.user_id"), nullable=True)
+    barber_id = Column(Integer, ForeignKey("barbers.barber_id"), nullable=True)
+    service_id = Column(Integer, ForeignKey("services.service_id"), nullable=True)
+
+    customer_name = Column(String(100), nullable=True)
+    customer_phone = Column(String(20), nullable=True)
+    barber_name = Column(String(100), nullable=True)
+    service_name = Column(String(150), nullable=True)
 
     appointment_date = Column(DateTime, nullable=False)
-    status = Column(String(20), default="PENDING")
-    total_price = Column(Numeric(10, 2), nullable=False)
+    status = Column(String(20), default="pending")
+    total_price = Column(Numeric(12, 2), nullable=False, default=0)
+    notes = Column(Text, nullable=True)
 
     # Relationships
     customer = relationship("User", back_populates="appointments")
