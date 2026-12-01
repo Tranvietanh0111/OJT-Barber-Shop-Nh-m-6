@@ -1,4 +1,3 @@
-// Phụ trách: Trần Văn Thắng
 // Lớp gọi API Admin (tự động gọi FastAPI backend; nếu backend chưa bật sẽ dùng localStorage fallback để Thêm/Sửa/Xóa vẫn hoạt động mượt)
 import client from "../../api/client";
 
@@ -438,9 +437,7 @@ function nowDateTimeStr() {
   return `${todayIso()} ${hh}:${mm}`;
 }
 
-// ============================================================================
 // 1. USERS API (/api/v1/admin/users)
-// ============================================================================
 export const usersApi = {
   async list(params = {}) {
     try {
@@ -563,9 +560,7 @@ export const usersApi = {
   },
 };
 
-// ============================================================================
 // 2. BARBERS API (/api/v1/admin/barbers)
-// ============================================================================
 export const barbersApi = {
   async list(params = {}) {
     try {
@@ -717,9 +712,7 @@ function mapServiceFromApi(svc, fallbackCategory) {
   };
 }
 
-// ============================================================================
 // 3. SERVICES API (/api/v1/services – gọi API thật, fallback localStorage khi chưa bật DB)
-// ============================================================================
 export const servicesApi = {
   async list(params = {}) {
     try {
@@ -862,9 +855,7 @@ export const servicesApi = {
   },
 };
 
-// ============================================================================
 // 4. APPOINTMENTS API (/api/v1/admin/appointments)
-// ============================================================================
 export const appointmentsApi = {
   async list(params = {}) {
     try {
@@ -963,9 +954,7 @@ export const appointmentsApi = {
   },
 };
 
-// ============================================================================
 // 5. INVOICES API (/api/v1/admin/invoices)
-// ============================================================================
 export const invoicesApi = {
   async list(params = {}) {
     try {
@@ -1068,9 +1057,7 @@ export const invoicesApi = {
   },
 };
 
-// ============================================================================
 // 6. REVENUE API (/api/v1/admin/revenue)
-// ============================================================================
 export const revenueApi = {
   async getStats(period = "month") {
     try {

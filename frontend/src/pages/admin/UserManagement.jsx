@@ -1,5 +1,3 @@
-// Phụ trách: Trần Văn Thắng
-// Quản lý người dùng – Đầy đủ Thêm, Sửa, Khóa/Mở khóa, Xóa, Tìm kiếm & Lọc (kết nối /api/v1/admin/users)
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usersApi } from "./adminApi";
 import { AdminAlert, ConfirmDeleteModal } from "./AdminUiHelpers";
@@ -27,17 +25,14 @@ export default function UserManagement() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
-  // Bộ lọc
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
 
-  // Form Thêm / Sửa
   const [editingId, setEditingId] = useState(null);
   const [editingCode, setEditingCode] = useState("");
   const [form, setForm] = useState(EMPTY_FORM);
 
-  // Thông báo & Xác nhận xóa
   const [notice, setNotice] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);

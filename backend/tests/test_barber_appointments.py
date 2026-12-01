@@ -1,4 +1,4 @@
-"""Bộ unit test kiểm tra toàn diện API Lịch hẹn Barber (Task T06AF14) – Phụ trách: Vũ Quốc Khánh."""
+"""Kiểm thử API lịch hẹn Barber."""
 from datetime import datetime, timedelta
 import pytest
 from fastapi import HTTPException
@@ -6,6 +6,7 @@ from fastapi import HTTPException
 from app.core.database import Base, SessionLocal, engine
 from app.models.appointment import Appointment
 from app.models.barber import Barber
+from app.models.customer_profile import CustomerProfile
 from app.models.review import Review
 from app.models.role import Role
 from app.models.service import Service
@@ -38,6 +39,7 @@ def db_session():
     db.query(Appointment).delete()
     db.query(Barber).delete()
     db.query(Service).delete()
+    db.query(CustomerProfile).delete()
     db.query(User).delete()
     db.commit()
 

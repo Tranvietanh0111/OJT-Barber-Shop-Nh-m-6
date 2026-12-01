@@ -1,4 +1,3 @@
-// Phụ trách: Thiều Tiến Dũng
 import { createContext, useContext, useEffect, useState } from "react";
 
 const AuthContext = createContext(null);

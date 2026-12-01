@@ -1,4 +1,3 @@
-// Phụ trách: Vũ Quốc Khánh – Hồ sơ Barber: xem/sửa, có validation (dữ liệu mẫu, Sprint 2)
 import { useEffect, useState } from "react";
 import client from "../../api/client";
 import { barberProfileMock, SPECIALTY_OPTIONS, SERVICE_OPTIONS } from "../../mocks/barberProfile";

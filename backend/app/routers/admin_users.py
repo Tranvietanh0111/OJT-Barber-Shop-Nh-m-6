@@ -1,4 +1,4 @@
-"""1. API Quản lý người dùng (User Management CRUD API – lưu MySQL qua SQLAlchemy) – Phụ trách: Trần Văn Thắng."""
+"""API quản lý người dùng lưu trong MySQL qua SQLAlchemy."""
 from datetime import datetime
 from typing import Any, Dict, Optional
 
@@ -24,10 +24,7 @@ VALID_ROLES = {"admin", "barber", "customer"}
 VALID_USER_STATUSES = {"active", "locked"}
 
 
-# ============================================================================
 # KIỂM TRA PHÂN QUYỀN ADMIN (DÙNG CHUNG CHO CÁC MODULE ADMIN)
-# ============================================================================
-
 def require_admin(
     credentials: Optional[HTTPAuthorizationCredentials] = Depends(bearer_scheme),
     x_role: Optional[str] = Header(default=None, alias="X-Role", description="Vai trò người gọi: admin | barber | customer"),
@@ -66,10 +63,7 @@ def require_admin(
     return {"id": 1, "role": "admin", "full_name": "Trần Văn Thắng"}
 
 
-# ============================================================================
 # SCHEMAS & SERIALIZER
-# ============================================================================
-
 class UserCreateRequest(BaseModel):
     full_name: str = Field(..., min_length=2, max_length=100, description="Họ và tên người dùng")
     email: str = Field(..., description="Địa chỉ email")
@@ -121,10 +115,7 @@ def _generate_unique_username(db: Session, email: str) -> str:
     return candidate
 
 
-# ============================================================================
 # CÁC ENDPOINT QUẢN LÝ NGƯỜI DÙNG (/api/v1/admin/users)
-# ============================================================================
-
 @router.get("/users")
 def list_users(
     search: Optional[str] = Query(default=None, description="Tìm theo họ tên, email, SĐT hoặc mã USR"),

@@ -1,4 +1,3 @@
-// Đặt lịch hẹn – Bước 5: Thông báo & Phiếu xác nhận đặt lịch thành công
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { formatDateVn, formatVnd } from "../admin/adminApi";

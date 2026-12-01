@@ -29,6 +29,5 @@ class Invoice(Base):
     items_json = Column(Text, nullable=True)
     created_at = Column(DateTime, server_default=text("CURRENT_TIMESTAMP"))
 
-    # Relationships
     appointment = relationship("Appointment", back_populates="invoice")
     customer = relationship("User", back_populates="invoices")

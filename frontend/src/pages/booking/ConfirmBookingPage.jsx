@@ -1,4 +1,3 @@
-// Đặt lịch hẹn – Bước 4: Nhập thông tin khách vãng lai & Xác nhận đặt lịch
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";

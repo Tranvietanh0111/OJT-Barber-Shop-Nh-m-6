@@ -1,5 +1,3 @@
-// Phụ trách: Trần Văn Thắng
-// Admin Dashboard – Tổng quan số liệu thực tế đồng bộ từ các phân hệ quản trị
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { LineIcon } from "../../components/Header";

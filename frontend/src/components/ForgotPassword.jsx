@@ -142,7 +142,6 @@ export default function ForgotPassword() {
         </Link>
       </form>
 
-      {/* Thông báo (toast) */}
       <div className="fp-toasts" aria-live="polite">
         {toasts.map((t) => (
           <div

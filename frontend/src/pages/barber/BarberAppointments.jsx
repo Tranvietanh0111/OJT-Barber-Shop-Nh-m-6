@@ -1,4 +1,3 @@
-// Phụ trách: Vũ Quốc Khánh – Danh sách lịch hẹn của Barber (dữ liệu mẫu, Sprint 2)
 import { useEffect, useState } from "react";
 import client from "../../api/client";
 import { barberAppointmentsMock } from "../../mocks/barberAppointments";
@@ -114,7 +113,6 @@ export default function BarberAppointments() {
         Lịch cắt & Yêu cầu
       </h1>
 
-      {/* Bộ lọc */}
       <div style={{ ...cardStyle, display: "flex", gap: "16px", flexWrap: "wrap", alignItems: "flex-end" }}>
         <label style={{ display: "flex", flexDirection: "column", gap: "6px", color: "var(--text-secondary)", fontSize: "14px" }}>
           Ngày
@@ -141,7 +139,6 @@ export default function BarberAppointments() {
       </div>
 
       <div style={{ display: "flex", gap: "24px", flexWrap: "wrap", alignItems: "flex-start" }}>
-        {/* Danh sách */}
         <div style={{ ...cardStyle, flex: "2 1 520px", minWidth: 0 }}>
           <div style={{ overflowX: "auto" }}>
             <table style={{ width: "100%", borderCollapse: "collapse" }}>
@@ -180,7 +177,6 @@ export default function BarberAppointments() {
           </div>
         </div>
 
-        {/* Chi tiết + hành động */}
         <div style={{ ...cardStyle, flex: "1 1 300px" }}>
           <h2 style={{ fontSize: "17px", fontWeight: 700, marginBottom: "12px", color: "var(--text-primary)" }}>
             Chi tiết lịch hẹn

@@ -1,5 +1,3 @@
-// Phụ trách: Lương Trọng Đạt - Customer Module
-// Route: /profile (Hồ sơ khách hàng, đặc quyền thành viên & quản lý tài khoản - đồng bộ API /customer/profile & Design System Barber Pole)
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import client from "../../api/client";
@@ -924,7 +922,6 @@ export default function ProfilePage() {
         </div>
       )}
 
-      {/* HEADER */}
       <div className="cust-header">
         <div>
           <span className="cust-header-tag">Tài Khoản & Đặc Quyền</span>
@@ -981,7 +978,6 @@ export default function ProfilePage() {
         />
       ) : (
         <>
-          {/* HERO PROFILE CARD */}
           <div className="cust-profile-hero">
             <div className="cust-user-meta-left">
               {displayAvatar ? (
@@ -1042,9 +1038,7 @@ export default function ProfilePage() {
             </div>
           </div>
 
-          {/* MAIN TWO-COLUMN SECTION */}
           <div className="cust-profile-grid">
-            {/* Left Column */}
             <div>
               <div className="cust-card-box">
                 <div className="cust-card-box-header">
@@ -1157,7 +1151,6 @@ export default function ProfilePage() {
                 </form>
               </div>
 
-              {/* Form đổi mật khẩu */}
               <div className="cust-card-box">
                 <div className="cust-card-box-header">
                   <h3 className="cust-card-box-title">Đổi Mật Khẩu Đăng Nhập</h3>
@@ -1224,7 +1217,6 @@ export default function ProfilePage() {
               </div>
             </div>
 
-            {/* Right Column: Đặc quyền & Điều hướng nhanh */}
             <div>
               <div className="cust-card-box">
                 <div className="cust-card-box-header">

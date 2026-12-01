@@ -5,18 +5,6 @@ import { homePathFor, login, saveToken } from "../api/authApi";
 import "./LoginForm.css";
 import "./AuthStates.css";
 
-/**
- * Form đăng nhập BarberHub (kết nối backend FastAPI + MySQL qua api/authApi.js)
- *
- * Tính năng:
- *  1. Validate từng ô: Email, Mật khẩu (>= 6 ký tự), nút hiện/ẩn mật khẩu.
- *  2. Gọi authApi.login() (POST /api/v1/auth/login) + lưu JWT access_token và thông tin user (không lưu mật khẩu).
- *  3. Trạng thái loading (spinner + khóa form chống bấm nhiều lần), lỗi máy chủ có nút Thử lại.
- *  4. Khóa tạm 30 giây sau 3 lần sai email/mật khẩu liên tiếp; báo rõ khi tài khoản bị khóa (ACCOUNT_LOCKED).
- *  5. Điều hướng theo vai trò (admin -> /admin, barber -> /barber, customer -> /) hoặc trang trước đó (location.state.from).
- *  6. Có liên kết sang Quên mật khẩu (/forgot-password) và Đăng ký (/register).
- */
-
 const MAX_ATTEMPTS = 3;
 const LOCK_SECONDS = 30;
 const MIN_PASSWORD_LEN = 6;
@@ -54,7 +42,6 @@ function resolveRedirectPath(fromPath, user) {
   return fromPath;
 }
 
-// ---------- Component ----------
 export default function LoginForm() {
   const navigate = useNavigate();
   const location = useLocation();

@@ -1,4 +1,4 @@
-// Dữ liệu mẫu cho trang tổng quan Barber (Sprint 2)
+// Dữ liệu mẫu cho trang tổng quan Barber.
 export const barberDashboardMock = {
     todayAppointments: [
         { id: 1, time: "09:00", customer: "Nguyễn Văn An", service: "Cắt tóc nam", status: "confirmed" },

@@ -27,14 +27,10 @@ class Barber(Base):
     completed_orders = Column(Integer, default=0)
     rating = Column(Float, default=5.0)
 
-    # Quan hệ với User
     user = relationship("User", back_populates="barber")
 
-    # Quan hệ với Schedule
     schedules = relationship("Schedule", back_populates="barber")
 
-    # Quan hệ với Appointment
     appointments = relationship("Appointment", back_populates="barber")
 
-    # Quan hệ với Review
     reviews = relationship("Review", back_populates="barber")

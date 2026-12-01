@@ -1,4 +1,4 @@
-"""2. API Quản lý Barber (Barber Management CRUD API – lưu MySQL qua SQLAlchemy) – Phụ trách: Trần Văn Thắng."""
+"""API quản lý Barber lưu trong MySQL qua SQLAlchemy."""
 from typing import Any, Dict, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status

@@ -1,4 +1,4 @@
-/* Sprint 2 - Ngày 9: style dùng chung cho trạng thái loading / lỗi / thành công */
+/* Trạng thái loading, lỗi và thành công */
 
 /* Nút có spinner */
 .btn-loading {
@@ -84,7 +84,7 @@
   color: #80868b;
 }
 
-/* Sprint 2 - Ngày 10: link chuyển trang trong form */
+/* Liên kết điều hướng trong form */
 .login-links,
 .register-links {
   margin: 14px 0 0;
@@ -105,7 +105,7 @@
   text-decoration: underline;
 }
 
-/* Sprint 3 - Ngày 11: thông báo email còn dùng được */
+/* Thông báo email còn dùng được */
 .field-ok {
   display: block;
   min-height: 18px;

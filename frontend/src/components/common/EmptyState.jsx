@@ -1,4 +1,3 @@
-// Phụ trách: Trần Việt Anh – EmptyState
 import { Link } from "react-router-dom";
 
 export default function EmptyState({

@@ -1,4 +1,4 @@
-"""Bộ unit/integration test toàn diện cho Admin Module (kiểm thử trực tiếp trên DB SQLAlchemy/MySQL) – Trần Văn Thắng."""
+"""Kiểm thử API Admin trên cơ sở dữ liệu SQLAlchemy."""
 import pytest
 from fastapi.testclient import TestClient
 
@@ -7,6 +7,7 @@ from app.core.seed import seed_initial_data
 from app.main import app
 from app.models.appointment import Appointment
 from app.models.barber import Barber
+from app.models.customer_profile import CustomerProfile
 from app.models.invoice import Invoice
 from app.models.review import Review
 from app.models.role import Role
@@ -31,6 +32,7 @@ def reset_admin_db():
         db.query(Schedule).delete()
         db.query(Barber).delete()
         db.query(Service).delete()
+        db.query(CustomerProfile).delete()
         db.query(User).delete()
         db.query(Role).delete()
         db.commit()
@@ -40,10 +42,7 @@ def reset_admin_db():
     yield
 
 
-# ============================================================================
 # 1. PHÂN QUYỀN ADMIN (RBAC)
-# ============================================================================
-
 @pytest.mark.parametrize(
     "headers",
     [
@@ -66,10 +65,7 @@ def test_admin_endpoints_reject_non_admin(headers):
         assert res.status_code == 403
 
 
-# ============================================================================
 # 2. QUẢN LÝ NGƯỜI DÙNG (/api/v1/admin/users)
-# ============================================================================
-
 def test_users_list_and_filters():
     res = client.get("/api/v1/admin/users", headers=ADMIN_HEADERS)
     assert res.status_code == 200
@@ -180,10 +176,7 @@ def test_users_validation_and_self_protection():
     assert client.delete("/api/v1/admin/users/1", headers=ADMIN_HEADERS).status_code == 400
 
 
-# ============================================================================
 # 3. QUẢN LÝ BARBER (/api/v1/admin/barbers)
-# ============================================================================
-
 def test_barbers_crud_and_validation():
     list_res = client.get("/api/v1/admin/barbers", params={"search": "Nam"}, headers=ADMIN_HEADERS)
     assert list_res.status_code == 200
@@ -237,10 +230,7 @@ def test_barbers_crud_and_validation():
     assert client.get(f"/api/v1/admin/barbers/{barber_id}", headers=ADMIN_HEADERS).status_code == 404
 
 
-# ============================================================================
 # 4. QUẢN LÝ HÓA ĐƠN (/api/v1/admin/invoices)
-# ============================================================================
-
 def test_invoices_crud_and_total_calculation():
     list_res = client.get("/api/v1/admin/invoices", params={"status": "paid"}, headers=ADMIN_HEADERS)
     assert list_res.status_code == 200
@@ -282,10 +272,7 @@ def test_invoices_crud_and_total_calculation():
     assert client.get(f"/api/v1/admin/invoices/{inv['id']}", headers=ADMIN_HEADERS).status_code == 404
 
 
-# ============================================================================
 # 5. THỐNG KÊ DOANH THU (/api/v1/admin/revenue)
-# ============================================================================
-
 @pytest.mark.parametrize("period", ["7d", "month", "quarter", "year"])
 def test_revenue_statistics_all_periods(period):
     res = client.get("/api/v1/admin/revenue", params={"period": period}, headers=ADMIN_HEADERS)
@@ -306,10 +293,7 @@ def test_revenue_stats_alias():
     assert res.json()["data"]["period"] == "month"
 
 
-# ============================================================================
 # 6. QUẢN LÝ LỊCH HẸN (/api/v1/admin/appointments)
-# ============================================================================
-
 def test_appointments_crud_and_conflict():
     list_res = client.get("/api/v1/admin/appointments", headers=ADMIN_HEADERS)
     assert list_res.status_code == 200

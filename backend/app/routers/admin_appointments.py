@@ -1,4 +1,4 @@
-"""5. API Quản lý lịch hẹn (Admin Appointment Management API – lưu MySQL qua SQLAlchemy) – Phụ trách: Trần Văn Thắng."""
+"""API quản lý lịch hẹn lưu trong MySQL qua SQLAlchemy."""
 from datetime import datetime
 from typing import Any, Dict, Optional
 

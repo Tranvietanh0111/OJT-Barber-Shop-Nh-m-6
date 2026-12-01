@@ -1,5 +1,5 @@
 /**
- * Sprint 2 - Ngày 9/10: API giả lập (chỉ dùng khi VITE_USE_MOCK=true).
+ * API giả lập chỉ dùng khi VITE_USE_MOCK=true.
  * Trả về cùng hình dạng dữ liệu với API thật: { access_token, user }.
  *
  * Tài khoản test:

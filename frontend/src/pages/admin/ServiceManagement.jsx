@@ -1,5 +1,3 @@
-// Phụ trách: Trần Văn Thắng
-// Quản lý dịch vụ – Đầy đủ Thêm, Sửa, Ẩn/Hiện, Xóa, Tìm kiếm & Lọc
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { formatVnd, servicesApi } from "./adminApi";
 import { AdminAlert, ConfirmDeleteModal } from "./AdminUiHelpers";

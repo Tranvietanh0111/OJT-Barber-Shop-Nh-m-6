@@ -1,4 +1,4 @@
-"""Model service – phụ trách: Đỗ Ngọc Dân.
+"""Model service.
 Thiết kế theo ERD trong docs/ERD.md.
 """
 
@@ -18,5 +18,4 @@ class Service(Base):
     duration = Column(Integer, nullable=False)
     is_active = Column(Boolean, nullable=False, default=True, server_default="1")
 
-    # Quan hệ 1-N với Appointment
     appointments = relationship("Appointment", back_populates="service")

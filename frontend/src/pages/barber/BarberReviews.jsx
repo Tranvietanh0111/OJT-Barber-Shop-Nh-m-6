@@ -1,4 +1,3 @@
-// Phụ trách: Vũ Quốc Khánh – Đánh giá khách hàng của Barber (dữ liệu mẫu, Sprint 3)
 import { useEffect, useState } from "react";
 import { barberReviewsMock } from "../../mocks/barberReviews";
 import client from "../../api/client";
@@ -101,7 +100,6 @@ export default function BarberReviews() {
         Đánh giá khách hàng
       </h1>
 
-      {/* Tổng quan: điểm trung bình + phân bố số sao */}
       <div style={{ display: "flex", gap: "24px", flexWrap: "wrap" }}>
         <div style={{ ...cardStyle, flex: "1 1 240px", textAlign: "center" }}>
           <div style={{ color: "var(--text-secondary)", fontSize: "14px", fontWeight: 600 }}>Điểm trung bình</div>
@@ -143,7 +141,6 @@ export default function BarberReviews() {
         </div>
       </div>
 
-      {/* Bộ lọc và sắp xếp */}
       <div style={{ ...cardStyle, display: "flex", gap: "12px", flexWrap: "wrap", alignItems: "center" }}>
         <FilterButton active={starFilter === "all"} onClick={() => setStarFilter("all")}>
           Tất cả ({total})
@@ -170,7 +167,6 @@ export default function BarberReviews() {
         </select>
       </div>
 
-      {/* Danh sách nhận xét */}
       <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
         {visible.length === 0 && (
           <div style={{ ...cardStyle, textAlign: "center", color: "var(--text-muted)" }}>

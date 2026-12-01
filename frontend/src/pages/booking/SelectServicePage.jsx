@@ -1,4 +1,3 @@
-// Đặt lịch hẹn – Bước 1: Chọn dịch vụ (Người vãng lai có thể đặt không cần đăng nhập)
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { formatVnd, servicesApi } from "../admin/adminApi";
@@ -22,9 +21,14 @@ export default function SelectServicePage() {
         const visible = (res.items || []).filter((s) => s.status !== "hidden");
         setServices(visible);
 
+        const preselectId = searchParams.get("serviceId");
         const preselectName = searchParams.get("service");
-        if (preselectName) {
-          const match = visible.find((s) => s.name.toLowerCase() === preselectName.toLowerCase());
+        if (preselectId || preselectName) {
+          const match = visible.find((s) =>
+            preselectId
+              ? String(s.id) === String(preselectId)
+              : s.name.toLowerCase() === preselectName.toLowerCase()
+          );
           if (match) {
             setSelectedId(match.id);
             saveBookingDraft({

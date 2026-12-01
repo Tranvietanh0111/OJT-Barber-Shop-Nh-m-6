@@ -42,7 +42,7 @@ export function saveBookingDraft(patch) {
   try {
     sessionStorage.setItem(DRAFT_KEY, JSON.stringify(next));
   } catch {
-    // ignore
+    // Keep the returned draft available even when session storage is blocked.
   }
   return next;
 }
@@ -51,7 +51,7 @@ export function clearBookingDraft() {
   try {
     sessionStorage.removeItem(DRAFT_KEY);
   } catch {
-    // ignore
+    // Storage cleanup is best-effort.
   }
 }
 
@@ -59,7 +59,7 @@ export function saveLastBooking(booking) {
   try {
     sessionStorage.setItem(LAST_BOOKING_KEY, JSON.stringify(booking));
   } catch {
-    // ignore
+    // Persisting the last booking is best-effort.
   }
 }
 
