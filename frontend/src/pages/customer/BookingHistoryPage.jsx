@@ -554,18 +554,6 @@ export default function BookingHistoryPage() {
                     </button>
                   )}
 
-                  {(b.status === "Đã Đặt" || b.status === "Đang Cắt") && (
-                    <a
-                      href="https://maps.google.com"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="cust-btn-action cust-btn-dir"
-                    >
-                      <span>📍</span>
-                      <span>Chỉ Đường</span>
-                    </a>
-                  )}
-
                   {b.status === "Xong" && (
                     <>
                       <Link to="/my-invoices" className="cust-btn-action cust-btn-dir">

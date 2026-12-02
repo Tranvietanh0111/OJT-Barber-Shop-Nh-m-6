@@ -62,7 +62,9 @@ export default function AppRoutes() {
         <Route path="/services" element={<ServiceListPage />} />
         <Route path="/services/:id" element={<ServiceDetailPage />} />
         <Route path="/barbers" element={<BarberInfoPage />} />
-        <Route path="/profile" element={<ProfilePage />} />
+        <Route element={<ProtectedRoute roles={["customer"]} />}>
+          <Route path="/profile" element={<ProfilePage />} />
+        </Route>
         <Route path="/my-bookings" element={<BookingHistoryPage />} />
         <Route path="/my-invoices" element={<InvoiceHistoryPage />} />
         <Route path="/reviews" element={<ReviewPage />} />

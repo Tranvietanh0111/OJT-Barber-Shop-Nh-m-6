@@ -1311,6 +1311,50 @@ main .cust-input {
   color: var(--color-navy);
 }
 
+.header-customer-profile {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--color-text-on-dark);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.header-customer-name {
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.header-customer-avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  border-radius: 50%;
+  background: var(--gold-gradient);
+  color: #ffffff;
+}
+
+.header-customer-profile:hover .header-customer-avatar {
+  transform: translateY(-1px);
+}
+
+.header-customer-profile:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+  border-radius: var(--radius-full);
+}
+
+@media (max-width: 768px) {
+  .header-customer-name {
+    display: none;
+  }
+}
+
 .dashboard-wrapper {
   background: var(--bg-app);
 }

@@ -1,7 +1,8 @@
 // Đặt lịch hẹn – Bước 2: Chọn Barber (Khách vãng lai)
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { barbersApi, formatVnd } from "../admin/adminApi";
+import { formatVnd } from "../admin/adminApi";
+import useBookableBarbers from "../../hooks/useBookableBarbers";
 import { getBookingDraft, saveBookingDraft } from "./bookingStore";
 import "./booking.css";
 
@@ -9,42 +10,33 @@ export default function SelectBarberPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [draft] = useState(() => getBookingDraft());
-  const [barbers, setBarbers] = useState([]);
-  const [selectedName, setSelectedName] = useState(draft.barber_name || "");
-  const [loading, setLoading] = useState(true);
+  const { barbers, loading, error } = useBookableBarbers();
+  const [selectedId, setSelectedId] = useState(draft.barber_id || "");
 
   useEffect(() => {
-    let active = true;
-    barbersApi
-      .list()
-      .then((res) => {
-        if (!active) return;
-        const working = (res.items || []).filter((b) => b.status === "available" || b.status === "busy");
-        setBarbers(working);
+    if (loading || error) return;
 
-        const preselectBarber = searchParams.get("barber");
-        if (preselectBarber) {
-          const match = working.find((b) => b.full_name.toLowerCase().includes(preselectBarber.toLowerCase()));
-          if (match) {
-            setSelectedName(match.full_name);
-            saveBookingDraft({
-              barber_id: match.id,
-              barber_name: match.full_name,
-              barber_specialty: match.specialty,
-            });
-          }
-        }
-      })
-      .finally(() => {
-        if (active) setLoading(false);
+    const barberId = searchParams.get("barberId");
+    const barberName = searchParams.get("barber")?.trim().toLowerCase();
+    const match =
+      barbers.find((barber) => String(barber.id) === barberId) ||
+      barbers.find((barber) => barberName && barber.full_name.toLowerCase().includes(barberName)) ||
+      barbers.find((barber) => String(barber.id) === String(draft.barber_id));
+
+    setSelectedId(match?.id || "");
+    if (match) {
+      saveBookingDraft({
+        barber_id: match.id,
+        barber_name: match.full_name,
+        barber_specialty: match.specialty,
       });
-    return () => {
-      active = false;
-    };
-  }, [searchParams]);
+    } else if (draft.barber_id || draft.barber_name) {
+      saveBookingDraft({ barber_id: null, barber_name: "", barber_specialty: "" });
+    }
+  }, [barbers, draft.barber_id, draft.barber_name, error, loading, searchParams]);
 
   const handleSelectBarber = (barber) => {
-    setSelectedName(barber.full_name);
+    setSelectedId(barber.id);
     saveBookingDraft({
       barber_id: barber.id,
       barber_name: barber.full_name,
@@ -53,13 +45,15 @@ export default function SelectBarberPage() {
   };
 
   const handleContinue = () => {
-    if (!selectedName) return;
+    if (!selectedBarber) return;
     if (!draft.service_name) {
       navigate("/booking/service");
     } else {
       navigate("/booking/slot");
     }
   };
+
+  const selectedBarber = barbers.find((barber) => String(barber.id) === String(selectedId));
 
   return (
     <div className="bk-page">
@@ -90,10 +84,18 @@ export default function SelectBarberPage() {
         <div className="bk-panel" style={{ textAlign: "center", color: "#64748b" }}>
           Đang tải danh sách Barber...
         </div>
+      ) : error ? (
+        <div className="bk-panel" role="alert" style={{ textAlign: "center", color: "#b91c1c" }}>
+          {error}
+        </div>
+      ) : barbers.length === 0 ? (
+        <div className="bk-panel" style={{ textAlign: "center", color: "#64748b" }}>
+          Hiện chưa có Barber sẵn sàng nhận lịch.
+        </div>
       ) : (
         <div className="bk-grid">
           {barbers.map((barber) => {
-            const isSelected = selectedName === barber.full_name;
+            const isSelected = String(selectedId) === String(barber.id);
             const isReady = barber.status === "available";
             return (
               <div
@@ -116,7 +118,7 @@ export default function SelectBarberPage() {
                 </div>
                 <div className="bk-card-foot">
                   <span className="bk-meta">Kinh nghiệm: {barber.experience_years} năm</span>
-                  <span className="bk-meta">Ca: {barber.shift}</span>
+                  <span className="bk-meta">Đã phục vụ: {barber.completed_orders} lượt</span>
                 </div>
               </div>
             );
@@ -129,15 +131,15 @@ export default function SelectBarberPage() {
           ← Quay lại chọn dịch vụ
         </Link>
         <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
-          {selectedName && (
+          {selectedBarber && (
             <span className="bk-meta">
-              Barber đã chọn: <strong>{selectedName}</strong>
+              Barber đã chọn: <strong>{selectedBarber.full_name}</strong>
             </span>
           )}
           <button
             type="button"
             className="bk-btn bk-btn-primary"
-            disabled={!selectedName}
+            disabled={!selectedBarber}
             onClick={handleContinue}
           >
             {draft.service_name ? "Tiếp tục: Chọn ngày & giờ →" : "Tiếp tục: Chọn dịch vụ →"}

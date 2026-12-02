@@ -1,8 +1,8 @@
-"""Router `customer` – phụ trách: Lương Trọng Đạt.
+"""Router `customer` – APIs khách hàng.
 
 Cung cấp các API cho phân hệ Khách hàng (/api/v1/customer):
-- GET  /customer/profile                : Lấy thông tin hồ sơ khách hàng
-- PUT  /customer/profile                : Cập nhật họ tên, số điện thoại, avatar, ngày sinh, địa chỉ
+- GET  /customer/profile                : Lấy hồ sơ tài khoản đang đăng nhập
+- PUT  /customer/profile                : Cập nhật họ tên và số điện thoại
 - GET  /customer/bookings               : Danh sách lịch sử đặt lịch của khách hàng
 - GET  /customer/bookings/{booking_id}  : Chi tiết một lịch hẹn của khách hàng
 - GET  /customer/invoices               : Danh sách hóa đơn của khách hàng
@@ -19,8 +19,12 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 import jwt
 from pydantic import BaseModel, Field
+from sqlalchemy.orm import Session
 
 from app.core.config import settings
+from app.core.database import get_db
+from app.core.security import decode_token
+from app.models.user import User
 from app.utils.response import error, success
 
 router = APIRouter(prefix="/customer", tags=["customer"])
@@ -37,11 +41,8 @@ DEFAULT_CUSTOMER_ID = 4
 # ============================================================================
 
 class CustomerProfileUpdateRequest(BaseModel):
-    full_name: Optional[str] = Field(default=None, min_length=2, max_length=100, description="Họ và tên khách hàng")
-    phone: Optional[str] = Field(default=None, min_length=8, max_length=20, description="Số điện thoại liên hệ")
-    avatar: Optional[str] = Field(default=None, max_length=500, description="URL ảnh đại diện")
-    birthday: Optional[str] = Field(default=None, description="Ngày sinh (YYYY-MM-DD)")
-    address: Optional[str] = Field(default=None, max_length=255, description="Địa chỉ liên hệ")
+    full_name: str = Field(..., min_length=2, max_length=100, description="Họ và tên khách hàng")
+    phone: str = Field(..., min_length=8, max_length=20, description="Số điện thoại liên hệ")
 
 
 class CustomerReviewCreateRequest(BaseModel):
@@ -311,36 +312,6 @@ def _paginate(items: List[Dict[str, Any]], page: int, limit: int) -> Dict[str, A
     }
 
 
-def _build_customer_stats(customer_id: int) -> Dict[str, Any]:
-    bookings = [b for b in CUSTOMER_BOOKINGS_DB if b["customer_id"] == customer_id]
-    invoices = [inv for inv in CUSTOMER_INVOICES_DB if inv["customer_id"] == customer_id]
-    reviews = [r for r in CUSTOMER_REVIEWS_DB if r["customer_id"] == customer_id]
-
-    completed_bookings = [b for b in bookings if b["status"] == "completed"]
-    total_spent = sum(inv["total_amount"] for inv in invoices if inv["payment_status"] == "paid")
-
-    barber_counts: Dict[str, int] = {}
-    for b in bookings:
-        if b["status"] != "cancelled":
-            name = b["barber_name"]
-            barber_counts[name] = barber_counts.get(name, 0) + 1
-    fav_barber = max(barber_counts, key=barber_counts.get) if barber_counts else None
-
-    return {
-        "cut_count": len(completed_bookings),
-        "total_bookings": len(bookings),
-        "total_spent": total_spent,
-        "fav_barber": fav_barber,
-        "reviews_sent": len(reviews),
-    }
-
-
-def _format_profile(customer: Dict[str, Any]) -> Dict[str, Any]:
-    profile = deepcopy(customer)
-    profile["stats"] = _build_customer_stats(customer["id"])
-    return profile
-
-
 def _validate_phone(phone: str) -> str:
     cleaned = phone.strip()
     digits_only = re.sub(r"[\s.\-()]", "", cleaned)
@@ -350,18 +321,6 @@ def _validate_phone(phone: str) -> str:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=error("VALIDATION_ERROR", "Số điện thoại không hợp lệ (cần từ 9 đến 15 chữ số)."),
-        )
-    return cleaned
-
-
-def _validate_birthday(birthday: str) -> str:
-    cleaned = birthday.strip()
-    try:
-        datetime.strptime(cleaned, "%Y-%m-%d")
-    except ValueError:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=error("VALIDATION_ERROR", "Ngày sinh phải đúng định dạng YYYY-MM-DD."),
         )
     return cleaned
 
@@ -429,15 +388,81 @@ def require_customer(
     return customer
 
 
+def require_authenticated_customer(
+    credentials: Optional[HTTPAuthorizationCredentials] = Depends(bearer_scheme),
+    db: Session = Depends(get_db),
+) -> User:
+    if not credentials or not credentials.credentials:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=error("UNAUTHORIZED", "Vui lòng đăng nhập để xem hồ sơ."),
+        )
+
+    try:
+        payload = decode_token(credentials.credentials.strip())
+    except jwt.PyJWTError:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=error("INVALID_TOKEN", "Token đăng nhập không hợp lệ hoặc đã hết hạn."),
+        )
+
+    if str(payload.get("role", "")).lower() != "customer":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=error("FORBIDDEN", "Chỉ tài khoản khách hàng mới có thể truy cập hồ sơ này."),
+        )
+
+    raw_user_id = payload.get("id") or payload.get("sub")
+    try:
+        user_id = int(raw_user_id)
+    except (TypeError, ValueError):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=error("INVALID_TOKEN", "Token không chứa định danh tài khoản hợp lệ."),
+        )
+
+    user = db.query(User).filter(User.user_id == user_id).first()
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=error("USER_NOT_FOUND", "Không tìm thấy tài khoản khách hàng."),
+        )
+    if not user.role or (user.role.role_name or "").lower() != "customer":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=error("FORBIDDEN", "Tài khoản hiện tại không có quyền khách hàng."),
+        )
+    if (user.status or "active").lower() == "locked":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=error("ACCOUNT_LOCKED", "Tài khoản của bạn đang bị tạm khóa."),
+        )
+    return user
+
+
+def _format_registered_profile(user: User) -> Dict[str, Any]:
+    return {
+        "id": user.user_id,
+        "code": f"USR-{user.user_id:03d}",
+        "username": user.username,
+        "full_name": user.full_name or user.username,
+        "email": user.email or "",
+        "phone": user.phone or "",
+        "role": user.role.role_name.lower() if user.role and user.role.role_name else "customer",
+        "status": user.status or "active",
+        "created_at": user.created_at.isoformat() if user.created_at else None,
+    }
+
+
 # ============================================================================
 # CÁC ENDPOINT MODULE KHÁCH HÀNG (/api/v1/customer)
 # ============================================================================
 
 @router.get("/profile")
-def get_customer_profile(current_customer: Dict[str, Any] = Depends(require_customer)):
+def get_customer_profile(current_customer: User = Depends(require_authenticated_customer)):
     """Lấy thông tin hồ sơ của khách hàng đang đăng nhập."""
     return success(
-        data=_format_profile(current_customer),
+        data=_format_registered_profile(current_customer),
         message="Lấy thông tin hồ sơ khách hàng thành công",
     )
 
@@ -445,39 +470,36 @@ def get_customer_profile(current_customer: Dict[str, Any] = Depends(require_cust
 @router.put("/profile")
 def update_customer_profile(
     payload: CustomerProfileUpdateRequest,
-    current_customer: Dict[str, Any] = Depends(require_customer),
+    current_customer: User = Depends(require_authenticated_customer),
+    db: Session = Depends(get_db),
 ):
-    """Cập nhật thông tin hồ sơ khách hàng (họ tên, số điện thoại, avatar, ngày sinh, địa chỉ)."""
-    if payload.full_name is not None:
-        cleaned_name = payload.full_name.strip()
-        if len(cleaned_name) < 2:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail=error("VALIDATION_ERROR", "Họ và tên phải có ít nhất 2 ký tự."),
-            )
-        current_customer["full_name"] = cleaned_name
+    """Cập nhật họ tên và số điện thoại của tài khoản khách hàng trong database."""
+    cleaned_name = payload.full_name.strip()
+    if len(cleaned_name) < 2:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=error("VALIDATION_ERROR", "Họ và tên phải có ít nhất 2 ký tự."),
+        )
 
-    if payload.phone is not None:
-        cleaned_phone = _validate_phone(payload.phone)
-        for existing in CUSTOMERS_DB:
-            if existing["id"] != current_customer["id"] and existing["phone"].strip() == cleaned_phone:
-                raise HTTPException(
-                    status_code=status.HTTP_400_BAD_REQUEST,
-                    detail=error("PHONE_ALREADY_EXISTS", "Số điện thoại này đã được tài khoản khác sử dụng."),
-                )
-        current_customer["phone"] = cleaned_phone
+    cleaned_phone = _validate_phone(payload.phone)
+    duplicate_phone = (
+        db.query(User)
+        .filter(User.phone == cleaned_phone, User.user_id != current_customer.user_id)
+        .first()
+    )
+    if duplicate_phone:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=error("PHONE_ALREADY_EXISTS", "Số điện thoại này đã được tài khoản khác sử dụng."),
+        )
 
-    if payload.avatar is not None:
-        current_customer["avatar"] = payload.avatar.strip()
-
-    if payload.birthday is not None:
-        current_customer["birthday"] = _validate_birthday(payload.birthday) if payload.birthday.strip() else ""
-
-    if payload.address is not None:
-        current_customer["address"] = payload.address.strip()
+    current_customer.full_name = cleaned_name
+    current_customer.phone = cleaned_phone
+    db.commit()
+    db.refresh(current_customer)
 
     return success(
-        data=_format_profile(current_customer),
+        data=_format_registered_profile(current_customer),
         message="Cập nhật hồ sơ khách hàng thành công",
     )
 

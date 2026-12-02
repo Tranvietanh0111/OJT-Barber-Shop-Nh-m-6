@@ -2,8 +2,11 @@
 // Route: / (Trang chủ khách hàng BarberHub - Tích hợp đầy đủ Giao diện, Dữ liệu & Phong cách Royal Gold)
 import { Link } from "react-router-dom";
 import { LineIcon } from "../../components/Header";
+import useBookableBarbers from "../../hooks/useBookableBarbers";
 
 export default function HomePage() {
+  const { barbers: masterBarbers, loading: barbersLoading, error: barbersError } = useBookableBarbers();
+
   const featuredServices = [
     {
       id: "srv-1",
@@ -58,49 +61,6 @@ export default function HomePage() {
       price: "200.000 đ",
       duration: "30 Phút",
       desc: "Tẩy sạch bã nhờn chân tóc, thanh lọc da đầu bằng muối khoáng sinh học, thông thoáng mát lạnh."
-    }
-  ];
-
-  const masterBarbers = [
-    {
-      id: "barber-1",
-      name: "Tuấn Master",
-      role: "Chuyên gia Fade & Cạo Classic",
-      rating: "4.98",
-      completedCuts: 142,
-      status: "Sẵn sàng",
-      isReady: true,
-      avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=240&auto=format&fit=crop&q=80"
-    },
-    {
-      id: "barber-2",
-      name: "Minh Barber",
-      role: "Thợ Chính Uốn Texture & Sidepart",
-      rating: "4.95",
-      completedCuts: 128,
-      status: "Đang cắt",
-      isReady: false,
-      avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=240&auto=format&fit=crop&q=80"
-    },
-    {
-      id: "barber-3",
-      name: "Hoàng Stylist",
-      role: "Chuyên Gia Nhuộm & Phối Màu",
-      rating: "4.90",
-      completedCuts: 95,
-      status: "Sẵn sàng",
-      isReady: true,
-      avatar: "https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?w=240&auto=format&fit=crop&q=80"
-    },
-    {
-      id: "barber-4",
-      name: "Dũng Barber",
-      role: "Thợ Cắt Phom Cổ Điển",
-      rating: "4.92",
-      completedCuts: 88,
-      status: "Sẵn sàng",
-      isReady: true,
-      avatar: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=240&auto=format&fit=crop&q=80"
     }
   ];
 
@@ -529,6 +489,14 @@ export default function HomePage() {
           object-fit: cover;
           border: 2px solid var(--color-accent);
         }
+        .cust-barber-avatar-initials {
+          display: grid;
+          place-items: center;
+          background: linear-gradient(135deg, #1f2937, #475569);
+          color: #ffffff;
+          font-size: 28px;
+          font-weight: 800;
+        }
         .cust-barber-status {
           position: absolute;
           bottom: -6px;
@@ -730,8 +698,8 @@ export default function HomePage() {
               <div className="cust-stat-lbl">Khách hàng tin chọn</div>
             </div>
             <div>
-              <div className="cust-stat-val">4 Ghế VIP</div>
-              <div className="cust-stat-lbl">Phục vụ liên tục</div>
+              <div className="cust-stat-val">{barbersLoading ? "..." : masterBarbers.length}</div>
+              <div className="cust-stat-lbl">Barber nhận lịch</div>
             </div>
             <div>
               <div className="cust-stat-val">100%</div>
@@ -803,7 +771,7 @@ export default function HomePage() {
           <div>
             <span className="cust-tag">Đội Ngũ Tay Nghề Cao</span>
             <h2 className="cust-sec-title">Nghệ Nhân Tạo Mẫu Master Barbers</h2>
-            <p className="cust-sec-sub">Được đào tạo bài bản chuẩn quốc tế với hơn 5 năm kinh nghiệm thực chiến.</p>
+            <p className="cust-sec-sub">Thông tin chuyên môn và trạng thái nhận lịch được cập nhật theo danh sách đặt lịch.</p>
           </div>
           <Link to="/barbers" className="cust-link-more">
             <span>Gặp gỡ toàn bộ Barber</span>
@@ -811,35 +779,49 @@ export default function HomePage() {
           </Link>
         </div>
 
+        {barbersLoading ? (
+          <div role="status">Đang tải danh sách Barber...</div>
+        ) : barbersError ? (
+          <div role="alert">{barbersError}</div>
+        ) : masterBarbers.length === 0 ? (
+          <div>Hiện chưa có Barber sẵn sàng nhận lịch.</div>
+        ) : (
         <div className="cust-barber-grid">
           {masterBarbers.map((b) => (
             <div key={b.id} className="cust-barber-card">
               <div>
                 <div className="cust-barber-avatar-box">
-                  <img src={b.avatar} alt={b.name} className="cust-barber-avatar" />
-                  <span className={`cust-barber-status ${b.isReady ? "ready" : "busy"}`}>
-                    {b.status}
+                  {b.avatar ? (
+                    <img src={b.avatar} alt={b.full_name} className="cust-barber-avatar" />
+                  ) : (
+                    <div className="cust-barber-avatar cust-barber-avatar-initials">
+                      {b.full_name.split(/\s+/).slice(-2).map((part) => part[0]).join("").toUpperCase()}
+                    </div>
+                  )}
+                  <span className={`cust-barber-status ${b.status === "available" ? "ready" : "busy"}`}>
+                    {b.status === "available" ? "Sẵn sàng" : "Đang phục vụ"}
                   </span>
                 </div>
-                <h3 className="cust-barber-name">{b.name}</h3>
-                <p className="cust-barber-role">{b.role}</p>
+                <h3 className="cust-barber-name">{b.full_name}</h3>
+                <p className="cust-barber-role">{b.specialty || "Chuyên môn đang cập nhật"}</p>
                 <div className="cust-barber-meta">
-                  <span>★ <strong>{b.rating}</strong></span>
+                  <span>★ <strong>{Number(b.rating || 0).toFixed(1)}</strong></span>
                   <span>•</span>
-                  <span>{b.completedCuts} lượt cắt</span>
+                  <span>{b.completed_orders} lượt cắt</span>
                 </div>
               </div>
 
               <Link
-                to={`/booking/barber?barber=${encodeURIComponent(b.name)}`}
+                to={`/booking/barber?barberId=${encodeURIComponent(b.id)}`}
                 className="cust-btn-xs cust-btn-detail"
                 style={{ display: "block", textAlign: "center", marginTop: "12px" }}
               >
-                ✂️ Đặt Ghế Với {b.name.split(" ")[0]}
+                ✂️ Đặt Ghế Với {b.full_name.split(" ").slice(-1)[0]}
               </Link>
             </div>
           ))}
         </div>
+        )}
       </section>
 
       {/* 4. BOOKING STEPS */}

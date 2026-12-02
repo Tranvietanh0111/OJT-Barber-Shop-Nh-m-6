@@ -37,6 +37,10 @@
     ```bash
     docker compose up -d
     ```
+    MySQL trong cấu hình Compose dùng mật khẩu `root` cho volume mới. Nếu volume MySQL
+    đã được khởi tạo trước đó, hãy đặt `DATABASE_URL` trong `backend/.env` theo mật khẩu
+    thực tế của volume. Backend sẽ báo lỗi và dừng nếu không kết nối được MySQL; không
+    tự chuyển sang SQLite. Mở `http://localhost:8000/` và xác nhận `db_backend` là `mysql`.
 
     **Backend**
     ```bash

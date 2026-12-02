@@ -1,0 +1,173 @@
+.customer-profile-page {
+  width: min(100% - 40px, 920px);
+  margin: 0 auto;
+  color: var(--text-primary);
+}
+
+.customer-profile-heading {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 28px;
+}
+
+.customer-profile-avatar {
+  display: grid;
+  flex: 0 0 64px;
+  width: 64px;
+  height: 64px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--gold-gradient);
+  color: #fff;
+  font-size: 26px;
+  font-weight: 800;
+  box-shadow: var(--shadow-card);
+}
+
+.customer-profile-eyebrow {
+  color: var(--color-accent);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.customer-profile-heading h1 {
+  margin: 3px 0;
+  color: var(--color-navy);
+  font-family: var(--font-heading);
+  font-size: clamp(26px, 4vw, 34px);
+}
+
+.customer-profile-heading p,
+.customer-profile-card-heading p {
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.customer-profile-card {
+  padding: clamp(20px, 4vw, 32px);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-card);
+}
+
+.customer-profile-card-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.customer-profile-card-heading h2 {
+  margin-bottom: 5px;
+  color: var(--color-navy);
+  font-size: 20px;
+}
+
+.customer-profile-code {
+  flex: 0 0 auto;
+  padding: 6px 10px;
+  border-radius: var(--radius-full);
+  background: var(--color-info-bg);
+  color: var(--color-navy);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.customer-profile-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.customer-profile-field {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+
+.customer-profile-field label {
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.customer-profile-field input {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-medium);
+  border-radius: var(--radius-md);
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.customer-profile-field input:focus {
+  border-color: var(--color-primary);
+  outline: 3px solid rgba(29, 78, 216, 0.14);
+}
+
+.customer-profile-field input[readonly] {
+  background: var(--color-sidebar-bg);
+  color: var(--text-muted);
+}
+
+.customer-profile-field input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.customer-profile-field-error {
+  color: var(--danger);
+  font-size: 12px;
+}
+
+.customer-profile-alert {
+  margin-bottom: 18px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+}
+
+.customer-profile-alert.error {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.customer-profile-alert.success {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.customer-profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.customer-profile-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+}
+
+@media (max-width: 640px) {
+  .customer-profile-page {
+    width: min(100% - 28px, 920px);
+  }
+
+  .customer-profile-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .customer-profile-card-heading {
+    flex-direction: column;
+  }
+}
