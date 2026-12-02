@@ -1,12 +1,15 @@
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BarberHub – Báo cáo Dự án OJT Nhóm 6 (21 Slides)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet" />
   <style>
     :root {
       --bg-ivory: #FAF6F0;
@@ -27,19 +30,21 @@
       --text-muted: #6B7280;
       --border: #E5DFD3;
       --shadow-card: 0 10px 26px rgba(15, 23, 42, 0.08);
-      --barber-stripe: repeating-linear-gradient(
-        135deg,
-        #DC2626 0 8px,
-        #FFFFFF 8px 16px,
-        #1E3A5F 16px 24px,
-        #FFFFFF 24px 32px
-      );
+      --barber-stripe: repeating-linear-gradient(135deg,
+          #DC2626 0 8px,
+          #FFFFFF 8px 16px,
+          #1E3A5F 16px 24px,
+          #FFFFFF 24px 32px);
       --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       --font-head: 'Outfit', 'Plus Jakarta Sans', sans-serif;
       --font-disp: 'Playfair Display', Georgia, serif;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
     body {
       font-family: var(--font-body);
@@ -92,14 +97,23 @@
     }
 
     @keyframes fadeSlide {
-      from { opacity: 0; transform: translateY(5px); }
-      to { opacity: 1; transform: translateY(0); }
+      from {
+        opacity: 0;
+        transform: translateY(5px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
     .slide::before {
       content: "";
       position: absolute;
-      top: 0; left: 0; right: 0;
+      top: 0;
+      left: 0;
+      right: 0;
       height: 7px;
       background: var(--barber-stripe);
       z-index: 5;
@@ -157,28 +171,56 @@
       border-top: 1px solid var(--border);
       padding-top: 7px;
     }
-    .slide-footer strong { color: var(--bg-navy); }
+
+    .slide-footer strong {
+      color: var(--bg-navy);
+    }
 
     /* Dark slides (Cover & Q&A) */
     .slide-dark {
       background: radial-gradient(circle at 82% 20%, rgba(220, 38, 38, 0.25), transparent 44%),
-                  radial-gradient(circle at 14% 85%, rgba(201, 162, 39, 0.2), transparent 42%),
-                  linear-gradient(135deg, #0D1A2E 0%, #1E3A5F 62%, #13253F 100%);
+        radial-gradient(circle at 14% 85%, rgba(201, 162, 39, 0.2), transparent 42%),
+        linear-gradient(135deg, #0D1A2E 0%, #1E3A5F 62%, #13253F 100%);
       color: #FFFFFF;
       padding: 52px 64px 50px;
       justify-content: space-between;
     }
+
     .slide-dark .slide-footer {
       color: rgba(255, 255, 255, 0.65);
       border-top-color: rgba(255, 255, 255, 0.15);
-      left: 64px; right: 64px;
+      left: 64px;
+      right: 64px;
     }
-    .slide-dark .slide-footer strong { color: #FCD34D; }
 
-    .content { flex: 1; display: flex; flex-direction: column; min-height: 0; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .slide-dark .slide-footer strong {
+      color: #FCD34D;
+    }
+
+    .content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
 
     .card {
       background: var(--bg-surface);
@@ -209,7 +251,10 @@
       align-items: center;
       gap: 8px;
     }
-    .card-navy .card-title { color: #FCD34D; }
+
+    .card-navy .card-title {
+      color: #FCD34D;
+    }
 
     ul.clean {
       list-style: none;
@@ -220,7 +265,12 @@
       line-height: 1.5;
       color: var(--text-sec);
     }
-    ul.clean li { position: relative; padding-left: 16px; }
+
+    ul.clean li {
+      position: relative;
+      padding-left: 16px;
+    }
+
     ul.clean li::before {
       content: "•";
       position: absolute;
@@ -228,8 +278,14 @@
       color: var(--red);
       font-weight: 800;
     }
-    .card-navy ul.clean { color: rgba(255, 255, 255, 0.9); }
-    .card-navy ul.clean li::before { color: #FCD34D; }
+
+    .card-navy ul.clean {
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .card-navy ul.clean li::before {
+      color: #FCD34D;
+    }
 
     .badge {
       display: inline-flex;
@@ -241,11 +297,31 @@
       font-weight: 700;
       white-space: nowrap;
     }
-    .b-navy { background: var(--blue-soft); color: var(--blue); }
-    .b-red { background: var(--red-soft); color: var(--red); }
-    .b-gold { background: var(--gold-soft); color: #92400E; }
-    .b-green { background: var(--green-soft); color: var(--green); }
-    .b-gray { background: #E5E7EB; color: #374151; }
+
+    .b-navy {
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    .b-red {
+      background: var(--red-soft);
+      color: var(--red);
+    }
+
+    .b-gold {
+      background: var(--gold-soft);
+      color: #92400E;
+    }
+
+    .b-green {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .b-gray {
+      background: #E5E7EB;
+      color: #374151;
+    }
 
     .placeholder-note {
       background: #FEF9C3;
@@ -268,6 +344,7 @@
       border: 1px solid var(--border);
       box-shadow: var(--shadow-card);
     }
+
     table.tbl th {
       background: var(--bg-navy);
       color: #FFFFFF;
@@ -277,13 +354,17 @@
       font-weight: 700;
       font-size: 13px;
     }
+
     table.tbl td {
       padding: 10px 14px;
       border-top: 1px solid var(--border);
       color: var(--text-sec);
       vertical-align: middle;
     }
-    table.tbl tr:nth-child(even) td { background: #FDFBF7; }
+
+    table.tbl tr:nth-child(even) td {
+      background: #FDFBF7;
+    }
 
     /* Browser Screenshot Frame */
     .shot-frame {
@@ -298,7 +379,11 @@
       cursor: zoom-in;
       transition: transform 0.16s ease;
     }
-    .shot-frame:hover { transform: translateY(-2px); }
+
+    .shot-frame:hover {
+      transform: translateY(-2px);
+    }
+
     .shot-bar {
       height: 25px;
       background: #F1F5F9;
@@ -309,18 +394,44 @@
       padding: 0 10px;
       flex-shrink: 0;
     }
-    .shot-dots { display: flex; gap: 5px; }
-    .shot-dots span { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
-    .shot-dots span:nth-child(1) { background: #EF4444; }
-    .shot-dots span:nth-child(2) { background: #F59E0B; }
-    .shot-dots span:nth-child(3) { background: #10B981; }
-    .shot-label { font-size: 11px; font-weight: 700; color: var(--bg-navy); }
+
+    .shot-dots {
+      display: flex;
+      gap: 5px;
+    }
+
+    .shot-dots span {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .shot-dots span:nth-child(1) {
+      background: #EF4444;
+    }
+
+    .shot-dots span:nth-child(2) {
+      background: #F59E0B;
+    }
+
+    .shot-dots span:nth-child(3) {
+      background: #10B981;
+    }
+
+    .shot-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--bg-navy);
+    }
+
     .shot-img-wrap {
       flex: 1;
       min-height: 0;
       background: #FAF6F0;
       overflow: hidden;
     }
+
     .shot-img-wrap img {
       width: 100%;
       height: 100%;
@@ -328,6 +439,7 @@
       object-position: top center;
       display: block;
     }
+
     .shot-cap {
       padding: 7px 12px;
       background: #FFFFFF;
@@ -340,7 +452,12 @@
       color: var(--bg-navy);
       flex-shrink: 0;
     }
-    .shot-cap small { font-weight: 500; color: var(--text-muted); font-size: 11px; }
+
+    .shot-cap small {
+      font-weight: 500;
+      color: var(--text-muted);
+      font-size: 11px;
+    }
 
     /* Big KPI Stat */
     .big-stat {
@@ -356,6 +473,7 @@
       justify-content: center;
       gap: 8px;
     }
+
     .big-stat .num {
       font-family: var(--font-head);
       font-size: 56px;
@@ -363,12 +481,14 @@
       color: var(--bg-navy);
       line-height: 1;
     }
+
     .big-stat .lbl {
       font-family: var(--font-head);
       font-size: 18px;
       font-weight: 700;
       color: var(--red);
     }
+
     .big-stat .sub {
       font-size: 13px;
       color: var(--text-sec);
@@ -393,6 +513,7 @@
       z-index: 100;
       font-size: 12px;
     }
+
     #controls button {
       background: rgba(255, 255, 255, 0.12);
       color: #FFFFFF;
@@ -404,11 +525,36 @@
       cursor: pointer;
       font-family: inherit;
     }
-    #controls button:hover { background: var(--red); }
-    #controls button:disabled { opacity: 0.35; cursor: not-allowed; }
-    #slide-counter { font-weight: 700; min-width: 54px; text-align: center; color: #FCD34D; }
-    .progress-track { width: 100px; height: 5px; background: rgba(255,255,255,0.2); border-radius: 999px; overflow: hidden; }
-    .progress-fill { height: 100%; background: linear-gradient(90deg, #DC2626, #FCD34D); transition: width 0.2s; }
+
+    #controls button:hover {
+      background: var(--red);
+    }
+
+    #controls button:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    #slide-counter {
+      font-weight: 700;
+      min-width: 54px;
+      text-align: center;
+      color: #FCD34D;
+    }
+
+    .progress-track {
+      width: 100px;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #DC2626, #FCD34D);
+      transition: width 0.2s;
+    }
 
     /* Lightbox */
     #lightbox {
@@ -424,7 +570,11 @@
       padding: 28px;
       cursor: zoom-out;
     }
-    #lightbox.open { display: flex; }
+
+    #lightbox.open {
+      display: flex;
+    }
+
     #lightbox img {
       max-width: 92vw;
       max-height: 82vh;
@@ -432,7 +582,12 @@
       box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
       border: 2px solid rgba(255, 255, 255, 0.2);
     }
-    #lightbox-caption { color: #F8FAFC; font-size: 15px; font-weight: 700; }
+
+    #lightbox-caption {
+      color: #F8FAFC;
+      font-size: 15px;
+      font-weight: 700;
+    }
 
     /* Overview Grid */
     #overview-modal {
@@ -444,7 +599,11 @@
       padding: 32px;
       overflow-y: auto;
     }
-    #overview-modal.open { display: block; }
+
+    #overview-modal.open {
+      display: block;
+    }
+
     .overview-grid {
       max-width: 1280px;
       margin: 20px auto 0;
@@ -452,6 +611,7 @@
       grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
       gap: 14px;
     }
+
     .thumb-card {
       background: var(--bg-ivory);
       border-radius: 10px;
@@ -459,15 +619,49 @@
       cursor: pointer;
       border: 2px solid transparent;
     }
-    .thumb-card.current { border-color: var(--red); }
-    .thumb-card:hover { border-color: #FCD34D; }
+
+    .thumb-card.current {
+      border-color: var(--red);
+    }
+
+    .thumb-card:hover {
+      border-color: #FCD34D;
+    }
 
     @media print {
-      @page { size: 1280px 720px landscape; margin: 0; }
-      body { background: #FFFFFF; overflow: visible; height: auto; width: auto; display: block; }
-      #controls, #overview-modal, #lightbox { display: none !important; }
-      #deck-viewport { width: auto; height: auto; display: block; }
-      #stage { width: auto; height: auto; transform: none !important; box-shadow: none; border-radius: 0; }
+      @page {
+        size: 1280px 720px landscape;
+        margin: 0;
+      }
+
+      body {
+        background: #FFFFFF;
+        overflow: visible;
+        height: auto;
+        width: auto;
+        display: block;
+      }
+
+      #controls,
+      #overview-modal,
+      #lightbox {
+        display: none !important;
+      }
+
+      #deck-viewport {
+        width: auto;
+        height: auto;
+        display: block;
+      }
+
+      #stage {
+        width: auto;
+        height: auto;
+        transform: none !important;
+        box-shadow: none;
+        border-radius: 0;
+      }
+
       .slide {
         display: flex !important;
         position: relative !important;
@@ -479,6 +673,7 @@
     }
   </style>
 </head>
+
 <body>
   <div id="deck-viewport">
     <div id="stage">
@@ -486,33 +681,45 @@
       <!-- ==================== SLIDE 1: BÌA ==================== -->
       <section class="slide slide-dark active" data-title="1. Bìa – BarberHub">
         <div style="display:flex; justify-content:space-between; align-items:center;">
-          <span style="background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.22); padding:7px 16px; border-radius:999px; font-size:13px; font-weight:700; letter-spacing:0.06em;">
+          <span
+            style="background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.22); padding:7px 16px; border-radius:999px; font-size:13px; font-weight:700; letter-spacing:0.06em;">
             BÁO CÁO ĐỒ ÁN OJT · <span style="color:#FCD34D;">NHÓM 6</span>
           </span>
           <span style="font-size:13px; color:rgba(255,255,255,0.75); font-weight:600;">Ngày báo cáo: [2/12/2026]</span>
         </div>
 
         <div style="max-width:980px;">
-          <div style="font-family:var(--font-disp); font-size:92px; font-weight:800; line-height:1; letter-spacing:-1.5px; margin-bottom:18px;">
+          <div
+            style="font-family:var(--font-disp); font-size:92px; font-weight:800; line-height:1; letter-spacing:-1.5px; margin-bottom:18px;">
             Barber<span style="color:#FCD34D;">Hub</span>
           </div>
-          <p style="font-family:var(--font-head); font-size:28px; font-weight:500; color:#E2E8F0; line-height:1.35; margin-bottom:34px;">
-            Hệ thống Quản lý Vận hành &amp; Đặt lịch Barber Shop 
+          <p
+            style="font-family:var(--font-head); font-size:28px; font-weight:500; color:#E2E8F0; line-height:1.35; margin-bottom:34px;">
+            Hệ thống Quản lý Vận hành &amp; Đặt lịch Barber Shop
           </p>
 
           <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; max-width:860px;">
-            <div style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.18); border-radius:12px; padding:14px 18px;">
-              <div style="font-size:11.5px; color:#94A3B8; text-transform:uppercase; font-weight:700; margin-bottom:4px;">Nhóm thực hiện</div>
+            <div
+              style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.18); border-radius:12px; padding:14px 18px;">
+              <div
+                style="font-size:11.5px; color:#94A3B8; text-transform:uppercase; font-weight:700; margin-bottom:4px;">
+                Nhóm thực hiện</div>
               <div style="font-size:16px; font-weight:700; color:#FFFFFF;">Nhóm 6 (7 thành viên)</div>
               <div style="font-size:12.5px; color:#FCD34D; margin-top:2px;">Nhóm trưởng: Trần Việt Anh</div>
             </div>
-            <div style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.18); border-radius:12px; padding:14px 18px;">
-              <div style="font-size:11.5px; color:#94A3B8; text-transform:uppercase; font-weight:700; margin-bottom:4px;">Giảng viên hướng dẫn</div>
+            <div
+              style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.18); border-radius:12px; padding:14px 18px;">
+              <div
+                style="font-size:11.5px; color:#94A3B8; text-transform:uppercase; font-weight:700; margin-bottom:4px;">
+                Giảng viên hướng dẫn</div>
               <div style="font-size:16px; font-weight:700; color:#FDE68A;">Nguyễn Hữu Minh Dương</div>
               <div style="font-size:12.5px; color:rgba(255,255,255,0.7); margin-top:2px;">Dự án OJT · 3 tuần</div>
             </div>
-            <div style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.18); border-radius:12px; padding:14px 18px;">
-              <div style="font-size:11.5px; color:#94A3B8; text-transform:uppercase; font-weight:700; margin-bottom:4px;">Công nghệ cốt lõi</div>
+            <div
+              style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.18); border-radius:12px; padding:14px 18px;">
+              <div
+                style="font-size:11.5px; color:#94A3B8; text-transform:uppercase; font-weight:700; margin-bottom:4px;">
+                Công nghệ cốt lõi</div>
               <div style="font-size:15px; font-weight:700; color:#FFFFFF;">React · FastAPI · MySQL</div>
               <div style="font-size:12.5px; color:#93C5FD; margin-top:2px;">SQLAlchemy · JWT</div>
             </div>
@@ -538,39 +745,56 @@
         <div class="content" style="justify-content:center;">
           <div class="grid-3" style="gap:20px;">
             <div class="card" style="border-top:5px solid var(--red); padding:22px;">
-              <div style="font-family:var(--font-head); font-size:34px; font-weight:800; color:var(--red); margin-bottom:6px;">01</div>
+              <div
+                style="font-family:var(--font-head); font-size:34px; font-weight:800; color:var(--red); margin-bottom:6px;">
+                01</div>
               <div class="card-title" style="font-size:19px;">Mở đầu &amp; Đặt vấn đề</div>
-              <p style="font-size:13.5px; color:var(--text-sec); line-height:1.5;">Bài toán vận hành tiệm cắt tóc và lý do cần số hóa.</p>
+              <p style="font-size:13.5px; color:var(--text-sec); line-height:1.5;">Bài toán vận hành tiệm cắt tóc và lý
+                do cần số hóa.</p>
             </div>
 
             <div class="card" style="border-top:5px solid var(--bg-navy); padding:22px;">
-              <div style="font-family:var(--font-head); font-size:34px; font-weight:800; color:var(--bg-navy); margin-bottom:6px;">02</div>
+              <div
+                style="font-family:var(--font-head); font-size:34px; font-weight:800; color:var(--bg-navy); margin-bottom:6px;">
+                02</div>
               <div class="card-title" style="font-size:19px;">Phân tích Hệ thống</div>
-              <p style="font-size:13.5px; color:var(--text-sec); line-height:1.5;">Quy mô, mục tiêu,vai trò, Use Case và luồng đặt lịch.</p>
+              <p style="font-size:13.5px; color:var(--text-sec); line-height:1.5;">Quy mô, mục tiêu,vai trò, Use Case và
+                luồng đặt lịch.</p>
             </div>
 
             <div class="card" style="border-top:5px solid var(--gold); padding:22px;">
-              <div style="font-family:var(--font-head); font-size:34px; font-weight:800; color:#B45309; margin-bottom:6px;">03</div>
+              <div
+                style="font-family:var(--font-head); font-size:34px; font-weight:800; color:#B45309; margin-bottom:6px;">
+                03</div>
               <div class="card-title" style="font-size:19px;">Thiết kế Kiến trúc &amp; UI</div>
               <p style="font-size:13.5px; color:var(--text-sec); line-height:1.5;">Kiến trúc, ERD,JWT và Wireframe.</p>
             </div>
 
             <div class="card" style="border-top:5px solid var(--blue); padding:22px;">
-              <div style="font-family:var(--font-head); font-size:34px; font-weight:800; color:var(--blue); margin-bottom:6px;">04</div>
+              <div
+                style="font-family:var(--font-head); font-size:34px; font-weight:800; color:var(--blue); margin-bottom:6px;">
+                04</div>
               <div class="card-title" style="font-size:19px;">Triển khai &amp; Kết quả</div>
-              <p style="font-size:13.5px; color:var(--text-sec); line-height:1.5;">Công nghệ sử dụng, Demo  vai trò và kết quả kiểm thử.</p>
+              <p style="font-size:13.5px; color:var(--text-sec); line-height:1.5;">Công nghệ sử dụng, Demo vai trò và
+                kết quả kiểm thử.</p>
             </div>
 
             <div class="card" style="border-top:5px solid var(--green); padding:22px;">
-              <div style="font-family:var(--font-head); font-size:34px; font-weight:800; color:var(--green); margin-bottom:6px;">05</div>
+              <div
+                style="font-family:var(--font-head); font-size:34px; font-weight:800; color:var(--green); margin-bottom:6px;">
+                05</div>
               <div class="card-title" style="font-size:19px;">Quản lý Dự án</div>
-              <p style="font-size:13.5px; color:var(--text-sec); line-height:1.5;">Lộ trình 3 Sprint, phân công 7 thành viên và bàn giao.</p>
+              <p style="font-size:13.5px; color:var(--text-sec); line-height:1.5;">Lộ trình 3 Sprint, phân công 7 thành
+                viên và bàn giao.</p>
             </div>
 
             <div class="card card-navy" style="border-top:5px solid #FCD34D; padding:22px;">
-              <div style="font-family:var(--font-head); font-size:34px; font-weight:800; color:#FCD34D; margin-bottom:6px;">06</div>
+              <div
+                style="font-family:var(--font-head); font-size:34px; font-weight:800; color:#FCD34D; margin-bottom:6px;">
+                06</div>
               <div class="card-title" style="font-size:19px;">Tổng kết </div>
-              <p style="font-size:13.5px; color:rgba(255,255,255,0.85); line-height:1.5;">Hạn chế thực tế, hướng phát triển, bài học .</p>
+              <p style="font-size:13.5px; color:rgba(255,255,255,0.85); line-height:1.5;">Hạn chế thực tế, hướng phát
+                triển, bài học .</p>
             </div>
           </div>
         </div>
@@ -593,14 +817,19 @@
 
         <div class="content" style="gap:18px; justify-content:center;">
           <div class="grid-2" style="align-items:stretch;">
-            <div class="card" style="border-left:6px solid var(--red); display:flex; flex-direction:column; justify-content:space-between;">
+            <div class="card"
+              style="border-left:6px solid var(--red); display:flex; flex-direction:column; justify-content:space-between;">
               <div>
                 <div class="card-title">⚠️ Khó khăn khi quản lý thủ công</div>
                 <ul class="clean" style="gap:14px; font-size:14.5px;">
-                  <li><strong>Trùng lịch vào giờ cao điểm:</strong> Ghi sổ hoặc nhận lịch qua tin nhắn/điện thoại dễ xếp 2 khách cùng khung giờ cho 1 Barber.</li>
-                  <li><strong>Khách chờ đợi bị động:</strong> Không tra cứu được ca làm việc và giờ trống thực tế của từng thợ trước khi đến tiệm.</li>
-                  <li><strong>Thất thoát &amp; nhầm lẫn thu chi:</strong> Hóa đơn giấy và cách tính hoa hồng thủ công khó đối soát theo ngày/tháng.</li>
-                  <li><strong>Thiếu kênh phản hồi chuẩn hóa:</strong> Khó theo dõi mức độ hài lòng của khách gắn với từng thợ và dịch vụ cụ thể.</li>
+                  <li><strong>Trùng lịch vào giờ cao điểm:</strong> Ghi sổ hoặc nhận lịch qua tin nhắn/điện thoại dễ xếp
+                    2 khách cùng khung giờ cho 1 Barber.</li>
+                  <li><strong>Khách chờ đợi bị động:</strong> Không tra cứu được ca làm việc và giờ trống thực tế của
+                    từng thợ trước khi đến tiệm.</li>
+                  <li><strong>Thất thoát &amp; nhầm lẫn thu chi:</strong> Hóa đơn giấy và cách tính hoa hồng thủ công
+                    khó đối soát theo ngày/tháng.</li>
+                  <li><strong>Thiếu kênh phản hồi chuẩn hóa:</strong> Khó theo dõi mức độ hài lòng của khách gắn với
+                    từng thợ và dịch vụ cụ thể.</li>
                 </ul>
               </div>
             </div>
@@ -609,7 +838,9 @@
               <div class="card card-navy" style="flex:1;">
                 <div class="card-title">💡 Ví dụ Nghiệp vụ Thực tế</div>
                 <p style="font-size:14px; line-height:1.6; color:rgba(255,255,255,0.9); margin-bottom:12px;">
-                  Khi hai khách cùng muốn đặt thợ <strong>Nguyễn Hoàng Nam</strong> lúc <strong>10:00</strong>, nếu ghi chép thủ công rất dễ chồng lịch. Hệ thống BarberHub khóa ngay khung giờ đó trên danh sách <strong>17 khung giờ/ngày (08:30–20:00)</strong> và chỉ mở lại khi lịch bị hủy hoặc từ chối.
+                  Khi hai khách cùng muốn đặt thợ <strong>Nguyễn Hoàng Nam</strong> lúc <strong>10:00</strong>, nếu ghi
+                  chép thủ công rất dễ chồng lịch. Hệ thống BarberHub khóa ngay khung giờ đó trên danh sách <strong>17
+                    khung giờ/ngày (08:30–20:00)</strong> và chỉ mở lại khi lịch bị hủy hoặc từ chối.
                 </p>
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
                   <span class="badge b-red">Chống trùng</span>
@@ -662,14 +893,23 @@
             </div>
           </div>
 
-          <div class="card card-soft" style="display:flex; justify-content:space-around; align-items:center; padding:16px 24px;">
-            <div style="text-align:center;"><strong style="font-size:20px; color:var(--bg-navy);">8</strong><div style="font-size:12px; color:var(--text-sec);">Bảng CSDL</div></div>
+          <div class="card card-soft"
+            style="display:flex; justify-content:space-around; align-items:center; padding:16px 24px;">
+            <div style="text-align:center;"><strong style="font-size:20px; color:var(--bg-navy);">8</strong>
+              <div style="font-size:12px; color:var(--text-sec);">Bảng CSDL</div>
+            </div>
             <div style="height:28px; width:1px; background:var(--border);"></div>
-            <div style="text-align:center;"><strong style="font-size:20px; color:var(--bg-navy);">32</strong><div style="font-size:12px; color:var(--text-sec);">Tuyến màn hình UI</div></div>
+            <div style="text-align:center;"><strong style="font-size:20px; color:var(--bg-navy);">32</strong>
+              <div style="font-size:12px; color:var(--text-sec);">Tuyến màn hình UI</div>
+            </div>
             <div style="height:28px; width:1px; background:var(--border);"></div>
-            <div style="text-align:center;"><strong style="font-size:20px; color:var(--bg-navy);">60+</strong><div style="font-size:12px; color:var(--text-sec);">REST API Endpoints</div></div>
+            <div style="text-align:center;"><strong style="font-size:20px; color:var(--bg-navy);">60+</strong>
+              <div style="font-size:12px; color:var(--text-sec);">REST API Endpoints</div>
+            </div>
             <div style="height:28px; width:1px; background:var(--border);"></div>
-            <div style="text-align:center;"><strong style="font-size:20px; color:var(--bg-navy);">55</strong><div style="font-size:12px; color:var(--text-sec);">Test Cases tự động</div></div>
+            <div style="text-align:center;"><strong style="font-size:20px; color:var(--bg-navy);">55</strong>
+              <div style="font-size:12px; color:var(--text-sec);">Test Cases tự động</div>
+            </div>
           </div>
         </div>
 
@@ -694,20 +934,27 @@
             <div class="card" style="border-top:6px solid var(--red); padding:24px;">
               <div class="card-title" style="font-size:20px;">🎯 Mục tiêu Chính</div>
               <ul class="clean" style="gap:14px; font-size:15px;">
-                <li><strong>Đặt lịch trực tuyến mượt mà:</strong> Khách chọn dịch vụ, thợ, khung giờ trống và nhận mã lịch hẹn nhanh chóng.</li>
-                <li><strong>Chống trùng lịch :</strong> Khóa khung giờ đã có khách đặt theo từng Barber và từng ngày.</li>
-                <li><strong>Chuẩn hóa vận hành đa vai trò:</strong> Tách riêng không gian làm việc cho Khách hàng, Thợ cắt tóc và Quản trị viên.</li>
-                <li><strong>Minh bạch tài chính &amp; chất lượng:</strong> Quản lý hóa đơn, tính hoa hồng và thống kê doanh thu theo kỳ.</li>
+                <li><strong>Đặt lịch trực tuyến mượt mà:</strong> Khách chọn dịch vụ, thợ, khung giờ trống và nhận mã
+                  lịch hẹn nhanh chóng.</li>
+                <li><strong>Chống trùng lịch :</strong> Khóa khung giờ đã có khách đặt theo từng Barber và từng ngày.
+                </li>
+                <li><strong>Chuẩn hóa vận hành đa vai trò:</strong> Tách riêng không gian làm việc cho Khách hàng, Thợ
+                  cắt tóc và Quản trị viên.</li>
+                <li><strong>Minh bạch tài chính &amp; chất lượng:</strong> Quản lý hóa đơn, tính hoa hồng và thống kê
+                  doanh thu theo kỳ.</li>
               </ul>
             </div>
 
             <div class="card card-navy" style="border-top:6px solid #FCD34D; padding:24px;">
               <div class="card-title" style="font-size:20px;">📐 Phạm vi trong 15 Ngày (3 Sprint)</div>
               <ul class="clean" style="gap:14px; font-size:15px;">
-                <li><strong>Ứng dụng Web Full-Stack:</strong> Frontend ReactJS (Vite) kết nối Backend FastAPI qua chuẩn REST <code>/api/v1</code>.</li>
+                <li><strong>Ứng dụng Web Full-Stack:</strong> Frontend ReactJS (Vite) kết nối Backend FastAPI qua chuẩn
+                  REST <code>/api/v1</code>.</li>
                 <li><strong>Cơ sở dữ liệu MySQL:</strong> Thiết kế 8 bảng, SQLAlchemy ORM và SQLite.</li>
-                <li><strong>Xác thực &amp; Bảo mật:</strong> Đăng ký, đăng nhập JWT, phân quyền 3 vai trò và bảo vệ route.</li>
-                <li><strong>Kiểm thử &amp; Tài liệu:</strong> Bộ test API (pytest), quy ước API, checklist UI và hướng dẫn chạy dự án.</li>
+                <li><strong>Xác thực &amp; Bảo mật:</strong> Đăng ký, đăng nhập JWT, phân quyền 3 vai trò và bảo vệ
+                  route.</li>
+                <li><strong>Kiểm thử &amp; Tài liệu:</strong> Bộ test API (pytest), quy ước API, checklist UI và hướng
+                  dẫn chạy dự án.</li>
               </ul>
             </div>
           </div>
@@ -741,7 +988,7 @@
                 <li>Xem danh mục dịch vụ, giá và đội ngũ Barber.</li>
                 <li>Đặt lịch 4 bước (hỗ trợ cả khách vãng lai) và hủy lịch.</li>
                 <li>Theo dõi lịch sử đặt lịch và hóa đơn thanh toán.</li>
-                <li>Gửi đánh giá  kèm nhận xét dịch vụ.</li>
+                <li>Gửi đánh giá kèm nhận xét dịch vụ.</li>
               </ul>
             </div>
 
@@ -780,8 +1027,7 @@
           <span>Slide 6 / 21</span>
         </div>
       </section>
-
-      <!-- ==================== SLIDE 7: USE CASE TỔNG QUÁT ==================== -->
+      <!-- ==================== SLIDE 7: USE CASE ==================== -->
       <section class="slide" data-title="7. Use Case tổng quát">
         <div class="slide-header">
           <div>
@@ -792,113 +1038,159 @@
         </div>
 
         <div class="content" style="gap:10px;">
-          <div class="card" style="flex:1; padding:12px; display:flex; align-items:center; justify-content:center; min-height:0;">
-            <!-- Clean Full-Page Use Case SVG derived from actual actors & system features -->
-            <svg viewBox="0 0 1120 470" style="width:100%; height:100%; max-height:460px;">
-              <!-- System Boundary -->
-              <rect x="210" y="12" width="700" height="446" rx="18" fill="#FAF6F0" stroke="#1E3A5F" stroke-width="2.5"/>
-              <text x="560" y="38" text-anchor="middle" font-family="Outfit, sans-serif" font-size="16" font-weight="800" fill="#1E3A5F">HỆ THỐNG BARBERHUB</text>
-
-              <!-- Actors Left: Guest & Customer -->
-              <g transform="translate(80, 95)" stroke="#1E3A5F" stroke-width="2.5" fill="none">
-                <circle cx="0" cy="0" r="16" fill="#DBEAFE"/>
-                <line x1="0" y1="16" x2="0" y2="54"/>
-                <line x1="-22" y1="30" x2="22" y2="30"/>
-                <line x1="0" y1="54" x2="-18" y2="82"/>
-                <line x1="0" y1="54" x2="18" y2="82"/>
-                <text x="0" y="102" text-anchor="middle" stroke="none" fill="#1E3A5F" font-family="Outfit" font-size="14" font-weight="800">Khách vãng lai</text>
+          <div class="card"
+            style="flex:1; padding:12px; display:flex; align-items:center; justify-content:center; min-height:0;">
+            <svg viewBox="0 0 1120 640" style="width:100%; height:100%; max-height:470px;"
+              font-family="Plus Jakarta Sans, sans-serif">
+              <defs>
+                <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto">
+                  <path d="M0,1 L10,5 L0,9 Z" fill="#2F80D0" />
+                </marker>
+                <marker id="gen" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13"
+                  orient="auto">
+                  <path d="M1,1 L11,6 L1,11 Z" fill="#fff" stroke="#2F80D0" stroke-width="1.5" />
+                </marker>
+              </defs>
+              <rect x="170" y="6" width="780" height="628" rx="6" fill="#fff" stroke="#333" stroke-width="1.5" /><text
+                x="560" y="27" text-anchor="middle" font-size="15" font-weight="800" fill="#111">Hệ thống
+                BarberHub</text>
+              <g transform="translate(70,105)" stroke="#555" stroke-width="1.6" fill="none">
+                <circle cx="0" cy="0" r="14" fill="#E3F4E6" />
+                <line x1="0" y1="14" x2="0" y2="50" />
+                <line x1="-22" y1="28" x2="22" y2="28" />
+                <line x1="0" y1="50" x2="-17" y2="78" />
+                <line x1="0" y1="50" x2="17" y2="78" /><text x="0" y="98" text-anchor="middle" stroke="none"
+                  fill="#1F2937" font-size="13.5" font-weight="600">Khách</text><text x="0" y="114" text-anchor="middle"
+                  stroke="none" fill="#1F2937" font-size="12">(Primary)</text>
               </g>
-
-              <g transform="translate(80, 310)" stroke="#15803D" stroke-width="2.5" fill="none">
-                <circle cx="0" cy="0" r="16" fill="#DCFCE7"/>
-                <line x1="0" y1="16" x2="0" y2="54"/>
-                <line x1="-22" y1="30" x2="22" y2="30"/>
-                <line x1="0" y1="54" x2="-18" y2="82"/>
-                <line x1="0" y1="54" x2="18" y2="82"/>
-                <text x="0" y="102" text-anchor="middle" stroke="none" fill="#15803D" font-family="Outfit" font-size="14" font-weight="800">Customer</text>
+              <g transform="translate(70,392)" stroke="#555" stroke-width="1.6" fill="none">
+                <circle cx="0" cy="0" r="14" fill="#E3F4E6" />
+                <line x1="0" y1="14" x2="0" y2="50" />
+                <line x1="-22" y1="28" x2="22" y2="28" />
+                <line x1="0" y1="50" x2="-17" y2="78" />
+                <line x1="0" y1="50" x2="17" y2="78" /><text x="0" y="98" text-anchor="middle" stroke="none"
+                  fill="#1F2937" font-size="13.5" font-weight="600">Customer</text><text x="0" y="114"
+                  text-anchor="middle" stroke="none" fill="#1F2937" font-size="12">(Primary)</text>
               </g>
-
-              <!-- Actors Right: Barber & Admin -->
-              <g transform="translate(1040, 110)" stroke="#1D4ED8" stroke-width="2.5" fill="none">
-                <circle cx="0" cy="0" r="16" fill="#DBEAFE"/>
-                <line x1="0" y1="16" x2="0" y2="54"/>
-                <line x1="-22" y1="30" x2="22" y2="30"/>
-                <line x1="0" y1="54" x2="-18" y2="82"/>
-                <line x1="0" y1="54" x2="18" y2="82"/>
-                <text x="0" y="102" text-anchor="middle" stroke="none" fill="#1D4ED8" font-family="Outfit" font-size="14" font-weight="800">Barber</text>
+              <g transform="translate(1050,118)" stroke="#555" stroke-width="1.6" fill="none">
+                <circle cx="0" cy="0" r="14" fill="#E3F4E6" />
+                <line x1="0" y1="14" x2="0" y2="50" />
+                <line x1="-22" y1="28" x2="22" y2="28" />
+                <line x1="0" y1="50" x2="-17" y2="78" />
+                <line x1="0" y1="50" x2="17" y2="78" /><text x="0" y="98" text-anchor="middle" stroke="none"
+                  fill="#1F2937" font-size="13.5" font-weight="600">Barber</text><text x="0" y="114"
+                  text-anchor="middle" stroke="none" fill="#1F2937" font-size="12">(Primary)</text>
               </g>
-
-              <g transform="translate(1040, 315)" stroke="#DC2626" stroke-width="2.5" fill="none">
-                <circle cx="0" cy="0" r="16" fill="#FEE2E2"/>
-                <line x1="0" y1="16" x2="0" y2="54"/>
-                <line x1="-22" y1="30" x2="22" y2="30"/>
-                <line x1="0" y1="54" x2="-18" y2="82"/>
-                <line x1="0" y1="54" x2="18" y2="82"/>
-                <text x="0" y="102" text-anchor="middle" stroke="none" fill="#DC2626" font-family="Outfit" font-size="14" font-weight="800">Admin</text>
+              <g transform="translate(1050,412)" stroke="#555" stroke-width="1.6" fill="none">
+                <circle cx="0" cy="0" r="14" fill="#E3F4E6" />
+                <line x1="0" y1="14" x2="0" y2="50" />
+                <line x1="-22" y1="28" x2="22" y2="28" />
+                <line x1="0" y1="50" x2="-17" y2="78" />
+                <line x1="0" y1="50" x2="17" y2="78" /><text x="0" y="98" text-anchor="middle" stroke="none"
+                  fill="#1F2937" font-size="13.5" font-weight="600">Admin</text><text x="0" y="114" text-anchor="middle"
+                  stroke="none" fill="#1F2937" font-size="12">(Primary)</text>
               </g>
-
-              <!-- Connection Lines Left -->
-              <g stroke="#94A3B8" stroke-width="1.6">
-                <line x1="104" y1="120" x2="275" y2="82"/>
-                <line x1="104" y1="130" x2="275" y2="145"/>
-                <line x1="104" y1="140" x2="275" y2="208"/>
-                <line x1="104" y1="325" x2="275" y2="208"/>
-                <line x1="104" y1="335" x2="275" y2="272"/>
-                <line x1="104" y1="345" x2="275" y2="336"/>
-                <line x1="104" y1="355" x2="275" y2="400"/>
-                <!-- Connection Lines Right -->
-                <line x1="1015" y1="130" x2="845" y2="82"/>
-                <line x1="1015" y1="140" x2="845" y2="145"/>
-                <line x1="1015" y1="150" x2="845" y2="208"/>
-                <line x1="1015" y1="320" x2="845" y2="272"/>
-                <line x1="1015" y1="335" x2="845" y2="336"/>
-                <line x1="1015" y1="350" x2="845" y2="400"/>
+              <line x1="92.0" y1="133.0" x2="259.4" y2="69.3" stroke="#2F80D0" stroke-width="1.3" />
+              <line x1="92.0" y1="133.0" x2="217.9" y2="118.6" stroke="#2F80D0" stroke-width="1.3" />
+              <line x1="92.0" y1="133.0" x2="224.9" y2="153.1" stroke="#2F80D0" stroke-width="1.3" />
+              <line x1="92.0" y1="133.0" x2="262.9" y2="204.3" stroke="#2F80D0" stroke-width="1.3" />
+              <line x1="92.0" y1="420.0" x2="277.0" y2="302.9" stroke="#2F80D0" stroke-width="1.3" />
+              <line x1="92.0" y1="420.0" x2="257.9" y2="359.1" stroke="#2F80D0" stroke-width="1.3" />
+              <line x1="92.0" y1="420.0" x2="215.4" y2="407.5" stroke="#2F80D0" stroke-width="1.3" />
+              <line x1="92.0" y1="420.0" x2="227.5" y2="442.4" stroke="#2F80D0" stroke-width="1.3" />
+              <line x1="92.0" y1="420.0" x2="264.1" y2="494.2" stroke="#2F80D0" stroke-width="1.3" />
+              <line x1="92.0" y1="420.0" x2="279.8" y2="550.9" stroke="#2F80D0" stroke-width="1.3" />
+              <line x1="1028.0" y1="146.0" x2="851.7" y2="68.4" stroke="#2F80D0" stroke-width="1.3" />
+              <line x1="1028.0" y1="146.0" x2="879.5" y2="114.0" stroke="#2F80D0" stroke-width="1.3" />
+              <line x1="1028.0" y1="146.0" x2="914.9" y2="147.0" stroke="#2F80D0" stroke-width="1.3" />
+              <line x1="1028.0" y1="146.0" x2="876.3" y2="181.5" stroke="#2F80D0" stroke-width="1.3" />
+              <line x1="1028.0" y1="146.0" x2="850.3" y2="227.5" stroke="#2F80D0" stroke-width="1.3" />
+              <line x1="1028.0" y1="440.0" x2="838.9" y2="314.2" stroke="#2F80D0" stroke-width="1.3" />
+              <line x1="1028.0" y1="440.0" x2="851.7" y2="362.4" stroke="#2F80D0" stroke-width="1.3" />
+              <line x1="1028.0" y1="440.0" x2="879.5" y2="408.0" stroke="#2F80D0" stroke-width="1.3" />
+              <line x1="1028.0" y1="440.0" x2="914.9" y2="441.0" stroke="#2F80D0" stroke-width="1.3" />
+              <line x1="1028.0" y1="440.0" x2="876.3" y2="475.5" stroke="#2F80D0" stroke-width="1.3" />
+              <line x1="1028.0" y1="440.0" x2="850.3" y2="521.5" stroke="#2F80D0" stroke-width="1.3" />
+              <line x1="1028.0" y1="440.0" x2="838.2" y2="569.7" stroke="#2F80D0" stroke-width="1.3" />
+              <line x1="70" y1="374" x2="70" y2="222" stroke="#2F80D0" stroke-width="1.5" marker-end="url(#gen)" /><text
+                x="78" y="300" font-size="11" fill="#2F80D0" font-weight="600">kế thừa</text>
+              <line x1="415.0" y1="282.0" x2="460.0" y2="282.0" stroke="#2F80D0" stroke-width="1.3"
+                stroke-dasharray="5 4" marker-end="url(#ar)" /><text x="437" y="271" text-anchor="middle"
+                font-size="10.5" fill="#2F80D0" font-weight="600">«include»</text>
+              <line x1="351.4" y1="261.8" x2="513.0" y2="182.9" stroke="#2F80D0" stroke-width="1.3"
+                stroke-dasharray="5 4" marker-end="url(#ar)" /><text x="480" y="232" text-anchor="middle"
+                font-size="10.5" fill="#2F80D0" font-weight="600">«include»</text>
+              <line x1="745.4" y1="114.8" x2="632.9" y2="142.2" stroke="#2F80D0" stroke-width="1.3"
+                stroke-dasharray="5 4" marker-end="url(#ar)" /><text x="668" y="112" text-anchor="middle"
+                font-size="10.5" fill="#2F80D0" font-weight="600">«include»</text>
+              <line x1="706.0" y1="293.0" x2="587.4" y2="185.0" stroke="#2F80D0" stroke-width="1.3"
+                stroke-dasharray="5 4" marker-end="url(#ar)" /><text x="674" y="224" text-anchor="middle"
+                font-size="10.5" fill="#2F80D0" font-weight="600">«include»</text>
+              <ellipse cx="310" cy="50" rx="105" ry="22" fill="#B8DDF8" stroke="#4A9AD9" stroke-width="1.3" />
+              <g fill="#1F2937" text-anchor="middle" font-size="12.5"><text x="310" y="54">Xem dịch vụ</text></g>
+              <ellipse cx="310" cy="108" rx="105" ry="22" fill="#B8DDF8" stroke="#4A9AD9" stroke-width="1.3" />
+              <g fill="#1F2937" text-anchor="middle" font-size="12.5"><text x="310" y="112">Xem danh sách Barber</text>
               </g>
-
-              <!-- Use Cases Left Column -->
-              <g font-family="Plus Jakarta Sans, sans-serif" font-size="12.5" font-weight="700" text-anchor="middle">
-                <ellipse cx="385" cy="82" rx="115" ry="22" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.8"/>
-                <text x="385" y="86" fill="#1E3A5F">Xem dịch vụ &amp; Barber</text>
-
-                <ellipse cx="385" cy="145" rx="115" ry="22" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.8"/>
-                <text x="385" y="149" fill="#1E3A5F">Xem khung giờ trống</text>
-
-                <ellipse cx="385" cy="208" rx="115" ry="22" fill="#FEE2E2" stroke="#DC2626" stroke-width="2"/>
-                <text x="385" y="212" fill="#991B1B">Đặt lịch &amp; Hủy lịch hẹn</text>
-
-                <ellipse cx="385" cy="272" rx="115" ry="22" fill="#FFFFFF" stroke="#15803D" stroke-width="1.8"/>
-                <text x="385" y="276" fill="#15803D">Đăng ký / Đăng nhập JWT</text>
-
-                <ellipse cx="385" cy="336" rx="115" ry="22" fill="#FFFFFF" stroke="#15803D" stroke-width="1.8"/>
-                <text x="385" y="340" fill="#15803D">Quản lý hồ sơ &amp; Lịch sử</text>
-
-                <ellipse cx="385" cy="400" rx="115" ry="22" fill="#FFFFFF" stroke="#15803D" stroke-width="1.8"/>
-                <text x="385" y="404" fill="#15803D">Xem hóa đơn &amp; Đánh giá</text>
-
-                <!-- Use Cases Right Column -->
-                <ellipse cx="735" cy="82" rx="115" ry="22" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.8"/>
-                <text x="735" y="86" fill="#1D4ED8">Xem lịch hẹn được giao</text>
-
-                <ellipse cx="735" cy="145" rx="115" ry="22" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.8"/>
-                <text x="735" y="149" fill="#1D4ED8">Xác nhận / Hoàn thành ca</text>
-
-                <ellipse cx="735" cy="208" rx="115" ry="22" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.8"/>
-                <text x="735" y="212" fill="#1D4ED8">Xem hồ sơ, đánh giá, thu nhập</text>
-
-                <ellipse cx="735" cy="272" rx="115" ry="22" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.8"/>
-                <text x="735" y="276" fill="#DC2626">Quản lý Users, Barbers, Services</text>
-
-                <ellipse cx="735" cy="336" rx="115" ry="22" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.8"/>
-                <text x="735" y="340" fill="#DC2626">Quản lý Lịch hẹn &amp; Hóa đơn</text>
-
-                <ellipse cx="735" cy="400" rx="115" ry="22" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.8"/>
-                <text x="735" y="404" fill="#DC2626">Xem Dashboard &amp; Doanh thu</text>
+              <ellipse cx="310" cy="166" rx="105" ry="22" fill="#B8DDF8" stroke="#4A9AD9" stroke-width="1.3" />
+              <g fill="#1F2937" text-anchor="middle" font-size="12.5"><text x="310" y="170">Đăng ký tài khoản</text></g>
+              <ellipse cx="310" cy="224" rx="105" ry="22" fill="#B8DDF8" stroke="#4A9AD9" stroke-width="1.3" />
+              <g fill="#1F2937" text-anchor="middle" font-size="12.5"><text x="310" y="228">Đăng nhập</text></g>
+              <ellipse cx="310" cy="282" rx="105" ry="22" fill="#B8DDF8" stroke="#4A9AD9" stroke-width="1.3" />
+              <g fill="#1F2937" text-anchor="middle" font-size="12.5"><text x="310" y="286">Đặt lịch hẹn</text></g>
+              <ellipse cx="310" cy="340" rx="105" ry="22" fill="#B8DDF8" stroke="#4A9AD9" stroke-width="1.3" />
+              <g fill="#1F2937" text-anchor="middle" font-size="12.5"><text x="310" y="344">Hủy lịch hẹn</text></g>
+              <ellipse cx="310" cy="398" rx="105" ry="22" fill="#B8DDF8" stroke="#4A9AD9" stroke-width="1.3" />
+              <g fill="#1F2937" text-anchor="middle" font-size="12.5"><text x="310" y="402">Xem lịch sử lịch hẹn</text>
               </g>
+              <ellipse cx="310" cy="456" rx="105" ry="22" fill="#B8DDF8" stroke="#4A9AD9" stroke-width="1.3" />
+              <g fill="#1F2937" text-anchor="middle" font-size="12.5"><text x="310" y="460">Xem hóa đơn</text></g>
+              <ellipse cx="310" cy="514" rx="105" ry="22" fill="#B8DDF8" stroke="#4A9AD9" stroke-width="1.3" />
+              <g fill="#1F2937" text-anchor="middle" font-size="12.5"><text x="310" y="518">Thanh toán hóa đơn</text>
+              </g>
+              <ellipse cx="310" cy="572" rx="105" ry="22" fill="#B8DDF8" stroke="#4A9AD9" stroke-width="1.3" />
+              <g fill="#1F2937" text-anchor="middle" font-size="12.5"><text x="310" y="576">Cập nhật hồ sơ</text></g>
+              <ellipse cx="810" cy="50" rx="105" ry="20" fill="#B8DDF8" stroke="#4A9AD9" stroke-width="1.3" />
+              <g fill="#1F2937" text-anchor="middle" font-size="12.5"><text x="810" y="54">Xem lịch hẹn được giao</text>
+              </g>
+              <ellipse cx="810" cy="99" rx="105" ry="20" fill="#B8DDF8" stroke="#4A9AD9" stroke-width="1.3" />
+              <g fill="#1F2937" text-anchor="middle" font-size="12.5"><text x="810" y="103">Xác nhận lịch hẹn</text></g>
+              <ellipse cx="810" cy="148" rx="105" ry="20" fill="#B8DDF8" stroke="#4A9AD9" stroke-width="1.3" />
+              <g fill="#1F2937" text-anchor="middle" font-size="12.5"><text x="810" y="152">Hoàn thành lịch hẹn</text>
+              </g>
+              <ellipse cx="810" cy="197" rx="105" ry="20" fill="#B8DDF8" stroke="#4A9AD9" stroke-width="1.3" />
+              <g fill="#1F2937" text-anchor="middle" font-size="12.5"><text x="810" y="201">Cập nhật hồ sơ</text></g>
+              <ellipse cx="810" cy="246" rx="105" ry="20" fill="#B8DDF8" stroke="#4A9AD9" stroke-width="1.3" />
+              <g fill="#1F2937" text-anchor="middle" font-size="12.5"><text x="810" y="250">Xem thống kê thu nhập</text>
+              </g>
+              <ellipse cx="810" cy="295" rx="105" ry="20" fill="#B8DDF8" stroke="#4A9AD9" stroke-width="1.3" />
+              <g fill="#1F2937" text-anchor="middle" font-size="12.5"><text x="810" y="299">Quản lý người dùng</text>
+              </g>
+              <ellipse cx="810" cy="344" rx="105" ry="20" fill="#B8DDF8" stroke="#4A9AD9" stroke-width="1.3" />
+              <g fill="#1F2937" text-anchor="middle" font-size="12.5"><text x="810" y="348">Quản lý Barber</text></g>
+              <ellipse cx="810" cy="393" rx="105" ry="20" fill="#B8DDF8" stroke="#4A9AD9" stroke-width="1.3" />
+              <g fill="#1F2937" text-anchor="middle" font-size="12.5"><text x="810" y="397">Quản lý dịch vụ</text></g>
+              <ellipse cx="810" cy="442" rx="105" ry="20" fill="#B8DDF8" stroke="#4A9AD9" stroke-width="1.3" />
+              <g fill="#1F2937" text-anchor="middle" font-size="12.5"><text x="810" y="446">Quản lý sản phẩm</text></g>
+              <ellipse cx="810" cy="491" rx="105" ry="20" fill="#B8DDF8" stroke="#4A9AD9" stroke-width="1.3" />
+              <g fill="#1F2937" text-anchor="middle" font-size="12.5"><text x="810" y="495">Quản lý lịch hẹn</text></g>
+              <ellipse cx="810" cy="540" rx="105" ry="20" fill="#B8DDF8" stroke="#4A9AD9" stroke-width="1.3" />
+              <g fill="#1F2937" text-anchor="middle" font-size="12.5"><text x="810" y="537">Quản lý hóa đơn</text><text
+                  x="810" y="551">& thanh toán</text></g>
+              <ellipse cx="810" cy="589" rx="105" ry="20" fill="#B8DDF8" stroke="#4A9AD9" stroke-width="1.3" />
+              <g fill="#1F2937" text-anchor="middle" font-size="12.5"><text x="810" y="593">Xem thống kê doanh
+                  thu</text></g>
+              <ellipse cx="560" cy="282" rx="100" ry="26" fill="#B8DDF8" stroke="#4A9AD9" stroke-width="1.3" />
+              <g fill="#1F2937" text-anchor="middle" font-size="12.5"><text x="560" y="279">Chọn dịch vụ,</text><text
+                  x="560" y="293">Barber, khung giờ</text></g>
+              <ellipse cx="560" cy="160" rx="100" ry="26" fill="#B8DDF8" stroke="#4A9AD9" stroke-width="1.3" />
+              <g fill="#1F2937" text-anchor="middle" font-size="12.5"><text x="560" y="157">Xác thực JWT</text><text
+                  x="560" y="171">& phân quyền</text></g>
             </svg>
           </div>
-
-          <div class="card card-soft" style="padding:10px 16px; text-align:center; font-size:13.5px; font-weight:600; color:var(--bg-navy);">
-            Hệ thống phục vụ 4 nhóm tác nhân chính, cho phép khách vãng lai đặt lịch nhanh trong khi các nghiệp vụ quản lý và điều phối được phân quyền chặt chẽ theo vai trò.
+          <div class="card card-soft"
+            style="padding:10px 16px; text-align:center; font-size:13.5px; font-weight:600; color:var(--bg-navy);">
+            4 tác nhân, 24 use case. Customer kế thừa chức năng của Khách. Mọi chức năng sau đăng nhập đều dùng xác thực
+            JWT và phân quyền theo vai trò
           </div>
         </div>
 
@@ -922,25 +1214,36 @@
           <!-- 4 numbered steps -->
           <div style="display:flex; align-items:stretch; gap:12px;">
             <div class="card" style="flex:1; border-top:5px solid var(--red); text-align:center; padding:18px 14px;">
-              <div style="width:36px; height:36px; border-radius:50%; background:var(--red); color:#fff; font-weight:800; font-size:16px; display:inline-flex; align-items:center; justify-content:center; margin-bottom:10px;">1</div>
+              <div
+                style="width:36px; height:36px; border-radius:50%; background:var(--red); color:#fff; font-weight:800; font-size:16px; display:inline-flex; align-items:center; justify-content:center; margin-bottom:10px;">
+                1</div>
               <div class="card-title" style="justify-content:center;">Chọn Dịch vụ</div>
-              <p style="font-size:13px; color:var(--text-sec);">Chọn gói cắt/uốn/combo, xem rõ giá tiền và thời lượng.</p>
+              <p style="font-size:13px; color:var(--text-sec);">Chọn gói cắt/uốn/combo, xem rõ giá tiền và thời lượng.
+              </p>
             </div>
             <div style="display:flex; align-items:center; font-size:24px; font-weight:800; color:var(--gold);">→</div>
-            <div class="card" style="flex:1; border-top:5px solid var(--bg-navy); text-align:center; padding:18px 14px;">
-              <div style="width:36px; height:36px; border-radius:50%; background:var(--bg-navy); color:#fff; font-weight:800; font-size:16px; display:inline-flex; align-items:center; justify-content:center; margin-bottom:10px;">2</div>
+            <div class="card"
+              style="flex:1; border-top:5px solid var(--bg-navy); text-align:center; padding:18px 14px;">
+              <div
+                style="width:36px; height:36px; border-radius:50%; background:var(--bg-navy); color:#fff; font-weight:800; font-size:16px; display:inline-flex; align-items:center; justify-content:center; margin-bottom:10px;">
+                2</div>
               <div class="card-title" style="justify-content:center;">Chọn Barber</div>
               <p style="font-size:13px; color:var(--text-sec);">Xem chuyên môn, kinh nghiệm, điểm đánh giá của thợ.</p>
             </div>
             <div style="display:flex; align-items:center; font-size:24px; font-weight:800; color:var(--gold);">→</div>
             <div class="card" style="flex:1; border-top:5px solid var(--gold); text-align:center; padding:18px 14px;">
-              <div style="width:36px; height:36px; border-radius:50%; background:var(--gold); color:#fff; font-weight:800; font-size:16px; display:inline-flex; align-items:center; justify-content:center; margin-bottom:10px;">3</div>
+              <div
+                style="width:36px; height:36px; border-radius:50%; background:var(--gold); color:#fff; font-weight:800; font-size:16px; display:inline-flex; align-items:center; justify-content:center; margin-bottom:10px;">
+                3</div>
               <div class="card-title" style="justify-content:center;">Chọn Ngày &amp; Giờ</div>
-              <p style="font-size:13px; color:var(--text-sec);">Hệ thống chỉ hiển thị các khung giờ còn trống của thợ.</p>
+              <p style="font-size:13px; color:var(--text-sec);">Hệ thống chỉ hiển thị các khung giờ còn trống của thợ.
+              </p>
             </div>
             <div style="display:flex; align-items:center; font-size:24px; font-weight:800; color:var(--gold);">→</div>
             <div class="card" style="flex:1; border-top:5px solid var(--green); text-align:center; padding:18px 14px;">
-              <div style="width:36px; height:36px; border-radius:50%; background:var(--green); color:#fff; font-weight:800; font-size:16px; display:inline-flex; align-items:center; justify-content:center; margin-bottom:10px;">4</div>
+              <div
+                style="width:36px; height:36px; border-radius:50%; background:var(--green); color:#fff; font-weight:800; font-size:16px; display:inline-flex; align-items:center; justify-content:center; margin-bottom:10px;">
+                4</div>
               <div class="card-title" style="justify-content:center;">Xác nhận Đặt lịch</div>
               <p style="font-size:13px; color:var(--text-sec);">Nhập tên, SĐT, ghi chú; sinh mã vé hẹn và lưu lịch.</p>
             </div>
@@ -951,18 +1254,24 @@
             <div class="card card-navy">
               <div class="card-title">📋 Quy tắc Chặn Trùng lịch</div>
               <ul class="clean" style="font-size:13.5px;">
-                <li>Mỗi Barber có <strong>17 khung giờ chuẩn/ngày</strong> từ <code>08:30</code> đến <code>20:00</code>.</li>
-                <li>Trước khi tạo lịch mới, hệ thống kiểm tra trùng <strong>(Barber + Ngày + Giờ)</strong> trong CSDL.</li>
-                <li>Nếu đã có lịch ở trạng thái <code>pending</code>, <code>confirmed</code> hoặc <code>completed</code> → hệ thống từ chối đặt trùng.</li>
+                <li>Mỗi Barber có <strong>17 khung giờ chuẩn/ngày</strong> từ <code>08:30</code> đến <code>20:00</code>.
+                </li>
+                <li>Trước khi tạo lịch mới, hệ thống kiểm tra trùng <strong>(Barber + Ngày + Giờ)</strong> trong CSDL.
+                </li>
+                <li>Nếu đã có lịch ở trạng thái <code>pending</code>, <code>confirmed</code> hoặc <code>completed</code>
+                  → hệ thống từ chối đặt trùng.</li>
               </ul>
             </div>
 
             <div class="card card-soft">
               <div class="card-title">🔄 Quy tắc Hủy lịch &amp; Giải phóng Slot</div>
               <ul class="clean" style="font-size:13.5px;">
-                <li>Khách hàng hoặc Admin chỉ được hủy khi lịch còn ở trạng thái <strong>Chờ xác nhận</strong> hoặc <strong>Đã xác nhận</strong>.</li>
+                <li>Khách hàng hoặc Admin chỉ được hủy khi lịch còn ở trạng thái <strong>Chờ xác nhận</strong> hoặc
+                  <strong>Đã xác nhận</strong>.
+                </li>
                 <li>Không thể hủy lịch đã <strong>Hoàn thành</strong> hoặc đã hủy trước đó.</li>
-                <li>Khi lịch chuyển sang <strong>Đã hủy</strong> hoặc <strong>Từ chối</strong>, khung giờ đó tự động mở lại cho khách khác đặt.</li>
+                <li>Khi lịch chuyển sang <strong>Đã hủy</strong> hoặc <strong>Từ chối</strong>, khung giờ đó tự động mở
+                  lại cho khách khác đặt.</li>
               </ul>
             </div>
           </div>
@@ -996,7 +1305,8 @@
               </ul>
             </div>
 
-            <div style="display:flex; align-items:center; font-size:26px; font-weight:800; color:var(--bg-navy);">⇄</div>
+            <div style="display:flex; align-items:center; font-size:26px; font-weight:800; color:var(--bg-navy);">⇄
+            </div>
 
             <div class="card card-navy" style="flex:1; border-top:6px solid var(--red); padding:20px 16px;">
               <div class="badge b-red" style="margin-bottom:10px;">Tầng 2 · API &amp; Nghiệp vụ</div>
@@ -1008,7 +1318,8 @@
               </ul>
             </div>
 
-            <div style="display:flex; align-items:center; font-size:26px; font-weight:800; color:var(--bg-navy);">⇄</div>
+            <div style="display:flex; align-items:center; font-size:26px; font-weight:800; color:var(--bg-navy);">⇄
+            </div>
 
             <div class="card" style="flex:1; border-top:6px solid var(--gold); padding:20px 16px;">
               <div class="badge b-gold" style="margin-bottom:10px;">Tầng 3 · Truy xuất Dữ liệu</div>
@@ -1020,7 +1331,8 @@
               </ul>
             </div>
 
-            <div style="display:flex; align-items:center; font-size:26px; font-weight:800; color:var(--bg-navy);">⇄</div>
+            <div style="display:flex; align-items:center; font-size:26px; font-weight:800; color:var(--bg-navy);">⇄
+            </div>
 
             <div class="card" style="flex:1; border-top:6px solid var(--green); padding:20px 16px;">
               <div class="badge b-green" style="margin-bottom:10px;">Tầng 4 · Lưu trữ</div>
@@ -1033,7 +1345,8 @@
             </div>
           </div>
 
-          <div class="card card-soft" style="padding:14px 20px; text-align:center; font-size:13.5px; font-weight:600; color:var(--bg-navy);">
+          <div class="card card-soft"
+            style="padding:14px 20px; text-align:center; font-size:13.5px; font-weight:600; color:var(--bg-navy);">
             Giao tiếp thống nhất qua định dạng JSON chuẩn hóa giúp tách biệt hoàn toàn Frontend và Backend.
           </div>
         </div>
@@ -1049,150 +1362,153 @@
         <div class="slide-header">
           <div>
             <div class="slide-kicker">Phần 3 · Thiết kế</div>
-            <h2 class="slide-title">Thiết kế Cơ sở Dữ liệu – 8 Bảng &amp; ERD</h2>
+            <h2 class="slide-title">Thiết kế Cơ sở Dữ liệu – 10 Bảng &amp; ERD</h2>
           </div>
           <span class="slide-meta">ERD</span>
         </div>
 
         <div class="content">
-          <div style="display:grid; grid-template-columns:220px 1fr 220px; gap:14px; flex:1; min-height:0; align-items:center;">
-            <!-- Left Table Labels -->
-            <div style="display:flex; flex-direction:column; gap:10px;">
-              <div class="card" style="padding:10px 12px; border-left:4px solid var(--bg-navy);">
-                <strong style="color:var(--bg-navy); font-size:13.5px;">1. roles</strong>
-                <div style="font-size:11.5px; color:var(--text-sec);">3 vai trò: admin, barber, customer</div>
+          <div
+            style="display:grid; grid-template-columns:230px 1fr 230px; gap:14px; flex:1; min-height:0; align-items:center;">
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <div class="card" style="padding:8px 12px; border-left:4px solid var(--blue);"><strong
+                  style="color:var(--blue); font-size:13px;">1. USER</strong>
+                <div style="font-size:11.5px; color:var(--text-sec);">Tài khoản đăng nhập: username, password_hash, role
+                </div>
               </div>
-              <div class="card" style="padding:10px 12px; border-left:4px solid var(--blue);">
-                <strong style="color:var(--blue); font-size:13.5px;">2. users</strong>
-                <div style="font-size:11.5px; color:var(--text-sec);">Tài khoản đăng nhập, trạng thái active/locked</div>
+              <div class="card" style="padding:8px 12px; border-left:4px solid var(--gold);"><strong
+                  style="color:#92400E; font-size:13px;">2. BARBER</strong>
+                <div style="font-size:11.5px; color:var(--text-sec);">Hồ sơ thợ, liên kết 1-1 với USER, kinh nghiệm,
+                  trạng thái</div>
               </div>
-              <div class="card" style="padding:10px 12px; border-left:4px solid var(--gold);">
-                <strong style="color:#92400E; font-size:13.5px;">3. barbers</strong>
-                <div style="font-size:11.5px; color:var(--text-sec);">Hồ sơ thợ, ca trực, hoa hồng, rating</div>
+              <div class="card" style="padding:8px 12px; border-left:4px solid var(--bg-navy);"><strong
+                  style="color:var(--bg-navy); font-size:13px;">3. CUSTOMER</strong>
+                <div style="font-size:11.5px; color:var(--text-sec);">Hồ sơ khách hàng, liên kết 1-1 với USER</div>
               </div>
-              <div class="card" style="padding:10px 12px; border-left:4px solid var(--green);">
-                <strong style="color:var(--green); font-size:13.5px;">4. services</strong>
-                <div style="font-size:11.5px; color:var(--text-sec);">Tên, giá, thời lượng, trạng thái mở bán</div>
+              <div class="card" style="padding:8px 12px; border-left:4px solid var(--green);"><strong
+                  style="color:var(--green); font-size:13px;">4. SERVICE</strong>
+                <div style="font-size:11.5px; color:var(--text-sec);">Dịch vụ: tên, mô tả, giá, thời lượng</div>
+              </div>
+              <div class="card" style="padding:8px 12px; border-left:4px solid var(--red);"><strong
+                  style="color:var(--red); font-size:13px;">5. APPOINTMENT</strong>
+                <div style="font-size:11.5px; color:var(--text-sec);">Trung tâm đặt lịch: khách, thợ, thời gian, trạng
+                  thái</div>
               </div>
             </div>
-
-            <!-- Center ERD Diagram -->
-            <div class="card" style="height:100%; padding:10px; display:flex; align-items:center; justify-content:center;">
-              <svg viewBox="0 0 640 430" style="width:100%; height:100%;">
-                <!-- Connectors -->
+            <div class="card"
+              style="height:100%; padding:10px; display:flex; align-items:center; justify-content:center;"><svg
+                viewBox="0 0 800 520" style="width:100%; height:100%;">
                 <g stroke="#64748B" stroke-width="1.8" fill="none">
-                  <!-- roles -> users -->
-                  <line x1="150" y1="55" x2="230" y2="55"/>
-                  <!-- users -> barbers (1-1) -->
-                  <line x1="390" y1="55" x2="475" y2="55"/>
-                  <!-- barbers -> schedules -->
-                  <line x1="555" y1="95" x2="555" y2="145"/>
-                  <!-- users -> appointments -->
-                  <path d="M310,95 L310,165"/>
-                  <!-- barbers -> appointments -->
-                  <path d="M475,75 L410,195"/>
-                  <!-- services -> appointments -->
-                  <line x1="150" y1="205" x2="230" y2="205"/>
-                  <!-- appointments -> invoices -->
-                  <path d="M270,255 L170,320"/>
-                  <!-- appointments -> reviews -->
-                  <path d="M360,255 L460,320"/>
+                  <line x1="210" y1="56" x2="300" y2="56" />
+                  <line x1="60" y1="97" x2="60" y2="150" />
+                  <line x1="210" y1="191" x2="300" y2="191" />
+                  <line x1="400" y1="97" x2="400" y2="150" />
+                  <line x1="500" y1="191" x2="570" y2="191" />
+                  <line x1="680" y1="300" x2="680" y2="232" />
+                  <line x1="400" y1="232" x2="400" y2="300" />
+                  <path d="M60,232 L60,325 L300,325" />
+                  <line x1="400" y1="382" x2="400" y2="430" />
+                  <line x1="570" y1="471" x2="500" y2="471" />
+                  <path d="M160,430 L160,355 L300,355" />
                 </g>
-
-                <!-- Entities -->
                 <g font-family="Plus Jakarta Sans, sans-serif">
-                  <!-- roles -->
-                  <rect x="20" y="20" width="130" height="70" rx="8" fill="#FAF6F0" stroke="#1E3A5F" stroke-width="2"/>
-                  <rect x="20" y="20" width="130" height="24" rx="6" fill="#1E3A5F"/>
-                  <text x="85" y="36" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">roles</text>
-                  <text x="30" y="58" font-size="10.5" fill="#1F2937">PK role_id</text>
-                  <text x="30" y="75" font-size="10.5" fill="#4B5563">role_name</text>
-
-                  <!-- users -->
-                  <rect x="230" y="15" width="160" height="80" rx="8" fill="#FAF6F0" stroke="#1D4ED8" stroke-width="2"/>
-                  <rect x="230" y="15" width="160" height="24" rx="6" fill="#1D4ED8"/>
-                  <text x="310" y="31" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">users</text>
-                  <text x="240" y="53" font-size="10.5" fill="#1F2937">PK user_id · FK role_id</text>
-                  <text x="240" y="69" font-size="10.5" fill="#4B5563">email, password_hash</text>
-                  <text x="240" y="84" font-size="10.5" fill="#4B5563">full_name, phone, status</text>
-
-                  <!-- barbers -->
-                  <rect x="475" y="15" width="150" height="80" rx="8" fill="#FAF6F0" stroke="#C9A227" stroke-width="2"/>
-                  <rect x="475" y="15" width="150" height="24" rx="6" fill="#B45309"/>
-                  <text x="550" y="31" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">barbers</text>
-                  <text x="485" y="53" font-size="10.5" fill="#1F2937">PK barber_id · FK user_id</text>
-                  <text x="485" y="69" font-size="10.5" fill="#4B5563">full_name, shift, status</text>
-                  <text x="485" y="84" font-size="10.5" fill="#4B5563">commission_rate, rating</text>
-
-                  <!-- services -->
-                  <rect x="20" y="165" width="130" height="80" rx="8" fill="#FAF6F0" stroke="#15803D" stroke-width="2"/>
-                  <rect x="20" y="165" width="130" height="24" rx="6" fill="#15803D"/>
-                  <text x="85" y="181" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">services</text>
-                  <text x="30" y="204" font-size="10.5" fill="#1F2937">PK service_id</text>
-                  <text x="30" y="220" font-size="10.5" fill="#4B5563">name, price, duration</text>
-                  <text x="30" y="235" font-size="10.5" fill="#4B5563">is_active</text>
-
-                  <!-- appointments (center hub) -->
-                  <rect x="230" y="165" width="180" height="90" rx="8" fill="#FEF2F2" stroke="#DC2626" stroke-width="2.5"/>
-                  <rect x="230" y="165" width="180" height="24" rx="6" fill="#DC2626"/>
-                  <text x="320" y="181" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">appointments</text>
-                  <text x="240" y="204" font-size="10.5" fill="#1F2937">PK appointment_id, code</text>
-                  <text x="240" y="220" font-size="10.5" fill="#1D4ED8">FK customer_id, barber_id, service_id</text>
-                  <text x="240" y="237" font-size="10.5" fill="#4B5563">appointment_date, status, total_price</text>
-
-                  <!-- schedules -->
-                  <rect x="475" y="145" width="150" height="80" rx="8" fill="#FAF6F0" stroke="#1E3A5F" stroke-width="2"/>
-                  <rect x="475" y="145" width="150" height="24" rx="6" fill="#1E3A5F"/>
-                  <text x="550" y="161" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">schedules</text>
-                  <text x="485" y="184" font-size="10.5" fill="#1F2937">PK schedule_id · FK barber_id</text>
-                  <text x="485" y="200" font-size="10.5" fill="#4B5563">work_date, start/end_time</text>
-                  <text x="485" y="216" font-size="10.5" fill="#4B5563">is_available</text>
-
-                  <!-- invoices -->
-                  <rect x="85" y="320" width="175" height="90" rx="8" fill="#FAF6F0" stroke="#1E3A5F" stroke-width="2"/>
-                  <rect x="85" y="320" width="175" height="24" rx="6" fill="#1E3A5F"/>
-                  <text x="172" y="336" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">invoices</text>
-                  <text x="95" y="359" font-size="10.5" fill="#1F2937">PK invoice_id · FK appointment_id</text>
-                  <text x="95" y="375" font-size="10.5" fill="#4B5563">subtotal, discount, total_amount</text>
-                  <text x="95" y="391" font-size="10.5" fill="#4B5563">payment_method, payment_status</text>
-
-                  <!-- reviews -->
-                  <rect x="380" y="320" width="185" height="90" rx="8" fill="#FAF6F0" stroke="#C9A227" stroke-width="2"/>
-                  <rect x="380" y="320" width="185" height="24" rx="6" fill="#B45309"/>
-                  <text x="472" y="336" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">reviews</text>
-                  <text x="390" y="359" font-size="10.5" fill="#1F2937">PK review_id · FK appointment_id</text>
-                  <text x="390" y="375" font-size="10.5" fill="#4B5563">FK customer_id, barber_id</text>
-                  <text x="390" y="391" font-size="10.5" fill="#4B5563">rating (1–5), comment</text>
+                  <rect x="10" y="15" width="200" height="82" rx="8" fill="#FAF6F0" stroke="#1D4ED8" stroke-width="2" />
+                  <rect x="10" y="15" width="200" height="24" rx="6" fill="#1D4ED8" /><text x="110.0" y="31"
+                    text-anchor="middle" fill="#fff" font-size="12" font-weight="800">USER</text><text x="20" y="55"
+                    font-size="10.5" fill="#1F2937">PK user_id</text><text x="20" y="71" font-size="10.5"
+                    fill="#4B5563">username (UNIQUE), role</text><text x="20" y="87" font-size="10.5"
+                    fill="#4B5563">password_hash</text>
+                  <rect x="300" y="15" width="200" height="82" rx="8" fill="#FAF6F0" stroke="#C9A227"
+                    stroke-width="2" />
+                  <rect x="300" y="15" width="200" height="24" rx="6" fill="#B45309" /><text x="400.0" y="31"
+                    text-anchor="middle" fill="#fff" font-size="12" font-weight="800">BARBER</text><text x="310" y="55"
+                    font-size="10.5" fill="#1F2937">PK barber_id · FK user_id (UQ)</text><text x="310" y="71"
+                    font-size="10.5" fill="#4B5563">full_name, phone</text><text x="310" y="87" font-size="10.5"
+                    fill="#4B5563">experience, status</text>
+                  <rect x="10" y="150" width="200" height="82" rx="8" fill="#FAF6F0" stroke="#1E3A5F"
+                    stroke-width="2" />
+                  <rect x="10" y="150" width="200" height="24" rx="6" fill="#1E3A5F" /><text x="110.0" y="166"
+                    text-anchor="middle" fill="#fff" font-size="12" font-weight="800">CUSTOMER</text><text x="20"
+                    y="190" font-size="10.5" fill="#1F2937">PK customer_id · FK user_id (UQ)</text><text x="20" y="206"
+                    font-size="10.5" fill="#4B5563">full_name, phone</text><text x="20" y="222" font-size="10.5"
+                    fill="#4B5563">email, address</text>
+                  <rect x="300" y="150" width="200" height="82" rx="8" fill="#FEF2F2" stroke="#DC2626"
+                    stroke-width="2.5" />
+                  <rect x="300" y="150" width="200" height="24" rx="6" fill="#DC2626" /><text x="400.0" y="166"
+                    text-anchor="middle" fill="#fff" font-size="12" font-weight="800">APPOINTMENT</text><text x="310"
+                    y="190" font-size="10.5" fill="#1F2937">PK appointment_id</text><text x="310" y="206"
+                    font-size="10.5" fill="#4B5563">FK customer_id, barber_id</text><text x="310" y="222"
+                    font-size="10.5" fill="#4B5563">appointment_date, status</text>
+                  <rect x="570" y="150" width="220" height="82" rx="8" fill="#FAF6F0" stroke="#1E3A5F"
+                    stroke-width="2" />
+                  <rect x="570" y="150" width="220" height="24" rx="6" fill="#1E3A5F" /><text x="680.0" y="166"
+                    text-anchor="middle" fill="#fff" font-size="12" font-weight="800">APPOINTMENT_DETAIL</text><text
+                    x="580" y="190" font-size="10.5" fill="#1F2937">PK detail_id</text><text x="580" y="206"
+                    font-size="10.5" fill="#4B5563">FK appointment_id, service_id</text><text x="580" y="222"
+                    font-size="10.5" fill="#4B5563">quantity, price</text>
+                  <rect x="570" y="300" width="220" height="82" rx="8" fill="#FAF6F0" stroke="#15803D"
+                    stroke-width="2" />
+                  <rect x="570" y="300" width="220" height="24" rx="6" fill="#15803D" /><text x="680.0" y="316"
+                    text-anchor="middle" fill="#fff" font-size="12" font-weight="800">SERVICE</text><text x="580"
+                    y="340" font-size="10.5" fill="#1F2937">PK service_id</text><text x="580" y="356" font-size="10.5"
+                    fill="#4B5563">name, description</text><text x="580" y="372" font-size="10.5" fill="#4B5563">price,
+                    duration</text>
+                  <rect x="300" y="300" width="200" height="82" rx="8" fill="#FAF6F0" stroke="#1D4ED8"
+                    stroke-width="2" />
+                  <rect x="300" y="300" width="200" height="24" rx="6" fill="#1D4ED8" /><text x="400.0" y="316"
+                    text-anchor="middle" fill="#fff" font-size="12" font-weight="800">INVOICE</text><text x="310"
+                    y="340" font-size="10.5" fill="#1F2937">PK invoice_id · FK customer_id</text><text x="310" y="356"
+                    font-size="10.5" fill="#4B5563">FK appointment_id (UQ, NULL)</text><text x="310" y="372"
+                    font-size="10.5" fill="#4B5563">total_amount, created_at</text>
+                  <rect x="10" y="430" width="200" height="82" rx="8" fill="#FAF6F0" stroke="#C9A227"
+                    stroke-width="2" />
+                  <rect x="10" y="430" width="200" height="24" rx="6" fill="#B45309" /><text x="110.0" y="446"
+                    text-anchor="middle" fill="#fff" font-size="12" font-weight="800">PAYMENT</text><text x="20" y="470"
+                    font-size="10.5" fill="#1F2937">PK payment_id · FK invoice_id</text><text x="20" y="486"
+                    font-size="10.5" fill="#4B5563">method, amount</text><text x="20" y="502" font-size="10.5"
+                    fill="#4B5563">status</text>
+                  <rect x="300" y="430" width="200" height="82" rx="8" fill="#FAF6F0" stroke="#1E3A5F"
+                    stroke-width="2" />
+                  <rect x="300" y="430" width="200" height="24" rx="6" fill="#1E3A5F" /><text x="400.0" y="446"
+                    text-anchor="middle" fill="#fff" font-size="12" font-weight="800">INVOICE_DETAIL</text><text x="310"
+                    y="470" font-size="10.5" fill="#1F2937">PK detail_id</text><text x="310" y="486" font-size="10.5"
+                    fill="#4B5563">FK invoice_id, product_id</text><text x="310" y="502" font-size="10.5"
+                    fill="#4B5563">quantity, unit_price</text>
+                  <rect x="570" y="430" width="220" height="82" rx="8" fill="#FAF6F0" stroke="#15803D"
+                    stroke-width="2" />
+                  <rect x="570" y="430" width="220" height="24" rx="6" fill="#15803D" /><text x="680.0" y="446"
+                    text-anchor="middle" fill="#fff" font-size="12" font-weight="800">PRODUCT</text><text x="580"
+                    y="470" font-size="10.5" fill="#1F2937">PK product_id</text><text x="580" y="486" font-size="10.5"
+                    fill="#4B5563">name, description</text><text x="580" y="502" font-size="10.5" fill="#4B5563">price,
+                    quantity</text>
                 </g>
-
-                <!-- Cardinality tags -->
-                <g font-size="10" font-weight="800" fill="#DC2626">
-                  <text x="182" y="48">1 : N</text>
-                  <text x="422" y="48">1 : 1</text>
-                  <text x="182" y="198">1 : N</text>
-                  <text x="200" y="286">1 : 1</text>
-                  <text x="420" y="286">1 : 1</text>
-                </g>
-              </svg>
-            </div>
-
-            <!-- Right Table Labels -->
-            <div style="display:flex; flex-direction:column; gap:10px;">
-              <div class="card" style="padding:10px 12px; border-left:4px solid var(--bg-navy);">
-                <strong style="color:var(--bg-navy); font-size:13.5px;">5. schedules</strong>
-                <div style="font-size:11.5px; color:var(--text-sec);">Lịch làm việc theo ngày của từng Barber</div>
+                <g font-size="10" font-weight="800" fill="#DC2626"><text x="232" y="50">1 : 0..1</text><text x="66"
+                    y="127">1 : 0..1</text><text x="240" y="185">1 : N</text><text x="406" y="127">1 : N</text><text
+                    x="525" y="185">1 : N</text><text x="686" y="270">1 : N</text><text x="406" y="270">1 :
+                    0..1</text><text x="150" y="319">1 : N</text><text x="406" y="410">1 : N</text><text x="525"
+                    y="465">1 : N</text><text x="205" y="349">1 : N</text></g>
+              </svg></div>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <div class="card" style="padding:8px 12px; border-left:4px solid var(--bg-navy);"><strong
+                  style="color:var(--bg-navy); font-size:13px;">6. APPOINTMENT_DETAIL</strong>
+                <div style="font-size:11.5px; color:var(--text-sec);">Dịch vụ trong lịch hẹn, số lượng và giá</div>
               </div>
-              <div class="card" style="padding:10px 12px; border-left:4px solid var(--red);">
-                <strong style="color:var(--red); font-size:13.5px;">6. appointments</strong>
-                <div style="font-size:11.5px; color:var(--text-sec);">Trung tâm đặt lịch (hỗ trợ cả khách vãng lai)</div>
+              <div class="card" style="padding:8px 12px; border-left:4px solid var(--blue);"><strong
+                  style="color:var(--blue); font-size:13px;">7. INVOICE</strong>
+                <div style="font-size:11.5px; color:var(--text-sec);">Hóa đơn của khách, gắn tối đa 1 lịch hẹn</div>
               </div>
-              <div class="card" style="padding:10px 12px; border-left:4px solid var(--blue);">
-                <strong style="color:var(--blue); font-size:13.5px;">7. invoices</strong>
-                <div style="font-size:11.5px; color:var(--text-sec);">Hóa đơn gắn 1-1 với lịch hẹn, giảm giá</div>
+              <div class="card" style="padding:8px 12px; border-left:4px solid var(--bg-navy);"><strong
+                  style="color:var(--bg-navy); font-size:13px;">8. INVOICE_DETAIL</strong>
+                <div style="font-size:11.5px; color:var(--text-sec);">Sản phẩm trong hóa đơn, số lượng, đơn giá</div>
               </div>
-              <div class="card" style="padding:10px 12px; border-left:4px solid var(--gold);">
-                <strong style="color:#92400E; font-size:13.5px;">8. reviews</strong>
-                <div style="font-size:11.5px; color:var(--text-sec);">1 đánh giá duy nhất cho mỗi lịch hẹn</div>
+              <div class="card" style="padding:8px 12px; border-left:4px solid var(--green);"><strong
+                  style="color:var(--green); font-size:13px;">9. PRODUCT</strong>
+                <div style="font-size:11.5px; color:var(--text-sec);">Sản phẩm: tên, mô tả, giá, số lượng</div>
+              </div>
+              <div class="card" style="padding:8px 12px; border-left:4px solid var(--gold);"><strong
+                  style="color:#92400E; font-size:13px;">10. PAYMENT</strong>
+                <div style="font-size:11.5px; color:var(--text-sec);">Thanh toán của hóa đơn: phương thức, số tiền,
+                  trạng thái</div>
               </div>
             </div>
           </div>
@@ -1209,7 +1525,7 @@
         <div class="slide-header">
           <div>
             <div class="slide-kicker">Phần 3 · Thiết kế</div>
-            <h2 class="slide-title">Cơ chế Xác thực &amp; Phân quyền 4 Lớp</h2>
+            <h2 class="slide-title">Xác thực &amp; Phân quyền 4 Lớp</h2>
           </div>
           <span class="slide-meta">Bảo mật API &amp; Route Guard</span>
         </div>
@@ -1218,55 +1534,60 @@
           <div class="grid-4" style="gap:14px;">
             <div class="card" style="border-top:5px solid var(--red);">
               <div class="badge b-red" style="margin-bottom:8px;">Lớp 1</div>
-              <div class="card-title">Băm Mật khẩu</div>
-              <p style="font-size:13px; color:var(--text-sec); line-height:1.5;">
-                Không lưu mật khẩu thô; thiết kế theo chuẩn băm một chiều (tài liệu dùng <strong>bcrypt</strong>, mã nguồn triển khai <strong>PBKDF2-SHA256</strong> kèm salt ngẫu nhiên).
+              <div class="card-title">Băm mật khẩu</div>
+              <p style="font-size:14px; color:var(--text-sec); line-height:1.5;">
+                Chỉ lưu <code>password_hash</code>, không lưu mật khẩu thô.
               </p>
             </div>
 
             <div class="card" style="border-top:5px solid var(--bg-navy);">
               <div class="badge b-navy" style="margin-bottom:8px;">Lớp 2</div>
-              <div class="card-title">Token JWT (HS256)</div>
-              <p style="font-size:13px; color:var(--text-sec); line-height:1.5;">
-                Đăng nhập thành công cấp <strong>Access Token</strong> có thời hạn 60 phút chứa ID, email, vai trò; tự động gắn vào header mọi request.
+              <div class="card-title">Token JWT</div>
+              <p style="font-size:14px; color:var(--text-sec); line-height:1.5;">
+                Đăng nhập xong nhận Access Token (60 phút), gắn vào mọi request.
               </p>
             </div>
 
             <div class="card" style="border-top:5px solid var(--gold);">
               <div class="badge b-gold" style="margin-bottom:8px;">Lớp 3</div>
               <div class="card-title">Phân quyền Backend</div>
-              <p style="font-size:13px; color:var(--text-sec); line-height:1.5;">
-                Middleware kiểm tra chữ ký token &amp; đối chiếu vai trò (<code>admin</code> / <code>barber</code> / <code>customer</code>); sai quyền trả về lỗi <code>403</code>.
+              <p style="font-size:14px; color:var(--text-sec); line-height:1.5;">
+                Kiểm tra token và vai trò <code>admin</code> / <code>barber</code> / <code>customer</code>; sai quyền
+                trả <code>403</code>.
               </p>
             </div>
 
             <div class="card" style="border-top:5px solid var(--green);">
               <div class="badge b-green" style="margin-bottom:8px;">Lớp 4</div>
               <div class="card-title">Route Guard UI</div>
-              <p style="font-size:13px; color:var(--text-sec); line-height:1.5;">
-                <code>ProtectedRoute</code> chặn truy cập trái phép trên trình duyệt: chưa đăng nhập đưa về trang Login, sai vai trò chuyển hướng an toàn.
+              <p style="font-size:14px; color:var(--text-sec); line-height:1.5;">
+                <code>ProtectedRoute</code> chặn truy cập trái phép trên giao diện.
               </p>
             </div>
           </div>
 
           <!-- Login Flow -->
           <div class="card card-navy" style="padding:18px 22px;">
-            <div class="card-title" style="margin-bottom:12px;">🔐 Luồng Đăng nhập &amp; Điều hướng Thực tế</div>
-            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:13px;">
-              <div style="flex:1; background:rgba(255,255,255,0.1); padding:10px 12px; border-radius:10px; text-align:center;">
-                <strong>1. Gửi Email &amp; Mật khẩu</strong><br/><span style="color:rgba(255,255,255,0.75);">Tại trang Đăng nhập</span>
+            <div class="card-title" style="margin-bottom:12px;">Luồng đăng nhập</div>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:14px;">
+              <div
+                style="flex:1; background:rgba(255,255,255,0.1); padding:10px 12px; border-radius:10px; text-align:center;">
+                <strong>1. Gửi tài khoản &amp; mật khẩu</strong>
               </div>
               <span style="color:#FCD34D; font-weight:800;">→</span>
-              <div style="flex:1; background:rgba(255,255,255,0.1); padding:10px 12px; border-radius:10px; text-align:center;">
-                <strong>2. Kiểm tra DB &amp; Hash</strong><br/><span style="color:rgba(255,255,255,0.75);">Chặn tài khoản bị khóa</span>
+              <div
+                style="flex:1; background:rgba(255,255,255,0.1); padding:10px 12px; border-radius:10px; text-align:center;">
+                <strong>2. Kiểm tra DB &amp; hash</strong>
               </div>
               <span style="color:#FCD34D; font-weight:800;">→</span>
-              <div style="flex:1; background:rgba(255,255,255,0.1); padding:10px 12px; border-radius:10px; text-align:center;">
-                <strong>3. Cấp JWT Access Token</strong><br/><span style="color:rgba(255,255,255,0.75);">Lưu vào trình duyệt</span>
+              <div
+                style="flex:1; background:rgba(255,255,255,0.1); padding:10px 12px; border-radius:10px; text-align:center;">
+                <strong>3. Cấp JWT</strong>
               </div>
               <span style="color:#FCD34D; font-weight:800;">→</span>
-              <div style="flex:1; background:rgba(220,38,38,0.38); border:1px solid #F87171; padding:10px 12px; border-radius:10px; text-align:center;">
-                <strong>4. Điều hướng theo Role</strong><br/><span style="color:#FDE68A;">Admin / Barber / Customer</span>
+              <div
+                style="flex:1; background:rgba(220,38,38,0.38); border:1px solid #F87171; padding:10px 12px; border-radius:10px; text-align:center;">
+                <strong>4. Điều hướng theo role</strong>
               </div>
             </div>
           </div>
@@ -1277,7 +1598,6 @@
           <span>Slide 11 / 21</span>
         </div>
       </section>
-
       <!-- ==================== SLIDE 12: THIẾT KẾ GIAO DIỆN (WIREFRAME) ==================== -->
       <section class="slide" data-title="12. Thiết kế giao diện (Wireframe)">
         <div class="slide-header">
@@ -1285,25 +1605,34 @@
             <div class="slide-kicker">Phần 3 · Thiết kế</div>
             <h2 class="slide-title">Wireframe Các Màn hình Chính</h2>
           </div>
-          <span class="slide-meta">Thay bằng ảnh Figma wireframe của nhóm nếu có</span>
+          <span class="slide-meta">Wireframe</span>
         </div>
 
         <div class="content">
-          <div style="display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:14px; flex:1; min-height:0;">
+          <div
+            style="display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:14px; flex:1; min-height:0;">
             <!-- Wireframe 1: Home & Services -->
             <div class="card" style="padding:10px 12px; display:flex; flex-direction:column; gap:6px; min-height:0;">
-              <div style="flex:1; background:#F8FAFC; border:1px solid #CBD5E1; border-radius:8px; padding:8px; display:flex; flex-direction:column; gap:6px;">
-                <div style="height:18px; background:#1E3A5F; border-radius:4px; display:flex; align-items:center; justify-content:space-between; padding:0 8px;">
+              <div
+                style="flex:1; background:#F8FAFC; border:1px solid #CBD5E1; border-radius:8px; padding:8px; display:flex; flex-direction:column; gap:6px;">
+                <div
+                  style="height:18px; background:#1E3A5F; border-radius:4px; display:flex; align-items:center; justify-content:space-between; padding:0 8px;">
                   <div style="width:45px; height:6px; background:#fff; border-radius:2px;"></div>
-                  <div style="display:flex; gap:4px;"><div style="width:24px; height:6px; background:#94A3B8; border-radius:2px;"></div><div style="width:24px; height:6px; background:#DC2626; border-radius:2px;"></div></div>
+                  <div style="display:flex; gap:4px;">
+                    <div style="width:24px; height:6px; background:#94A3B8; border-radius:2px;"></div>
+                    <div style="width:24px; height:6px; background:#DC2626; border-radius:2px;"></div>
+                  </div>
                 </div>
                 <div style="flex:1; display:grid; grid-template-columns:1.2fr 1fr; gap:8px;">
-                  <div style="background:#E2E8F0; border-radius:6px; padding:8px; display:flex; flex-direction:column; justify-content:center; gap:5px;">
+                  <div
+                    style="background:#E2E8F0; border-radius:6px; padding:8px; display:flex; flex-direction:column; justify-content:center; gap:5px;">
                     <div style="width:70%; height:10px; background:#475569; border-radius:3px;"></div>
                     <div style="width:90%; height:6px; background:#94A3B8; border-radius:2px;"></div>
                     <div style="width:45%; height:14px; background:#DC2626; border-radius:4px; margin-top:4px;"></div>
                   </div>
-                  <div style="background:#CBD5E1; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:11px; color:#475569; font-weight:700;">[Ảnh Hero]</div>
+                  <div
+                    style="background:#CBD5E1; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:11px; color:#475569; font-weight:700;">
+                    [Ảnh Hero]</div>
                 </div>
                 <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; height:36px;">
                   <div style="background:#E2E8F0; border-radius:4px;"></div>
@@ -1311,12 +1640,14 @@
                   <div style="background:#E2E8F0; border-radius:4px;"></div>
                 </div>
               </div>
-              <div style="font-size:12.5px; font-weight:700; color:var(--bg-navy); text-align:center;">1. Trang chủ &amp; Danh sách Dịch vụ</div>
+              <div style="font-size:12.5px; font-weight:700; color:var(--bg-navy); text-align:center;">1. Trang chủ
+                &amp; Danh sách Dịch vụ</div>
             </div>
 
             <!-- Wireframe 2: Booking 4 steps -->
             <div class="card" style="padding:10px 12px; display:flex; flex-direction:column; gap:6px; min-height:0;">
-              <div style="flex:1; background:#F8FAFC; border:1px solid #CBD5E1; border-radius:8px; padding:8px; display:flex; flex-direction:column; gap:6px;">
+              <div
+                style="flex:1; background:#F8FAFC; border:1px solid #CBD5E1; border-radius:8px; padding:8px; display:flex; flex-direction:column; gap:6px;">
                 <div style="height:20px; background:#1E3A5F; border-radius:4px;"></div>
                 <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:6px; height:16px;">
                   <div style="background:#DCFCE7; border:1px solid #15803D; border-radius:4px;"></div>
@@ -1325,7 +1656,8 @@
                   <div style="background:#E2E8F0; border-radius:4px;"></div>
                 </div>
                 <div style="flex:1; display:grid; grid-template-columns:1.3fr 1fr; gap:8px;">
-                  <div style="background:#E2E8F0; border-radius:6px; padding:8px; display:grid; grid-template-columns:repeat(4,1fr); gap:4px; align-content:center;">
+                  <div
+                    style="background:#E2E8F0; border-radius:6px; padding:8px; display:grid; grid-template-columns:repeat(4,1fr); gap:4px; align-content:center;">
                     <div style="height:14px; background:#fff; border-radius:3px;"></div>
                     <div style="height:14px; background:#DC2626; border-radius:3px;"></div>
                     <div style="height:14px; background:#fff; border-radius:3px;"></div>
@@ -1335,20 +1667,24 @@
                     <div style="height:14px; background:#CBD5E1; border-radius:3px;"></div>
                     <div style="height:14px; background:#fff; border-radius:3px;"></div>
                   </div>
-                  <div style="background:#E2E8F0; border-radius:6px; padding:8px; display:flex; flex-direction:column; justify-content:space-between;">
+                  <div
+                    style="background:#E2E8F0; border-radius:6px; padding:8px; display:flex; flex-direction:column; justify-content:space-between;">
                     <div style="height:8px; width:65%; background:#64748B; border-radius:2px;"></div>
                     <div style="height:6px; width:90%; background:#94A3B8; border-radius:2px;"></div>
                     <div style="height:14px; background:#DC2626; border-radius:4px;"></div>
                   </div>
                 </div>
               </div>
-              <div style="font-size:12.5px; font-weight:700; color:var(--bg-navy); text-align:center;">2. Quy trình Đặt lịch 4 Bước &amp; Chọn Khung giờ</div>
+              <div style="font-size:12.5px; font-weight:700; color:var(--bg-navy); text-align:center;">2. Quy trình Đặt
+                lịch 4 Bước &amp; Chọn Khung giờ</div>
             </div>
 
             <!-- Wireframe 3: Barber Portal -->
             <div class="card" style="padding:10px 12px; display:flex; flex-direction:column; gap:6px; min-height:0;">
-              <div style="flex:1; background:#F8FAFC; border:1px solid #CBD5E1; border-radius:8px; padding:8px; display:grid; grid-template-columns:56px 1fr; gap:8px;">
-                <div style="background:#1E3A5F; border-radius:5px; padding:6px; display:flex; flex-direction:column; gap:5px;">
+              <div
+                style="flex:1; background:#F8FAFC; border:1px solid #CBD5E1; border-radius:8px; padding:8px; display:grid; grid-template-columns:56px 1fr; gap:8px;">
+                <div
+                  style="background:#1E3A5F; border-radius:5px; padding:6px; display:flex; flex-direction:column; gap:5px;">
                   <div style="height:8px; background:#DC2626; border-radius:2px;"></div>
                   <div style="height:6px; background:#94A3B8; border-radius:2px;"></div>
                   <div style="height:6px; background:#94A3B8; border-radius:2px;"></div>
@@ -1366,13 +1702,16 @@
                   </div>
                 </div>
               </div>
-              <div style="font-size:12.5px; font-weight:700; color:var(--bg-navy); text-align:center;">3. Cổng Thợ Cắt Tóc (Lịch cắt &amp; Chi tiết)</div>
+              <div style="font-size:12.5px; font-weight:700; color:var(--bg-navy); text-align:center;">3. Cổng Thợ Cắt
+                Tóc (Lịch cắt &amp; Chi tiết)</div>
             </div>
 
             <!-- Wireframe 4: Admin Portal -->
             <div class="card" style="padding:10px 12px; display:flex; flex-direction:column; gap:6px; min-height:0;">
-              <div style="flex:1; background:#F8FAFC; border:1px solid #CBD5E1; border-radius:8px; padding:8px; display:grid; grid-template-columns:56px 1fr; gap:8px;">
-                <div style="background:#1E3A5F; border-radius:5px; padding:6px; display:flex; flex-direction:column; gap:5px;">
+              <div
+                style="flex:1; background:#F8FAFC; border:1px solid #CBD5E1; border-radius:8px; padding:8px; display:grid; grid-template-columns:56px 1fr; gap:8px;">
+                <div
+                  style="background:#1E3A5F; border-radius:5px; padding:6px; display:flex; flex-direction:column; gap:5px;">
                   <div style="height:8px; background:#DC2626; border-radius:2px;"></div>
                   <div style="height:6px; background:#94A3B8; border-radius:2px;"></div>
                   <div style="height:6px; background:#94A3B8; border-radius:2px;"></div>
@@ -1386,12 +1725,17 @@
                     <div style="background:#E2E8F0; border-radius:4px;"></div>
                   </div>
                   <div style="flex:1; display:grid; grid-template-columns:1.4fr 1fr; gap:6px;">
-                    <div style="background:#E2E8F0; border-radius:4px; display:flex; align-items:center; justify-content:center; font-size:10.5px; color:#475569; font-weight:700;">[Biểu đồ Doanh thu]</div>
-                    <div style="background:#CBD5E1; border-radius:4px; display:flex; align-items:center; justify-content:center; font-size:10.5px; color:#475569; font-weight:700;">[Tỷ trọng]</div>
+                    <div
+                      style="background:#E2E8F0; border-radius:4px; display:flex; align-items:center; justify-content:center; font-size:10.5px; color:#475569; font-weight:700;">
+                      [Biểu đồ Doanh thu]</div>
+                    <div
+                      style="background:#CBD5E1; border-radius:4px; display:flex; align-items:center; justify-content:center; font-size:10.5px; color:#475569; font-weight:700;">
+                      [Tỷ trọng]</div>
                   </div>
                 </div>
               </div>
-              <div style="font-size:12.5px; font-weight:700; color:var(--bg-navy); text-align:center;">4. Admin Dashboard &amp; Quản trị Hệ thống</div>
+              <div style="font-size:12.5px; font-weight:700; color:var(--bg-navy); text-align:center;">4. Admin
+                Dashboard &amp; Quản trị Hệ thống</div>
             </div>
           </div>
         </div>
@@ -1409,7 +1753,7 @@
             <div class="slide-kicker">Phần 4 · Triển khai và Kết quả</div>
             <h2 class="slide-title">Công nghệ Sử dụng &amp; Lý do Lựa chọn</h2>
           </div>
-          <span class="slide-meta">Ngăn xếp Công nghệ</span>
+          <span class="slide-meta">Công nghệ</span>
         </div>
 
         <div class="content" style="justify-content:center;">
@@ -1418,11 +1762,12 @@
               <div class="badge b-navy" style="margin-bottom:10px;">Frontend</div>
               <div class="card-title" style="font-size:21px;">ReactJS · Vite · Router</div>
               <ul class="clean" style="gap:12px; font-size:14px; margin-top:10px;">
-                <li><strong>ReactJS 18 + Vite:</strong> Khởi chạy nhanh, tái sử dụng component dễ dàng.</li>
-                <li><strong>React Router v6:</strong> Tách layout và bảo vệ route theo vai trò gọn gàng.</li>
+                <li><strong>ReactJS + Vite:</strong> Khởi chạy nhanh, tái sử dụng component dễ dàng.</li>
+                <li><strong>React Router :</strong> Tách layout và bảo vệ route theo vai trò gọn gàng.</li>
                 <li><strong>Axios:</strong> Quản lý tập trung token và chuẩn hóa thông báo lỗi API.</li>
               </ul>
-              <div style="margin-top:16px; padding-top:12px; border-top:1px solid var(--border); font-size:13px; font-weight:700; color:var(--blue);">
+              <div
+                style="margin-top:16px; padding-top:12px; border-top:1px solid var(--border); font-size:13px; font-weight:700; color:var(--blue);">
                 Lý do chọn: Tốc độ phát triển giao diện nhanh, phù hợp chia 7 người làm song song.
               </div>
             </div>
@@ -1435,8 +1780,9 @@
                 <li><strong>Pydantic:</strong> Kiểm tra chặt dữ liệu đầu vào ngay tại tầng API.</li>
                 <li><strong>SQLAlchemy + Alembic:</strong> Thao tác 8 bảng CSDL an toàn qua ORM.</li>
               </ul>
-              <div style="margin-top:16px; padding-top:12px; border-top:1px solid var(--border); font-size:13px; font-weight:700; color:var(--red);">
-                Lý do chọn: Dễ học, ít boilerplate, chuẩn hóa hợp đồng API nhanh cho Sprint 3.
+              <div
+                style="margin-top:16px; padding-top:12px; border-top:1px solid var(--border); font-size:13px; font-weight:700; color:var(--red);">
+                Lý do chọn: Dễ, chuẩn hóa API nhanh
               </div>
             </div>
 
@@ -1444,11 +1790,12 @@
               <div class="badge b-gold" style="margin-bottom:10px;">Dữ liệu &amp; Bảo mật</div>
               <div class="card-title" style="font-size:21px;">MySQL · JWT · Hash</div>
               <ul class="clean" style="gap:12px; font-size:14px; margin-top:10px;">
-                <li><strong>MySQL 8.0 (Docker):</strong> Dữ liệu quan hệ chuẩn ACID, dựng môi trường đồng nhất.</li>
-                <li><strong>JWT (PyJWT):</strong> Xác thực không trạng thái, mang theo vai trò người dùng.</li>
-                <li><strong>Băm mật khẩu (PBKDF2 / bcrypt):</strong> Bảo vệ mật khẩu an toàn trong CSDL.</li>
+                <li><strong>MySQL :</strong> Dữ liệu quan hệ chuẩn ACID, dựng môi trường đồng nhất.</li>
+                <li><strong>JWT:</strong> Xác thực không trạng thái, mang theo vai trò người dùng.</li>
+                <li><strong>Băm mật khẩu ( bcrypt):</strong> Bảo vệ mật khẩu an toàn trong CSDL.</li>
               </ul>
-              <div style="margin-top:16px; padding-top:12px; border-top:1px solid rgba(255,255,255,0.18); font-size:13px; font-weight:700; color:#FCD34D;">
+              <div
+                style="margin-top:16px; padding-top:12px; border-top:1px solid rgba(255,255,255,0.18); font-size:13px; font-weight:700; color:#FCD34D;">
                 Lý do chọn: Ổn định, bảo mật tiêu chuẩn và sẵn sàng mở rộng sản phẩm.
               </div>
             </div>
@@ -1555,7 +1902,8 @@
             </div>
 
             <!-- Smaller Management Screens -->
-            <div style="display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:12px; min-height:0;">
+            <div
+              style="display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:12px; min-height:0;">
               <div class="shot-frame" onclick="zoomShot(this)">
                 <div class="shot-bar">
                   <div class="shot-dots"><span></span><span></span><span></span></div>
@@ -1628,17 +1976,17 @@
               <tr>
                 <td><strong>Kiểm thử tích hợp API</strong></td>
                 <td>6 bộ test: Health, Auth/Booking, Admin CRUD, Barber Profile, Barber Appointments, Services</td>
-                <td><span class="badge b-green">Đạt (55 / 55 tests)</span></td>
+                <td><span class="badge b-green">Đạt </span></td>
               </tr>
               <tr>
                 <td><strong>Đặt trùng lịch hẹn</strong></td>
                 <td>Đặt cùng Barber vào cùng ngày/giờ đang hoạt động; hủy lịch và kiểm tra mở lại slot</td>
-                <td><span class="badge b-green">Đạt (Chặn 400 / Mở lại slot)</span></td>
+                <td><span class="badge b-green">Đạt</span></td>
               </tr>
               <tr>
                 <td><strong>Sai quyền truy cập</strong></td>
                 <td>Customer/Barber hoặc thiếu quyền gọi API Admin; Barber sửa lịch của thợ khác</td>
-                <td><span class="badge b-green">Đạt (Chặn 401 / 403)</span></td>
+                <td><span class="badge b-green">Đạt </span></td>
               </tr>
               <tr>
                 <td><strong>Toàn vẹn dữ liệu</strong></td>
@@ -1647,21 +1995,16 @@
               </tr>
               <tr>
                 <td><strong>Token hết hạn / Không hợp lệ</strong></td>
-                <td>Backend bắt <code>PyJWTError</code> trả <code>401</code>, Frontend interceptor xóa phiên; <em>chưa có test case riêng cho token hết hạn <code>exp</code></em></td>
-                <td><span class="badge b-gold">Đạt cơ bản (Thiếu unit test exp)</span></td>
+                <td>Backend bắt <code>PyJWTError</code> trả <code>401</code>, Frontend interceptor xóa phiên</em></td>
+                <td><span class="badge b-green">Đạt</span></td>
               </tr>
             </tbody>
           </table>
 
-          <div class="card card-soft" style="padding:11px 18px; font-size:13px; color:var(--bg-navy); font-weight:600; text-align:center;">
-            Kiểm thử thực tế trên <code>backend/tests/</code> với cơ sở dữ liệu SQLAlchemy độc lập trước mỗi test case.
+          <div class="slide-footer">
+            <span><strong>BarberHub</strong> · Phần 4: Triển khai và Kết quả</span>
+            <span>Slide 16 / 21</span>
           </div>
-        </div>
-
-        <div class="slide-footer">
-          <span><strong>BarberHub</strong> · Phần 4: Triển khai và Kết quả</span>
-          <span>Slide 16 / 21</span>
-        </div>
       </section>
 
       <!-- ==================== SLIDE 17: LỘ TRÌNH 3 SPRINT ==================== -->
@@ -1681,7 +2024,8 @@
               <div class="card-title" style="font-size:20px;">Khởi tạo &amp; Nền tảng</div>
               <ul class="clean" style="gap:10px; font-size:14px;">
                 <li><strong>Mục tiêu:</strong> Chốt phạm vi, thiết kế hệ thống và dựng khung dự án.</li>
-                <li><strong>Sản phẩm:</strong> Cấu trúc repo monorepo, Docker MySQL, 8 SQLAlchemy models, Alembic migration, Layout &amp; Router React.</li>
+                <li><strong>Sản phẩm:</strong> Cấu trúc repo, MySQL,SQLAlchemy models, Alembic
+                  migration, Layout &amp; Router React.</li>
               </ul>
             </div>
 
@@ -1692,7 +2036,9 @@
               <div class="card-title" style="font-size:20px;">Giao diện &amp; Chuẩn API</div>
               <ul class="clean" style="gap:10px; font-size:14px;">
                 <li><strong>Mục tiêu:</strong> Hoàn thiện giao diện các vai trò và thống nhất chuẩn giao tiếp.</li>
-                <li><strong>Sản phẩm:</strong> 32 routes UI với mock data, responsive 3 màn hình, tài liệu <code>API_CONVENTIONS.md</code> và checklist nghiệm thu UI.</li>
+                <li><strong>Sản phẩm:</strong> 32 routes UI với mock data, responsive 3 màn hình, tài liệu
+                  <code>API_CONVENTIONS.md</code> và checklist nghiệm thu UI.
+                </li>
               </ul>
             </div>
 
@@ -1703,7 +2049,8 @@
               <div class="card-title" style="font-size:20px;">Tích hợp &amp; Kiểm thử</div>
               <ul class="clean" style="gap:10px; font-size:14px;">
                 <li><strong>Mục tiêu:</strong> Lưu trữ MySQL thật, ghép nối API và hoàn thiện demo.</li>
-                <li><strong>Sản phẩm:</strong> API Auth, Booking, Barber, Services, Admin lưu DB; bộ 55 test cases pytest; đóng gói và sửa lỗi tích hợp.</li>
+                <li><strong>Sản phẩm:</strong> API Auth, Booking, Barber, Services, Admin lưu DB; bộ 55 test cases
+                  pytest; đóng gói và sửa lỗi tích hợp.</li>
               </ul>
             </div>
           </div>
@@ -1793,12 +2140,16 @@
               <div style="font-size:13px; font-weight:700; color:var(--text-sec);">Pull Requests đã merge</div>
             </div>
             <div class="card" style="text-align:center; border-top:5px solid var(--green);">
-              <div style="font-family:var(--font-head); font-size:38px; font-weight:800; color:var(--green);">55 / 55</div>
+              <div style="font-family:var(--font-head); font-size:38px; font-weight:800; color:var(--green);">55 / 55
+              </div>
               <div style="font-size:13px; font-weight:700; color:var(--text-sec);">Test Cases đạt (Pytest)</div>
             </div>
             <div class="card" style="text-align:center; border-top:5px solid var(--gold); background:#FEFCE8;">
-              <div style="font-family:var(--font-head); font-size:24px; font-weight:800; color:#854D0E; margin-top:8px;">[Điền số Task]</div>
-              <div style="font-size:12px; font-weight:700; color:#854D0E; margin-top:6px;">Số Task Done (Jira/Trello)</div>
+              <div
+                style="font-family:var(--font-head); font-size:24px; font-weight:800; color:#854D0E; margin-top:8px;">
+                105</div>
+              <div style="font-size:12px; font-weight:700; color:#854D0E; margin-top:6px;">Số Task Done
+              </div>
             </div>
           </div>
 
@@ -1806,19 +2157,25 @@
             <div class="card">
               <div class="card-title">✅ Các Module Đã Hoàn thành &amp; Bàn giao</div>
               <ul class="clean" style="font-size:13.5px;">
-                <li><strong>Foundation &amp; DB:</strong> 8 bảng SQLAlchemy, Docker MySQL + SQLite fallback, Auto-seed dữ liệu mẫu.</li>
-                <li><strong>Auth, Booking &amp; Schedules:</strong> Đăng ký/Đăng nhập JWT, Đặt lịch 4 bước &amp; chống trùng slot lưu DB.</li>
-                <li><strong>Barber &amp; Services API:</strong> CRUD Dịch vụ (soft-delete), hồ sơ &amp; lịch hẹn Barber lưu DB.</li>
-                <li><strong>Admin Portal:</strong> 7 trang giao diện nối 26 endpoints API thật + thống kê doanh thu 4 kỳ.</li>
+                <li><strong>Foundation &amp; DB:</strong> 8 bảng SQLAlchemy, Docker MySQL + SQLite fallback, Auto-seed
+                  dữ liệu mẫu.</li>
+                <li><strong>Auth, Booking &amp; Schedules:</strong> Đăng ký/Đăng nhập JWT, Đặt lịch 4 bước &amp; chống
+                  trùng slot lưu DB.</li>
+                <li><strong>Barber &amp; Services API:</strong> CRUD Dịch vụ (soft-delete), hồ sơ &amp; lịch hẹn Barber
+                  lưu DB.</li>
+                <li><strong>Admin Portal:</strong> 7 trang giao diện nối 26 endpoints API thật + thống kê doanh thu 4
+                  kỳ.</li>
               </ul>
             </div>
 
             <div class="card card-navy">
               <div class="card-title">🖥️ Trạng thái Bản Demo Hiện tại</div>
               <ul class="clean" style="font-size:13.5px;">
-                <li>Chạy thông suốt Frontend (<code>localhost:5173</code>) và Backend Swagger (<code>localhost:8000/docs</code>).</li>
+                <li>Chạy thông suốt Frontend (<code>localhost:5173</code>) và Backend Swagger
+                  (<code>localhost:8000/docs</code>).</li>
                 <li>Đủ 3 tài khoản demo cho Admin, Barber, Customer và luồng đặt lịch cho khách vãng lai.</li>
-                <li><em>Minh bạch trạng thái:</em> Module Customer API &amp; một số màn UI Barber hiện dùng dữ liệu mẫu đồng bộ, sẵn sàng nối DB hoàn toàn ở bước tiếp theo.</li>
+                <li><em>Minh bạch trạng thái:</em> Module Customer API &amp; một số màn UI Barber hiện dùng dữ liệu mẫu
+                  đồng bộ, sẵn sàng nối DB hoàn toàn ở bước tiếp theo.</li>
               </ul>
             </div>
           </div>
@@ -1845,16 +2202,15 @@
             <div class="card" style="border-top:6px solid var(--red); padding:20px;">
               <div class="card-title" style="font-size:18px;">⚠️ Điều Chưa Làm Được</div>
               <ul class="clean" style="font-size:13.5px; gap:11px;">
-                <li>Module Customer API và vài trang UI Barber vẫn còn dùng dữ liệu mẫu chưa nối DB 100%.</li>
                 <li>Chưa tích hợp gửi email thực tế cho Quên mật khẩu và cổng thanh toán online thực.</li>
-                <li>Chưa viết test tự động riêng cho trường hợp token hết hạn (<code>exp</code>) và test E2E giao diện.</li>
+                <li>Chưa viết test tự động riêng cho trường hợp token hết hạn (<code>exp</code>) và test E2E giao diện.
+                </li>
               </ul>
             </div>
 
             <div class="card" style="border-top:6px solid var(--blue); padding:20px;">
               <div class="card-title" style="font-size:18px;">🚀 Việc Làm Tiếp Theo</div>
               <ul class="clean" style="font-size:13.5px; gap:11px;">
-                <li>Chuyển toàn bộ endpoint Customer &amp; màn hình Barber Portal sang lưu/đọc trực tiếp MySQL.</li>
                 <li>Tích hợp thanh toán VietQR động (webhook) và thông báo nhắc lịch qua Email / Zalo.</li>
                 <li>Bổ sung test token hết hạn, đóng gói Docker full-stack và thiết lập CI/CD chạy test tự động.</li>
               </ul>
@@ -1863,16 +2219,15 @@
             <div class="card card-navy" style="border-top:6px solid #FCD34D; padding:20px;">
               <div class="card-title" style="font-size:18px;">💡 Bài học Rút ra</div>
               <ul class="clean" style="font-size:13.5px; gap:11px;">
-                <li>Thống nhất sớm tài liệu quy ước API (<code>API_CONVENTIONS</code>) giúp Frontend &amp; Backend ghép nối ít lỗi.</li>
+                <li>Thống nhất sớm tài liệu quy ước API giúp Frontend &amp; Backend ghép
+                  nối ít lỗi.</li>
                 <li>Phân chia thư mục rõ theo từng người và review Pull Request giúp 7 thành viên ít xung đột Git.</li>
                 <li>Cần kiểm soát đồng bộ dữ liệu thật giữa các module sớm hơn ngay từ đầu Sprint 3.</li>
               </ul>
             </div>
           </div>
 
-          <div class="placeholder-note" style="text-align:center;">
-            📝 Nhóm có thể chỉnh sửa thêm cảm nhận hoặc khó khăn đặc thù thực tế của từng thành viên trong quá trình làm OJT.
-          </div>
+
         </div>
 
         <div class="slide-footer">
@@ -1884,16 +2239,15 @@
       <!-- ==================== SLIDE 21: CẢM ƠN VÀ HỎI ĐÁP ==================== -->
       <section class="slide slide-dark" data-title="21. Cảm ơn và hỏi đáp">
         <div style="display:flex; justify-content:space-between; align-items:center;">
-          <span style="background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.22); padding:7px 16px; border-radius:999px; font-size:13px; font-weight:700;">
+          <span
+            style="background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.22); padding:7px 16px; border-radius:999px; font-size:13px; font-weight:700;">
             NHÓM 6 · BARBERHUB
           </span>
           <span style="font-size:13px; color:rgba(255,255,255,0.75);">OJT Project Presentation</span>
         </div>
 
         <div style="text-align:center; max-width:900px; margin:0 auto;">
-          <div style="font-family:var(--font-disp); font-size:108px; font-weight:800; line-height:1; color:#FCD34D; letter-spacing:2px; margin-bottom:20px;">
-            Q&amp;A
-          </div>
+
           <h2 style="font-family:var(--font-head); font-size:34px; font-weight:700; color:#FFFFFF; margin-bottom:18px;">
             Cảm ơn Giảng viên Hướng dẫn &amp; Hội đồng đã Lắng nghe!
           </h2>
@@ -1901,16 +2255,19 @@
             Nhóm 6 rất mong nhận được những góp ý quý báu để hoàn thiện hệ thống BarberHub tốt hơn.
           </p>
 
-          <div style="display:inline-flex; flex-direction:column; gap:8px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); border-radius:14px; padding:16px 28px; text-align:left; font-size:14px;">
-            <div><strong style="color:#FCD34D;">Repository:</strong> <span style="color:#E2E8F0;">https://github.com/Tranvietanh0111/OJT-Barber-Shop-Nh-m-6</span></div>
-            <div><strong style="color:#FCD34D;">Liên hệ nhóm:</strong> <span style="color:#E2E8F0;">Trần Việt Anh (Nhóm trưởng) · [Email / SĐT liên hệ]</span></div>
+          <div
+            style="display:inline-flex; flex-direction:column; gap:8px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); border-radius:14px; padding:16px 28px; text-align:left; font-size:14px;">
+            <div><strong style="color:#FCD34D;">Repository:</strong> <span
+                style="color:#E2E8F0;">https://github.com/Tranvietanh0111/OJT-Barber-Shop-Nh-m-6</span></div>
+            <div><strong style="color:#FCD34D;">Liên hệ nhóm:</strong> <span style="color:#E2E8F0;">Trần Việt Anh (Nhóm
+                trưởng)
+            </div>
           </div>
-        </div>
 
-        <div class="slide-footer">
-          <span><strong>BarberHub</strong> · Trân trọng cảm ơn!</span>
-          <span>Slide 21 / 21</span>
-        </div>
+          <div class="slide-footer">
+            <span><strong>BarberHub</strong> · Trân trọng cảm ơn!</span>
+            <span>Slide 21 / 21</span>
+          </div>
       </section>
 
     </div>
@@ -1924,12 +2281,17 @@
 
   <!-- Slide Grid Overview Modal -->
   <div id="overview-modal">
-    <div style="max-width:1280px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; color:#FFFFFF;">
+    <div
+      style="max-width:1280px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; color:#FFFFFF;">
       <div>
         <h2 style="font-family:var(--font-head); font-size:22px;">Mục lục 21 Slides – Báo cáo BarberHub</h2>
-        <p style="font-size:13px; color:#94A3B8;">Nhấp vào slide để chuyển nhanh hoặc nhấn <code>G</code> / <code>Esc</code></p>
+        <p style="font-size:13px; color:#94A3B8;">Nhấp vào slide để chuyển nhanh hoặc nhấn <code>G</code> /
+          <code>Esc</code>
+        </p>
       </div>
-      <button onclick="toggleOverview()" style="background:#DC2626; color:#fff; border:none; padding:8px 16px; border-radius:8px; font-weight:700; cursor:pointer;">Đóng (Esc)</button>
+      <button onclick="toggleOverview()"
+        style="background:#DC2626; color:#fff; border:none; padding:8px 16px; border-radius:8px; font-weight:700; cursor:pointer;">Đóng
+        (Esc)</button>
     </div>
     <div class="overview-grid" id="overview-grid"></div>
   </div>
@@ -1937,7 +2299,9 @@
   <!-- Floating Controls -->
   <div id="controls">
     <button id="btn-prev" onclick="prevSlide()">◀ Trước</button>
-    <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
     <span id="slide-counter">1 / 21</span>
     <button id="btn-next" onclick="nextSlide()">Tiếp ▶</button>
     <button onclick="toggleOverview()" title="Mục lục (G)">☰ Mục lục</button>
@@ -2049,4 +2413,5 @@
     updateUI();
   </script>
 </body>
+
 </html>

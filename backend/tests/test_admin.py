@@ -1,4 +1,6 @@
 """Kiểm thử API Admin trên cơ sở dữ liệu SQLAlchemy."""
+from datetime import date, time
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -71,7 +73,7 @@ def test_users_list_and_filters():
     assert res.status_code == 200
     body = res.json()
     assert body["success"] is True
-    assert body["data"]["total"] == 6
+    assert body["data"]["total"] == 9
     assert body["data"]["summary"]["admins"] >= 1
 
     filtered = client.get(
@@ -135,6 +137,62 @@ def test_users_crud_lifecycle():
     del_res = client.delete(f"/api/v1/admin/users/{user_id}", headers=ADMIN_HEADERS)
     assert del_res.status_code == 200
     assert client.get(f"/api/v1/admin/users/{user_id}", headers=ADMIN_HEADERS).status_code == 404
+
+
+def test_deleting_barber_user_removes_profile_and_preserves_history():
+    db = SessionLocal()
+    try:
+        user = db.query(User).join(Role).filter(Role.role_name == "barber").first()
+        barber = user.barber
+        appointment = db.query(Appointment).filter(
+            Appointment.barber_id == barber.barber_id
+        ).first()
+        assert appointment is not None
+        user_id = user.user_id
+        barber_id = barber.barber_id
+        appointment_id = appointment.appointment_id
+
+        review = Review(
+            customer_id=appointment.customer_id,
+            barber_id=barber_id,
+            appointment_id=appointment_id,
+            rating=5,
+            comment="Đánh giá mẫu trước khi xóa tài khoản",
+        )
+        schedule = Schedule(
+            barber_id=barber_id,
+            work_date=date(2026, 12, 3),
+            start_time=time(9, 0),
+            end_time=time(18, 0),
+        )
+        db.add_all([review, schedule])
+        db.commit()
+        review_id = review.review_id
+    finally:
+        db.close()
+
+    response = client.delete(
+        f"/api/v1/admin/users/{user_id}",
+        headers=ADMIN_HEADERS,
+    )
+    assert response.status_code == 200
+
+    db = SessionLocal()
+    try:
+        assert db.query(User).filter(User.user_id == user_id).first() is None
+        assert db.query(Barber).filter(Barber.barber_id == barber_id).first() is None
+        assert db.query(Schedule).filter(Schedule.barber_id == barber_id).count() == 0
+
+        saved_appointment = db.query(Appointment).filter(
+            Appointment.appointment_id == appointment_id
+        ).first()
+        saved_review = db.query(Review).filter(Review.review_id == review_id).first()
+        assert saved_appointment is not None
+        assert saved_appointment.barber_id is None
+        assert saved_review is not None
+        assert saved_review.barber_id is None
+    finally:
+        db.close()
 
 
 def test_users_validation_and_self_protection():

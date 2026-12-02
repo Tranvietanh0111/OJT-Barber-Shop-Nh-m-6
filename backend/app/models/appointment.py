@@ -12,7 +12,11 @@ class Appointment(Base):
     code = Column(String(30), unique=True, nullable=True)
 
     customer_id = Column(Integer, ForeignKey("users.user_id"), nullable=True)
-    barber_id = Column(Integer, ForeignKey("barbers.barber_id"), nullable=True)
+    barber_id = Column(
+        Integer,
+        ForeignKey("barbers.barber_id", ondelete="SET NULL"),
+        nullable=True,
+    )
     service_id = Column(Integer, ForeignKey("services.service_id"), nullable=True)
 
     customer_name = Column(String(100), nullable=True)

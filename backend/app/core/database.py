@@ -46,7 +46,11 @@ def _build_engine():
 
     if url.startswith("mysql"):
         _ensure_mysql_database(url)
-        primary = create_engine(url, pool_pre_ping=True, connect_args={"connect_timeout": 2})
+        primary = create_engine(
+            url,
+            pool_pre_ping=True,
+            connect_args={"connect_timeout": 2, "charset": "utf8mb4"},
+        )
         with primary.connect() as conn:
             conn.execute(text("SELECT 1"))
         DB_BACKEND = "mysql"

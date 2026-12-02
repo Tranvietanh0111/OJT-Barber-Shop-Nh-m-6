@@ -3,7 +3,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.core.database import Base, SessionLocal, engine
-from app.core.seed import seed_initial_data
+from app.core.seed import ensure_barber_accounts, seed_initial_data
 from app.main import app
 from app.models.appointment import Appointment
 from app.models.barber import Barber
@@ -37,6 +37,60 @@ def reset_db():
     finally:
         db.close()
     yield
+
+
+def test_seeded_barbers_have_matching_user_accounts():
+    db = SessionLocal()
+    try:
+        barbers = db.query(Barber).all()
+        barber_role = db.query(Role).filter(Role.role_name == "barber").first()
+        barber_users = db.query(User).filter(User.role_id == barber_role.role_id).all()
+
+        assert len(barbers) == 5
+        assert len(barber_users) == len(barbers)
+        assert all(barber.user_id for barber in barbers)
+        assert {barber.user_id for barber in barbers} == {user.user_id for user in barber_users}
+        assert all(barber.user.full_name == barber.full_name for barber in barbers)
+    finally:
+        db.close()
+
+
+def test_seed_repairs_unlinked_barbers_without_creating_duplicates():
+    db = SessionLocal()
+    try:
+        barber_role = db.query(Role).filter(Role.role_name == "barber").first()
+        unlinked_barber = Barber(
+            full_name="Barber Chưa Liên Kết",
+            phone="0966112233",
+        )
+        user_without_profile = User(
+            username="barber_without_profile",
+            password_hash="sample-hash",
+            full_name="Barber Chưa Có Hồ Sơ",
+            email="profile.missing@barberhub.vn",
+            role_id=barber_role.role_id,
+        )
+        db.add_all([unlinked_barber, user_without_profile])
+        db.commit()
+
+        roles = {role.role_name: role for role in db.query(Role).all()}
+        ensure_barber_accounts(db, roles)
+        db.refresh(unlinked_barber)
+        db.refresh(user_without_profile)
+
+        assert unlinked_barber.user.role.role_name == "barber"
+        assert unlinked_barber.user.full_name == unlinked_barber.full_name
+        assert unlinked_barber.user.email
+        assert user_without_profile.barber is not None
+        assert user_without_profile.barber.user_id == user_without_profile.user_id
+
+        barber_count = db.query(Barber).count()
+        user_count = db.query(User).count()
+        ensure_barber_accounts(db, roles)
+        assert db.query(Barber).count() == barber_count
+        assert db.query(User).count() == user_count
+    finally:
+        db.close()
 
 
 def test_register_and_immediately_login():
