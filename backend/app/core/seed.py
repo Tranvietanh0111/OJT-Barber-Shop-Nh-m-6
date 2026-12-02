@@ -2,6 +2,7 @@
 from datetime import datetime
 import json
 
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.core.security import hash_password
@@ -33,6 +34,99 @@ def ensure_roles(db: Session) -> dict[str, Role]:
     return existing
 
 
+def ensure_barber_accounts(db: Session, roles: dict[str, Role]) -> None:
+    """Keep each barber profile linked to a barber login account and vice versa."""
+    barber_role_id = roles["barber"].role_id
+    barbers = db.query(Barber).all()
+    linked_user_ids = {barber.user_id for barber in barbers if barber.user_id is not None}
+    default_password_hash = None
+
+    for barber in barbers:
+        user = None
+        if barber.user_id is not None:
+            user = db.query(User).filter(
+                User.user_id == barber.user_id,
+                User.role_id == barber_role_id,
+            ).first()
+
+        if user is None:
+            if barber.email:
+                user = (
+                    db.query(User)
+                    .filter(
+                        User.role_id == barber_role_id,
+                        ~User.user_id.in_(linked_user_ids),
+                        func.lower(User.email) == barber.email.strip().lower(),
+                    )
+                    .first()
+                )
+            if user is None and barber.phone:
+                user = (
+                    db.query(User)
+                    .filter(
+                        User.role_id == barber_role_id,
+                        ~User.user_id.in_(linked_user_ids),
+                        User.phone == barber.phone.strip(),
+                        func.lower(User.full_name) == barber.full_name.strip().lower(),
+                    )
+                    .first()
+                )
+
+        if user is None:
+            base_username = (barber.email or f"barber_{barber.barber_id}").split("@")[0].lower()
+            base_username = "".join(
+                char for char in base_username if char.isalnum() or char in ("_", ".")
+            )[:60] or f"barber_{barber.barber_id}"
+            username = base_username
+            suffix = 1
+            while db.query(User.user_id).filter(User.username == username).first():
+                username = f"{base_username}_{suffix}"
+                suffix += 1
+
+            email = barber.email.strip().lower() if barber.email and barber.email.strip() else None
+            if not email or db.query(User.user_id).filter(func.lower(User.email) == email).first():
+                email = f"{username}@barberhub.vn"
+                suffix = 1
+                while db.query(User.user_id).filter(func.lower(User.email) == email).first():
+                    email = f"{username}_{suffix}@barberhub.vn"
+                    suffix += 1
+
+            if default_password_hash is None:
+                default_password_hash = hash_password("123456")
+            user = User(
+                username=username,
+                password_hash=default_password_hash,
+                full_name=barber.full_name,
+                email=email,
+                phone=barber.phone,
+                role_id=barber_role_id,
+                status="active",
+            )
+            db.add(user)
+            db.flush()
+
+        barber.user_id = user.user_id
+        linked_user_ids.add(user.user_id)
+
+    for user in db.query(User).filter(User.role_id == barber_role_id).all():
+        if user.user_id not in linked_user_ids:
+            db.add(
+                Barber(
+                    user_id=user.user_id,
+                    full_name=user.full_name or user.username,
+                    phone=user.phone,
+                    email=user.email,
+                    specialties="Tư vấn và tạo kiểu tóc",
+                    experience=0,
+                    rating=5.0,
+                    completed_orders=0,
+                    status="available",
+                )
+            )
+
+    db.commit()
+
+
 def seed_initial_data(db: Session) -> None:
     """Seed dữ liệu mẫu 1 lần duy nhất khi bảng đang trống (an toàn khi restart server)."""
     roles = ensure_roles(db)
@@ -54,7 +148,7 @@ def seed_initial_data(db: Session) -> None:
                 username="barber_nam",
                 password_hash=default_pw,
                 full_name="Nguyễn Hoàng Nam",
-                email="barber@example.com",
+                email="nam.barber@barberhub.vn",
                 phone="0912345678",
                 role_id=roles["barber"].role_id,
                 status="active",
@@ -213,6 +307,8 @@ def seed_initial_data(db: Session) -> None:
         ]
         db.add_all(barbers)
         db.commit()
+
+    ensure_barber_accounts(db, roles)
 
     if db.query(Appointment).count() == 0:
         first_user = db.query(User).filter(User.email == "customer@example.com").first()

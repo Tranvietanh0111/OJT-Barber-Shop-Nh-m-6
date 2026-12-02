@@ -10,7 +10,12 @@ class Barber(Base):
     __tablename__ = "barbers"
 
     barber_id = Column(Integer, primary_key=True, index=True, autoincrement=True)
-    user_id = Column(Integer, ForeignKey("users.user_id"), unique=True, nullable=True)
+    user_id = Column(
+        Integer,
+        ForeignKey("users.user_id", ondelete="CASCADE"),
+        unique=True,
+        nullable=True,
+    )
 
     full_name = Column(String(100), nullable=False)
     phone = Column(String(20), unique=True, nullable=True)
@@ -29,7 +34,11 @@ class Barber(Base):
 
     user = relationship("User", back_populates="barber")
 
-    schedules = relationship("Schedule", back_populates="barber")
+    schedules = relationship(
+        "Schedule",
+        back_populates="barber",
+        cascade="all, delete-orphan",
+    )
 
     appointments = relationship("Appointment", back_populates="barber")
 

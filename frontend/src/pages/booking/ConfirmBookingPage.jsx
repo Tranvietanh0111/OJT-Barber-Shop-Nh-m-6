@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { appointmentApi } from "../../api/modules";
 import { useAuth } from "../../context/AuthContext";
-import { appointmentsApi, formatDateVn, formatVnd } from "../admin/adminApi";
+import { formatDateVn, formatVnd } from "../admin/adminApi";
 import { clearBookingDraft, getBookingDraft, saveLastBooking } from "./bookingStore";
 import "./booking.css";
 
@@ -42,7 +43,7 @@ export default function ConfirmBookingPage() {
 
     setSubmitting(true);
     try {
-      const res = await appointmentsApi.create({
+      const res = await appointmentApi.create({
         customer_name: name,
         customer_phone: phone,
         barber_name: draft.barber_name,
@@ -53,12 +54,13 @@ export default function ConfirmBookingPage() {
         status: "pending",
         notes: notes.trim() || "Khách vãng lai đặt lịch trực tuyến",
       });
+      const booking = res.data;
       submittedRef.current = true;
-      saveLastBooking(res.item);
+      saveLastBooking(booking);
       clearBookingDraft();
       navigate("/booking/result", {
         replace: true,
-        state: { booking: res.item, justBooked: true },
+        state: { booking, justBooked: true },
       });
     } catch (err) {
       setError(err.message || "Không thể tạo lịch hẹn, vui lòng thử lại.");

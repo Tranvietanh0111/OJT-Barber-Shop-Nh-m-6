@@ -18,7 +18,9 @@ class Review(Base):
     )
 
     barber_id = Column(
-        Integer, ForeignKey("barbers.barber_id"), nullable=False
+        Integer,
+        ForeignKey("barbers.barber_id", ondelete="SET NULL"),
+        nullable=True,
     )
 
     appointment_id = Column(

@@ -21,7 +21,12 @@ class User(Base):
 
     role = relationship("Role", back_populates="users")
 
-    barber = relationship("Barber", back_populates="user", uselist=False)
+    barber = relationship(
+        "Barber",
+        back_populates="user",
+        uselist=False,
+        cascade="all, delete-orphan",
+    )
     customer_profile = relationship("CustomerProfile", back_populates="user", uselist=False)
 
     appointments = relationship("Appointment", back_populates="customer")

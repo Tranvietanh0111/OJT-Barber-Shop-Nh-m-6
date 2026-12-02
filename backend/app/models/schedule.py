@@ -15,7 +15,7 @@ class Schedule(Base):
 
     barber_id = Column(
         Integer,
-        ForeignKey("barbers.barber_id"),
+        ForeignKey("barbers.barber_id", ondelete="CASCADE"),
         nullable=False
     )
 
