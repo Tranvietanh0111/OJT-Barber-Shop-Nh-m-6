@@ -1,5 +1,3 @@
-// Phụ trách: Trần Văn Thắng
-// Quản lý hóa đơn – Đầy đủ Tạo hóa đơn, Xem chi tiết, Cập nhật trạng thái/ghi chú, Xóa & Lọc (kết nối /api/v1/admin/invoices)
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { barbersApi, formatVnd, invoicesApi, servicesApi } from "./adminApi";
 import { AdminAlert, ConfirmDeleteModal } from "./AdminUiHelpers";
@@ -38,21 +36,17 @@ export default function InvoiceManagement() {
   const [barberNames, setBarberNames] = useState([]);
   const [serviceList, setServiceList] = useState([]);
 
-  // Bộ lọc
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [methodFilter, setMethodFilter] = useState("");
 
-  // Hóa đơn đang chọn xem chi tiết
   const [selectedId, setSelectedId] = useState(null);
   const [editMethod, setEditMethod] = useState("transfer");
   const [editNotes, setEditNotes] = useState("");
 
-  // Modal tạo hóa đơn
   const [createOpen, setCreateOpen] = useState(false);
   const [createForm, setCreateForm] = useState(EMPTY_CREATE_FORM);
 
-  // Thông báo & Xác nhận xóa
   const [notice, setNotice] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
@@ -516,7 +510,6 @@ export default function InvoiceManagement() {
         </div>
       </div>
 
-      {/* Modal Tạo hóa đơn mới */}
       {createOpen && (
         <div className="adm-modal-backdrop" onClick={() => !saving && setCreateOpen(false)}>
           <div className="adm-modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">

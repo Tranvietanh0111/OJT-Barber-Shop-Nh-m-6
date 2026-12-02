@@ -1,4 +1,3 @@
-// Đặt lịch hẹn – Bước 2: Chọn Barber (Khách vãng lai)
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { formatVnd } from "../admin/adminApi";
@@ -46,7 +45,8 @@ export default function SelectBarberPage() {
 
   const handleContinue = () => {
     if (!selectedBarber) return;
-    if (!draft.service_name) {
+    const currentDraft = getBookingDraft();
+    if (!currentDraft.service_name) {
       navigate("/booking/service");
     } else {
       navigate("/booking/slot");

@@ -1,4 +1,4 @@
-// Dữ liệu mẫu danh sách lịch hẹn của Barber (Sprint 2)
+// Dữ liệu mẫu lịch hẹn của Barber.
 export const barberAppointmentsMock = [
     { id: 1, date: "2026-11-17", time: "09:00", customer: "Nguyễn Văn An", phone: "0901 234 567", service: "Cắt tóc nam", price: 80000, duration: 30, note: "Cắt gọn hai bên", status: "pending" },
     { id: 2, date: "2026-11-17", time: "10:30", customer: "Trần Minh Quân", phone: "0912 345 678", service: "Cắt + gội", price: 120000, duration: 45, note: "", status: "confirmed" },

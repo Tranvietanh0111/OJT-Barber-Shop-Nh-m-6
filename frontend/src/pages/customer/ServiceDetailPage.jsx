@@ -1,5 +1,3 @@
-// Phụ trách: Lương Trọng Đạt - Customer Module
-// Route: /services/:id (Chi tiết dịch vụ cắt tóc & quy trình thực hiện - Tích hợp đầy đủ Giao diện, Dữ liệu & Phong cách Royal Gold)
 import { useParams, Link } from "react-router-dom";
 
 export default function ServiceDetailPage() {
@@ -150,7 +148,6 @@ export default function ServiceDetailPage() {
 
   return (
     <div className="cust-srv-detail-wrap">
-      {/* Self-contained CSS styles for Service Detail Page */}
       <style>{`
         .cust-srv-detail-wrap {
           max-width: 1240px;
@@ -487,7 +484,6 @@ export default function ServiceDetailPage() {
         }
       `}</style>
 
-      {/* BREADCRUMBS */}
       <div className="cust-breadcrumb">
         <Link to="/">Trang Chủ</Link>
         <span>/</span>
@@ -496,7 +492,6 @@ export default function ServiceDetailPage() {
         <span className="cust-breadcrumb-active">{service.name}</span>
       </div>
 
-      {/* HERO DETAIL CARD */}
       <div className="cust-detail-hero">
         <div className="cust-detail-img-box">
           <img src={service.image} alt={service.name} className="cust-detail-img" />
@@ -544,9 +539,7 @@ export default function ServiceDetailPage() {
         </div>
       </div>
 
-      {/* BOTTOM PROCEDURE & BENEFITS */}
       <div className="cust-bottom-grid">
-        {/* 5-Step Procedure */}
         <div className="cust-box">
           <div className="cust-box-header">
             <span className="cust-detail-tag">Quy Trình Chuẩn Salon</span>
@@ -567,7 +560,6 @@ export default function ServiceDetailPage() {
           </div>
         </div>
 
-        {/* Benefits & Quick Contact */}
         <div>
           <div className="cust-box">
             <div className="cust-box-header">
@@ -584,13 +576,12 @@ export default function ServiceDetailPage() {
               ))}
             </div>
 
-            {/* Quick Contact Box */}
             <div className="cust-callout-box">
               <div className="cust-callout-top">
                 <div className="cust-callout-icon">📞</div>
                 <div>
                   <h4 className="cust-callout-title">Cần Tư Vấn Thêm?</h4>
-                  <p className="cust-callout-sub">Hotline salon: 0904.123.888 (8:30 - 21:30)</p>
+                  <p className="cust-callout-sub">Hotline salon: 066771508 (8:30 - 21:30)</p>
                 </div>
               </div>
               <div className="cust-callout-btns">

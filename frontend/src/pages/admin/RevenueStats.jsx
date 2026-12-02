@@ -1,5 +1,3 @@
-// Phụ trách: Trần Văn Thắng
-// Thống kê doanh thu – Kết nối động /api/v1/admin/revenue theo kỳ (7 ngày / Tháng / Quý / Năm)
 import { useEffect, useMemo, useState } from "react";
 import { LineIcon } from "../../components/Header";
 import { formatShortMillion, formatVnd, revenueApi } from "./adminApi";
@@ -127,7 +125,6 @@ export default function RevenueStats() {
         </header>
 
         <div className="adm-content">
-          {/* 4 Thẻ KPI Doanh thu */}
           <div className="adm-kpi-grid">
             <div className="adm-kpi-card">
               <div className="adm-kpi-top">
@@ -176,7 +173,6 @@ export default function RevenueStats() {
             </div>
           </div>
 
-          {/* Hàng Biểu đồ 1 */}
           <div className="adm-rev-grid">
             <div className="adm-card">
               <div className="adm-card-header">
@@ -334,7 +330,6 @@ export default function RevenueStats() {
             </div>
           </div>
 
-          {/* Hàng Biểu đồ 2 */}
           <div className="adm-rev-grid">
             <div className="adm-card">
               <div className="adm-card-header">

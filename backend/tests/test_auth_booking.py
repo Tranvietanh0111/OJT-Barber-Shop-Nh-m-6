@@ -7,6 +7,7 @@ from app.core.seed import seed_initial_data
 from app.main import app
 from app.models.appointment import Appointment
 from app.models.barber import Barber
+from app.models.customer_profile import CustomerProfile
 from app.models.invoice import Invoice
 from app.models.review import Review
 from app.models.role import Role
@@ -28,6 +29,7 @@ def reset_db():
         db.query(Schedule).delete()
         db.query(Barber).delete()
         db.query(Service).delete()
+        db.query(CustomerProfile).delete()
         db.query(User).delete()
         db.query(Role).delete()
         db.commit()
@@ -76,9 +78,58 @@ def test_register_and_immediately_login():
     token = login_res.json()["data"]["access_token"]
     assert login_res.json()["data"]["user"]["role"] == "customer"
 
+    profile_update = client.put(
+        "/api/v1/customer/profile",
+        headers={"Authorization": f"Bearer {token}"},
+        json={
+            "full_name": "Nguyễn Khách Mới",
+            "phone": "0912000111",
+            "avatar": "https://example.com/avatar.png",
+            "birthday": "2000-01-02",
+            "address": "Hà Nội",
+        },
+    )
+    assert profile_update.status_code == 200
+    assert profile_update.json()["data"]["address"] == "Hà Nội"
+
+    profile_read = client.get(
+        "/api/v1/customer/profile",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert profile_read.status_code == 200
+    assert profile_read.json()["data"]["avatar"] == "https://example.com/avatar.png"
+    assert profile_read.json()["data"]["birthday"] == "2000-01-02"
+
     me_res = client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {token}"})
     assert me_res.status_code == 200
     assert me_res.json()["data"]["email"] == "newuser@example.com"
+
+    wrong_old = client.put(
+        "/api/v1/auth/change-password",
+        headers={"Authorization": f"Bearer {token}"},
+        json={"old_password": "sai123", "new_password": "MatMoi123"},
+    )
+    assert wrong_old.status_code == 400
+    assert wrong_old.json()["detail"]["error"]["code"] == "INVALID_OLD_PASSWORD"
+
+    changed = client.put(
+        "/api/v1/auth/change-password",
+        headers={"Authorization": f"Bearer {token}"},
+        json={"old_password": "Password123", "new_password": "MatMoi123"},
+    )
+    assert changed.status_code == 200
+
+    old_login = client.post(
+        "/api/v1/auth/login",
+        json={"email": "newuser@example.com", "password": "Password123"},
+    )
+    assert old_login.status_code == 401
+
+    new_login = client.post(
+        "/api/v1/auth/login",
+        json={"email": "newuser@example.com", "password": "MatMoi123"},
+    )
+    assert new_login.status_code == 200
 
 
 def test_customer_profile_updates_the_authenticated_user():
@@ -149,6 +200,21 @@ def test_public_booking_and_schedules_sync():
     )
     assert create_res.status_code == 201
     app_id = create_res.json()["data"]["id"]
+    booking_code = create_res.json()["data"]["code"]
+
+    lookup_phone = client.get(
+        "/api/v1/appointments/lookup",
+        params={"query": "0988111222"},
+    )
+    assert lookup_phone.status_code == 200
+    assert lookup_phone.json()["data"]["items"][0]["id"] == app_id
+
+    lookup_code = client.get(
+        "/api/v1/appointments/lookup",
+        params={"query": f"#{booking_code}"},
+    )
+    assert lookup_code.status_code == 200
+    assert lookup_code.json()["data"]["items"][0]["id"] == app_id
 
     slots_res = client.get(
         "/api/v1/schedules/available-slots",
@@ -158,7 +224,16 @@ def test_public_booking_and_schedules_sync():
     slot_10 = next(s for s in slots_res.json()["data"]["slots"] if s["time"] == "10:00")
     assert slot_10["available"] is False
 
-    cancel_res = client.patch(f"/api/v1/appointments/{app_id}/cancel")
+    invalid_cancel_res = client.patch(
+        f"/api/v1/appointments/{app_id}/cancel",
+        params={"phone": "0911111111", "code": booking_code},
+    )
+    assert invalid_cancel_res.status_code == 403
+
+    cancel_res = client.patch(
+        f"/api/v1/appointments/{app_id}/cancel",
+        params={"phone": "0988111222", "code": booking_code},
+    )
     assert cancel_res.status_code == 200
     assert cancel_res.json()["data"]["status"] == "cancelled"
 
@@ -168,3 +243,81 @@ def test_public_booking_and_schedules_sync():
     )
     slot_10_after = next(s for s in slots_after.json()["data"]["slots"] if s["time"] == "10:00")
     assert slot_10_after["available"] is True
+
+
+def test_customer_review_requires_completed_booking_and_persists():
+    register = client.post(
+        "/api/v1/auth/register",
+        json={
+            "full_name": "Khách Đánh Giá",
+            "email": "reviewer@example.com",
+            "phone": "0912000333",
+            "password": "Password123",
+        },
+    )
+    assert register.status_code == 201
+    login = client.post(
+        "/api/v1/auth/login",
+        json={"email": "reviewer@example.com", "password": "Password123"},
+    )
+    token = login.json()["data"]["access_token"]
+    headers = {"Authorization": f"Bearer {token}"}
+
+    booking = client.post(
+        "/api/v1/appointments",
+        json={
+            "customer_name": "Khách Đánh Giá",
+            "customer_phone": "0912000333",
+            "barber_name": "Nguyễn Hoàng Nam",
+            "service_name": "Cắt Tóc Nam Chuẩn Barber",
+            "date": "2026-12-06",
+            "time": "10:00",
+            "price": 120000,
+        },
+    )
+    assert booking.status_code == 201
+    appointment_id = booking.json()["data"]["id"]
+    review_payload = {
+        "appointment_id": appointment_id,
+        "rating": 5,
+        "comment": "Dịch vụ tốt và thợ cắt rất tỉ mỉ.",
+    }
+
+    before_complete = client.post(
+        "/api/v1/customer/reviews",
+        headers=headers,
+        json=review_payload,
+    )
+    assert before_complete.status_code == 400
+
+    db = SessionLocal()
+    try:
+        db.query(Appointment).filter(
+            Appointment.appointment_id == appointment_id
+        ).update({"status": "completed"})
+        db.commit()
+    finally:
+        db.close()
+
+    created = client.post(
+        "/api/v1/customer/reviews",
+        headers=headers,
+        json=review_payload,
+    )
+    assert created.status_code == 201
+    assert created.json()["data"]["appointment_id"] == appointment_id
+
+    reviews = client.get(
+        "/api/v1/customer/reviews",
+        headers=headers,
+        params={"mine_only": "true"},
+    )
+    assert reviews.status_code == 200
+    assert reviews.json()["data"]["items"][0]["appointment_id"] == appointment_id
+
+    duplicate = client.post(
+        "/api/v1/customer/reviews",
+        headers=headers,
+        json=review_payload,
+    )
+    assert duplicate.status_code == 409

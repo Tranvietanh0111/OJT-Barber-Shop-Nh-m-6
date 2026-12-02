@@ -1,4 +1,3 @@
-// Phụ trách: Trần Việt Anh – Thiết lập Router và Route Layout (Đã chuẩn hóa & fix lỗi)
 import { Routes, Route } from "react-router-dom";
 import ProtectedRoute from "./ProtectedRoute";
 
@@ -13,12 +12,12 @@ import NotFoundPage from "../pages/common/NotFoundPage";
 import AppDashboard from "../pages/common/AppDashboard";
 import TermsPolicyPage from "../pages/common/TermsPolicyPage";
 
-// Auth Pages (Thiều Tiến Dũng)
+// Auth Pages
 import LoginPage from "../pages/auth/LoginPage";
 import RegisterPage from "../pages/auth/RegisterPage";
 import ForgotPasswordPage from "../pages/auth/ForgotPasswordPage";
 
-// Customer Pages (Lương Trọng Đạt)
+// Customer Pages
 import HomePage from "../pages/customer/HomePage";
 import ServiceListPage from "../pages/customer/ServiceListPage";
 import ServiceDetailPage from "../pages/customer/ServiceDetailPage";
@@ -36,7 +35,7 @@ import ConfirmBookingPage from "../pages/booking/ConfirmBookingPage";
 import BookingResultPage from "../pages/booking/BookingResultPage";
 import ScheduleCalendarPage from "../pages/booking/ScheduleCalendarPage";
 
-// Admin Pages (Trần Văn Thắng)
+// Admin Pages
 import AdminDashboard from "../pages/admin/AdminDashboard";
 import UserManagement from "../pages/admin/UserManagement";
 import BarberManagement from "../pages/admin/BarberManagement";
@@ -45,7 +44,7 @@ import AppointmentManagement from "../pages/admin/AppointmentManagement";
 import InvoiceManagement from "../pages/admin/InvoiceManagement";
 import RevenueStats from "../pages/admin/RevenueStats";
 
-// Barber Pages (Vũ Quốc Khánh)
+// Barber Pages
 import BarberDashboard from "../pages/barber/BarberDashboard";
 import BarberAppointments from "../pages/barber/BarberAppointments";
 import BarberProfile from "../pages/barber/BarberProfile";
@@ -55,7 +54,6 @@ import BarberEarnings from "../pages/barber/BarberEarnings";
 export default function AppRoutes() {
   return (
     <Routes>
-      {/* 1. Public & Customer Routes */}
       <Route element={<MainLayout />}>
         <Route path="/" element={<HomePage />} />
         <Route path="/overview" element={<AppDashboard />} />
@@ -71,7 +69,6 @@ export default function AppRoutes() {
         <Route path="/privacy" element={<TermsPolicyPage />} />
         <Route path="/terms" element={<TermsPolicyPage />} />
 
-        {/* Luồng Đặt lịch */}
         <Route path="/booking/service" element={<SelectServicePage />} />
         <Route path="/booking/barber" element={<SelectBarberPage />} />
         <Route path="/booking/slot" element={<SelectSlotPage />} />
@@ -80,14 +77,12 @@ export default function AppRoutes() {
         <Route path="/schedule" element={<ScheduleCalendarPage />} />
       </Route>
 
-      {/* 2. Authentication Routes */}
       <Route element={<AuthLayout />}>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       </Route>
 
-      {/* 3. Admin Management Routes */}
       <Route element={<ProtectedRoute roles={["admin"]} />}>
         <Route element={<AdminLayout />}>
         <Route path="/admin" element={<AdminDashboard />} />
@@ -100,7 +95,6 @@ export default function AppRoutes() {
         </Route>
       </Route>
 
-      {/* 4. Barber Portal Routes */}
       <Route element={<ProtectedRoute roles={["barber", "admin"]} />}>
         <Route element={<BarberLayout />}>
         <Route path="/barber" element={<BarberDashboard />} />
@@ -111,7 +105,6 @@ export default function AppRoutes() {
         </Route>
       </Route>
 
-      {/* 5. Fallback 404 Not Found Route (bọc trong MainLayout) */}
       <Route element={<MainLayout />}>
         <Route path="*" element={<NotFoundPage />} />
       </Route>

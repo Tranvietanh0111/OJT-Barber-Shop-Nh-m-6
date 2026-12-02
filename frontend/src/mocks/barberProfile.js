@@ -1,4 +1,4 @@
-// Dữ liệu mẫu hồ sơ Barber (Sprint 2)
+// Dữ liệu mẫu hồ sơ Barber.
 export const SPECIALTY_OPTIONS = [
     "Cắt tóc nam",
     "Fade / Undercut",

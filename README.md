@@ -1,7 +1,7 @@
     # BarberHub – Hệ thống quản lý Barber Shop
 
     Dự án nhóm 3 tuần (15 ngày làm việc), 7 thành viên.
-    Công nghệ: ReactJS (Vite), FastAPI, MySQL, SQLAlchemy, JWT, bcrypt.
+    Công nghệ: ReactJS (Vite), FastAPI, MySQL, SQLAlchemy, JWT, PBKDF2-SHA256.
 
     ## Cấu trúc thư mục
 
@@ -31,35 +31,40 @@
     └── CONTRIBUTING.md      quy tắc Git
     ```
 
-    ## Chạy dự án
+    ## Chạy dự án local (Windows)
 
-    **Database**
-    ```bash
-    docker compose up -d
-    ```
-    MySQL trong cấu hình Compose dùng mật khẩu `root` cho volume mới. Nếu volume MySQL
-    đã được khởi tạo trước đó, hãy đặt `DATABASE_URL` trong `backend/.env` theo mật khẩu
-    thực tế của volume. Backend sẽ báo lỗi và dừng nếu không kết nối được MySQL; không
-    tự chuyển sang SQLite. Mở `http://localhost:8000/` và xác nhận `db_backend` là `mysql`.
+    BarberHub dùng MySQL cài trên máy; không cần Docker. Hướng dẫn cài đặt đầy đủ,
+    cấu hình Vercel và checklist demo nằm tại [docs/DEMO_SETUP.md](docs/DEMO_SETUP.md).
+    Backend sẽ báo lỗi nếu không kết nối được MySQL thay vì tự chuyển sang SQLite.
+    Sau khi khởi động, mở `http://localhost:8000/` và xác nhận `db_backend` là `mysql`.
 
-    **Backend**
-    ```bash
-    cd backend
-    python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
-    pip install -r requirements.txt
-    cp .env.example .env
-    uvicorn app.main:app --reload
-    ```
-    Mở http://localhost:8000/docs để xem Swagger.
+    1. Cấu hình `backend\.env` từ `backend\.env.example`, sau đó khởi tạo MySQL:
+       ```powershell
+       Set-Location backend
+       py -m venv .venv
+       .\.venv\Scripts\Activate.ps1
+       python -m pip install -r requirements.txt
+       Copy-Item .env.example .env
+       # Sửa DATABASE_URL và SECRET_KEY trong .env trước khi chạy:
+       python init_mysql.py
+       uvicorn app.main:app --reload
+       ```
+       Swagger: http://localhost:8000/docs
 
-    **Frontend**
-    ```bash
-    cd frontend
-    npm install
-    cp .env.example .env
-    npm run dev
-    ```
-    Mở http://localhost:5173.
+    2. Mở terminal khác để chạy frontend:
+       ```powershell
+       Set-Location frontend
+       npm ci
+       Copy-Item .env.example .env
+       npm run dev
+       ```
+       Ứng dụng: http://localhost:5173
+
+    3. Slide trình bày: [docs/DEMO_SLIDES.html](docs/DEMO_SLIDES.html).
+       Có thể mở bằng trình duyệt, dùng phím mũi tên để chuyển trang hoặc in/lưu PDF.
+
+    Frontend triển khai Vercel với thư mục gốc `frontend`; backend và MySQL vẫn chạy
+    trên máy demo theo [hướng dẫn nghiệm thu](docs/DEMO_SETUP.md).
 
     ## Phân công (mỗi người một phần riêng)
 

@@ -1,4 +1,3 @@
-// Phụ trách: Trần Việt Anh – ErrorState
 export default function ErrorState({
   title = "Không thể tải dữ liệu",
   message = "Đã xảy ra lỗi trong quá trình kết nối đến máy chủ. Vui lòng kiểm tra lại kết nối mạng hoặc thử lại sau.",

@@ -1,5 +1,3 @@
-// Phụ trách: Lương Trọng Đạt - Customer Module
-// Route: / (Trang chủ khách hàng BarberHub - Tích hợp đầy đủ Giao diện, Dữ liệu & Phong cách Royal Gold)
 import { Link } from "react-router-dom";
 import { LineIcon } from "../../components/Header";
 import useBookableBarbers from "../../hooks/useBookableBarbers";
@@ -114,7 +112,6 @@ export default function HomePage() {
 
   return (
     <div className="cust-home-wrap">
-      {/* Self-contained CSS styles for Customer Home Page */}
       <style>{`
         .cust-home-wrap {
           max-width: 1240px;
@@ -661,7 +658,6 @@ export default function HomePage() {
         }
       `}</style>
 
-      {/* 1. HERO BANNER */}
       <section className="cust-hero">
         <div className="cust-hero-content">
           <div className="cust-hero-badge">
@@ -720,7 +716,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 2. FEATURED SERVICES */}
       <section style={{ marginBottom: "56px" }}>
         <div className="cust-sec-header">
           <div>
@@ -765,7 +760,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 3. MASTER BARBERS */}
       <section style={{ marginBottom: "56px" }}>
         <div className="cust-sec-header">
           <div>
@@ -824,7 +818,6 @@ export default function HomePage() {
         )}
       </section>
 
-      {/* 4. BOOKING STEPS */}
       <section className="cust-steps-box">
         <div style={{ textAlign: "center", maxWidth: "600px", margin: "0 auto 32px" }}>
           <span className="cust-tag">Quy Trình Đơn Giản</span>
@@ -844,7 +837,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 5. CUSTOMER REVIEWS */}
       <section>
         <div className="cust-sec-header">
           <div>

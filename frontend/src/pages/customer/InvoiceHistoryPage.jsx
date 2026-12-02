@@ -1,12 +1,10 @@
-// Phụ trách: Lương Trọng Đạt - Customer Module
-// Route: /my-invoices (Lịch sử hóa đơn điện tử & chi tiêu của khách hàng - Tích hợp đầy đủ Giao diện, Xem E-Invoice & Phong cách Royal Gold)
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import client from "../../api/client";
 
 export default function InvoiceHistoryPage() {
   const [selectedInvoice, setSelectedInvoice] = useState(null);
-
-  const invoices = [
+  const [invoices, setInvoices] = useState([
     {
       id: "inv-1",
       code: "INV-98214",
@@ -63,11 +61,37 @@ export default function InvoiceHistoryPage() {
       paymentMethod: "VietQR (VCB)",
       badgeType: "emerald"
     }
-  ];
+  ]);
+
+  useEffect(() => {
+    const loadInvoices = async () => {
+      try {
+        const res = await client.get("/customer/invoices");
+        const items = res?.data?.items || [];
+        if (!items.length) return;
+        setInvoices(items.map((inv) => ({
+          id: inv.id,
+          code: inv.invoice_code,
+          date: inv.created_at ? inv.created_at.slice(0, 10).split("-").reverse().join("/") : "",
+          time: inv.created_at && inv.created_at.includes("T") ? inv.created_at.slice(11, 16) : "",
+          service: inv.service_name || inv.appointment_code || "Dịch vụ BarberHub",
+          barber: inv.barber_name || "BarberHub",
+          chair: "Ghế BarberHub",
+          subtotal: `${Number(inv.subtotal || 0).toLocaleString("vi-VN")} đ`,
+          discount: `-${Number(inv.discount || 0).toLocaleString("vi-VN")} đ`,
+          total: `${Number(inv.total_amount || 0).toLocaleString("vi-VN")} đ`,
+          paymentMethod: inv.payment_method || "Tiền mặt",
+          badgeType: inv.payment_status === "paid" ? "emerald" : inv.payment_status === "unpaid" ? "neutral" : "blue",
+        })));
+      } catch {
+        // Giữ dữ liệu minh họa khi backend chưa có hóa đơn.
+      }
+    };
+    loadInvoices();
+  }, []);
 
   return (
     <div className="cust-invoice-wrap">
-      {/* Self-contained CSS styles for Invoice History Page */}
       <style>{`
         .cust-invoice-wrap {
           max-width: 1240px;
@@ -84,7 +108,7 @@ export default function InvoiceHistoryPage() {
           align-items: flex-end;
           flex-wrap: wrap;
           gap: 16px;
-          border-bottom: 1px solid #232736;
+          border-bottom: 1px solid var(--border-medium);
           padding-bottom: 24px;
           margin-bottom: 32px;
         }
@@ -386,7 +410,6 @@ export default function InvoiceHistoryPage() {
         }
       `}</style>
 
-      {/* HEADER */}
       <div className="cust-header">
         <div>
           <span className="cust-header-tag">Hóa Đơn Điện Tử</span>
@@ -399,7 +422,6 @@ export default function InvoiceHistoryPage() {
         </Link>
       </div>
 
-      {/* 3 SUMMARY METRICS */}
       <div className="cust-metrics-grid">
         <div className="cust-metric-card">
           <div className="cust-metric-lbl">Tổng Chi Tiêu Năm 2026</div>
@@ -420,7 +442,6 @@ export default function InvoiceHistoryPage() {
         </div>
       </div>
 
-      {/* INVOICES TABLE */}
       <div className="cust-table-card">
         <div className="cust-table-responsive">
           <table className="cust-table">
@@ -473,7 +494,6 @@ export default function InvoiceHistoryPage() {
         </div>
       </div>
 
-      {/* ELECTRONIC INVOICE MODAL */}
       {selectedInvoice && (
         <div className="cust-modal-backdrop" onClick={() => setSelectedInvoice(null)}>
           <div className="cust-receipt-modal" onClick={(e) => e.stopPropagation()}>

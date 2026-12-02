@@ -1,4 +1,3 @@
-// Phụ trách: Thiều Tiến Dũng
 import RegisterForm from "../../components/RegisterForm.jsx";
 
 export default function RegisterPage() {

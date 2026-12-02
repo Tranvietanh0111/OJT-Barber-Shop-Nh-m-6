@@ -1,4 +1,3 @@
-// Phụ trách: Trần Việt Anh – LoadingSpinner
 export default function LoadingSpinner({ text = "Đang tải dữ liệu...", fullScreen = false }) {
   const content = (
     <div style={{

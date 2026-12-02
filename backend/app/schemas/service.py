@@ -1,4 +1,4 @@
-"""Pydantic schemas cho `service` – phụ trách: Vũ Quốc Khánh."""
+"""Pydantic schemas cho `service`."""
 from decimal import Decimal
 from typing import List, Optional
 

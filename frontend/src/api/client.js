@@ -1,4 +1,3 @@
-// Phụ trách: Trần Việt Anh – API client dùng chung (Sprint 2 chuẩn bị & Sprint 3 tích hợp)
 import axios from "axios";
 
 const client = axios.create({

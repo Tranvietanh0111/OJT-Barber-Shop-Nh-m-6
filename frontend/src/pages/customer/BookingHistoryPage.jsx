@@ -1,8 +1,7 @@
-// Phụ trách: Lương Trọng Đạt - Customer Module (đồng bộ lịch hẹn với bookingStore / appointmentsApi)
-// Route: /my-bookings (Người vãng lai có thể xem, đổi giờ hoặc hủy lịch hẹn của mình)
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { appointmentsApi, formatDateVn, formatVnd } from "../admin/adminApi";
+import client from "../../api/client";
+import { formatDateVn, formatVnd } from "../admin/adminApi";
 
 const STATUS_MAP = {
   completed: "Xong",
@@ -12,52 +11,82 @@ const STATUS_MAP = {
   rejected: "Đã Hủy",
 };
 
+const mapBookings = (items) => items.map((app) => ({
+  id: app.id,
+  code: app.code || app.booking_code || "",
+  customer_name: app.customer_name,
+  customer_phone: app.customer_phone,
+  service: app.service_name,
+  barber: app.barber_name,
+  chair: "Khu BarberHub VIP",
+  branch: "Hàng Bạc, Hoàn Kiếm, Hà Nội",
+  time: app.time,
+  date: formatDateVn(app.date),
+  rawDate: app.date,
+  price: formatVnd(app.price ?? app.total_price ?? 0),
+  status: STATUS_MAP[app.status] || "Đã Đặt",
+  rawStatus: app.status,
+  canCancel: app.status === "pending" || app.status === "confirmed",
+}));
+
 export default function BookingHistoryPage() {
   const [filterTab, setFilterTab] = useState("all");
   const [searchPhone, setSearchPhone] = useState("");
   const [toastMessage, setToastMessage] = useState(null);
   const [bookings, setBookings] = useState([]);
+  const [loadError, setLoadError] = useState("");
 
-  const loadBookings = useCallback(async () => {
+  const loadBookings = useCallback(async (lookupQuery = "") => {
+    setLoadError("");
     try {
-      const res = await appointmentsApi.list();
-      const mapped = (res.items || []).map((app) => ({
-        id: app.id,
-        code: app.code,
-        customer_name: app.customer_name,
-        customer_phone: app.customer_phone,
-        service: app.service_name,
-        barber: app.barber_name,
-        chair: "Khu BarberHub VIP",
-        branch: "Hàng Bạc, Hoàn Kiếm, Hà Nội",
-        time: app.time,
-        date: formatDateVn(app.date),
-        rawDate: app.date,
-        price: formatVnd(app.price),
-        status: STATUS_MAP[app.status] || "Đã Đặt",
-        rawStatus: app.status,
-        canCancel: app.status === "pending" || app.status === "confirmed",
-      }));
-      setBookings(mapped);
-    } catch {
+      if (localStorage.getItem("access_token")) {
+        const res = await client.get("/customer/bookings");
+        const items = res?.data?.items || [];
+        setBookings(mapBookings(items));
+      } else if (lookupQuery.length >= 3) {
+        const res = await client.get("/appointments/lookup", { params: { query: lookupQuery } });
+        const items = res?.data?.items || [];
+        setBookings(mapBookings(items));
+      } else {
+        setBookings([]);
+      }
+    } catch (err) {
       setBookings([]);
+      setLoadError(err?.message || "Không thể tải lịch hẹn.");
     }
   }, []);
 
   useEffect(() => {
-    loadBookings();
+    if (localStorage.getItem("access_token")) loadBookings();
   }, [loadBookings]);
+
+  useEffect(() => {
+    if (localStorage.getItem("access_token")) return undefined;
+    const query = searchPhone.trim();
+    if (query.length < 3) {
+      setBookings([]);
+      return undefined;
+    }
+    const timer = setTimeout(() => loadBookings(query), 350);
+    return () => clearTimeout(timer);
+  }, [loadBookings, searchPhone]);
 
   const showToast = (msg) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 3000);
   };
 
-  const handleCancelBooking = async (bookingId, serviceName) => {
-    if (window.confirm(`Bạn có chắc muốn hủy lịch hẹn "${serviceName}"?`)) {
-      await appointmentsApi.updateStatus(bookingId, "cancelled");
-      await loadBookings();
-      showToast("Đã hủy lịch hẹn thành công!");
+  const handleCancelBooking = async (booking) => {
+    if (window.confirm(`Bạn có chắc muốn hủy lịch hẹn "${booking.service}"?`)) {
+      try {
+        await client.patch(`/appointments/${booking.id}/cancel`, null, {
+          params: { phone: booking.customer_phone, code: booking.code },
+        });
+        await loadBookings(localStorage.getItem("access_token") ? "" : searchPhone.trim());
+        showToast("Đã hủy lịch hẹn thành công!");
+      } catch (err) {
+        showToast(err?.message || "Không thể hủy lịch hẹn.");
+      }
     }
   };
 
@@ -79,7 +108,6 @@ export default function BookingHistoryPage() {
 
   return (
     <div className="cust-booking-history-wrap">
-      {/* Self-contained CSS styles for Booking History Page */}
       <style>{`
         .cust-booking-history-wrap {
           max-width: 1080px;
@@ -96,7 +124,7 @@ export default function BookingHistoryPage() {
           align-items: flex-end;
           flex-wrap: wrap;
           gap: 16px;
-          border-bottom: 1px solid #232736;
+          border-bottom: 1px solid var(--border-medium);
           padding-bottom: 24px;
           margin-bottom: 32px;
         }
@@ -416,7 +444,6 @@ export default function BookingHistoryPage() {
         }
       `}</style>
 
-      {/* TOAST NOTIFICATION */}
       {toastMessage && (
         <div className="cust-toast">
           <span>✓</span>
@@ -424,7 +451,6 @@ export default function BookingHistoryPage() {
         </div>
       )}
 
-      {/* HEADER */}
       <div className="cust-header">
         <div>
           <span className="cust-header-tag">Theo Dõi Cuộc Hẹn</span>
@@ -452,7 +478,6 @@ export default function BookingHistoryPage() {
           </Link>
         </div>
 
-        {/* FILTER TABS */}
         <div className="cust-filter-tabs">
           <button
             onClick={() => setFilterTab("all")}
@@ -481,14 +506,15 @@ export default function BookingHistoryPage() {
         </div>
       </div>
 
-      {/* BOOKING LIST CONTAINER */}
       <div className="cust-bookings-list">
         {filteredBookings.length === 0 ? (
           <div className="cust-empty-box">
             <div className="cust-empty-icon">📅</div>
             <h4 className="cust-empty-title">Chưa có lịch hẹn nào!</h4>
             <p className="cust-empty-desc">
-              Bạn chưa có lịch hẹn nào trong mục này. Hãy trải nghiệm dịch vụ tóc chuẩn quý ông ngay hôm nay.
+              {loadError || (localStorage.getItem("access_token") || searchPhone.trim().length >= 3
+                ? "Không tìm thấy lịch hẹn phù hợp."
+                : "Nhập số điện thoại hoặc mã lịch để tra cứu lịch hẹn.")}
             </p>
             <Link to="/booking/service" className="cust-btn-primary">
               <span>✂️</span>
@@ -547,7 +573,7 @@ export default function BookingHistoryPage() {
                 <div className="cust-bk-actions">
                   {b.canCancel && (
                     <button
-                      onClick={() => handleCancelBooking(b.id, b.service)}
+                      onClick={() => handleCancelBooking(b)}
                       className="cust-btn-action cust-btn-cancel"
                     >
                       Hủy Lịch Hẹn

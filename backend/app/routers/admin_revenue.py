@@ -1,4 +1,4 @@
-"""4. API Thống kê doanh thu (Revenue Statistics API – đọc Barber & Hóa đơn từ MySQL) – Phụ trách: Trần Văn Thắng."""
+"""API thống kê doanh thu từ dữ liệu Barber và hóa đơn trong MySQL."""
 from typing import Any, Dict, List
 
 from fastapi import APIRouter, Depends, Query

@@ -1,4 +1,4 @@
-"""Model schedule – phụ trách: Đỗ Ngọc Dân.
+"""Model schedule.
 Thiết kế theo ERD trong docs/ERD.md.
 """
 
@@ -25,5 +25,4 @@ class Schedule(Base):
 
     is_available = Column(Boolean, default=True)
 
-    # Quan hệ với Barber
     barber = relationship("Barber", back_populates="schedules")

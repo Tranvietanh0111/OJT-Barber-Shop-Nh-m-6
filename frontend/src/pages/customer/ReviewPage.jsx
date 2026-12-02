@@ -1,95 +1,106 @@
-// Phụ trách: Lương Trọng Đạt - Customer Module
-// Route: /reviews (Đánh giá dịch vụ & Cảm nhận khách hàng thực tế - Tích hợp đầy đủ Giao diện, Form gửi phản hồi & Phong cách Royal Gold)
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import client from "../../api/client";
 
 export default function ReviewPage() {
   const [ratingFilter, setRatingFilter] = useState("all");
   const [userRating, setUserRating] = useState(5);
-  const [selectedService, setSelectedService] = useState("Combo Cắt + Gội + Massage Đăng Quang");
-  const [selectedBarber, setSelectedBarber] = useState("Tuấn Master");
+  const [selectedAppointmentId, setSelectedAppointmentId] = useState("");
   const [commentText, setCommentText] = useState("");
   const [toastMessage, setToastMessage] = useState(null);
+  const [reviewsList, setReviewsList] = useState([]);
+  const [completedBookings, setCompletedBookings] = useState([]);
+  const [reviewSummary, setReviewSummary] = useState({
+    average_rating: 0,
+    total_reviews: 0,
+    breakdown: {},
+  });
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [loadError, setLoadError] = useState("");
 
-  const [reviewsList, setReviewsList] = useState([
-    {
-      id: "rev-1",
-      author: "Anh Hoàng Nam",
-      tier: "Khách VIP",
-      tierBadge: "gold",
-      date: "16/11/2026",
-      stars: 5,
-      service: "Cắt Fade Barber + Cạo Râu Khăn Nóng",
-      barber: "Tuấn Master",
-      comment: "Tuấn Master cắt cực kỳ tỉ mỉ! Hiệu ứng Skin Fade sắc nét, đường cạo viền chuẩn chỉ. Khăn nóng tinh dầu thảo mộc rất thư giãn, xứng đáng 5 sao cho chất lượng dịch vụ BarberHub.",
-      verified: true
-    },
-    {
-      id: "rev-2",
-      author: "Lê Minh Đức",
-      tier: "Khách Thân Thiết",
-      tierBadge: "blue",
-      date: "10/11/2026",
-      stars: 5,
-      service: "Uốn Xoăn Hàn Quốc Fly Texture",
-      barber: "Minh Barber",
-      comment: "Lần đầu uốn tóc nhưng Minh Barber tư vấn phom cực kỳ chuẩn soái ca. Tóc uốn xong bồng bềnh tự nhiên, không bị khô xơ da đầu. Salon phục vụ trà sen rất ngon!",
-      verified: true
-    },
-    {
-      id: "rev-3",
-      author: "Trần Quốc Bảo",
-      tier: "Khách Thân Thiết",
-      tierBadge: "blue",
-      date: "05/11/2026",
-      stars: 5,
-      service: "Nhuộm Màu / Tẩy Tóc Cao Cấp",
-      barber: "Hoàng Stylist",
-      comment: "Tẩy khói ở đây cực kỳ êm ái, hoàn toàn không bị xót rát da đầu như các tiệm khác. Màu lên sáng và bóng mượt, được tặng kèm gói hấp collagen thơm nức.",
-      verified: true
-    },
-    {
-      id: "rev-4",
-      author: "Phạm Văn Cường",
-      tier: "Khách Mới",
-      tierBadge: "neutral",
-      date: "28/10/2026",
-      stars: 4,
-      service: "Cắt Undercut Nam Chuẩn Barber",
-      barber: "Dũng Barber",
-      comment: "Dáng tóc cổ điển chuẩn form, thợ cắt nhiệt tình vui vẻ. Điểm trừ duy nhất là cuối tuần đông khách nên phải chờ thêm 5 phút dù đã đặt lịch trước.",
-      verified: true
+  const loadReviewData = useCallback(async () => {
+    setLoading(true);
+    setLoadError("");
+    try {
+      const [reviewsRes, bookingsRes, myReviewsRes] = await Promise.all([
+        client.get("/customer/reviews", { params: { limit: 100 } }),
+        client.get("/customer/bookings", { params: { status: "completed", limit: 100 } }),
+        client.get("/customer/reviews", { params: { mine_only: true, limit: 100 } }),
+      ]);
+      const items = reviewsRes?.data?.items || [];
+      const reviewedIds = new Set(
+        (myReviewsRes?.data?.items || []).map((review) => Number(review.appointment_id))
+      );
+      const eligibleBookings = (bookingsRes?.data?.items || []).filter(
+        (booking) => booking.status === "completed" && !reviewedIds.has(Number(booking.id))
+      );
+
+      setReviewsList(items.map((review) => ({
+        id: `rev-${review.id}`,
+        author: review.customer_name || "Khách hàng",
+        tier: review.customer_tier || "Khách hàng",
+        tierBadge: review.customer_tier === "VIP" ? "gold" : review.customer_tier === "Thân Thiết" ? "blue" : "neutral",
+        date: review.created_at ? review.created_at.slice(0, 10).split("-").reverse().join("/") : "Vừa xong",
+        stars: review.rating,
+        service: review.service_name || "Dịch vụ BarberHub",
+        barber: review.barber_name || "BarberHub",
+        comment: review.comment || "",
+        verified: review.verified || false,
+      })));
+      setReviewSummary(reviewsRes?.data?.summary || {
+        average_rating: 0,
+        total_reviews: 0,
+        breakdown: {},
+      });
+      setCompletedBookings(eligibleBookings);
+      setSelectedAppointmentId((current) =>
+        eligibleBookings.some((booking) => String(booking.id) === current)
+          ? current
+          : String(eligibleBookings[0]?.id || "")
+      );
+    } catch (err) {
+      setLoadError(err?.message || "Không thể tải dữ liệu đánh giá.");
+    } finally {
+      setLoading(false);
     }
-  ]);
+  }, []);
+
+  useEffect(() => {
+    loadReviewData();
+  }, [loadReviewData]);
 
   const showToast = (msg) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 3000);
   };
 
-  const handleReviewSubmit = (e) => {
+  const handleReviewSubmit = async (e) => {
     e.preventDefault();
-    if (!commentText.trim()) {
-      alert("Vui lòng nhập cảm nhận trải nghiệm của bạn!");
+    if (!selectedAppointmentId) {
+      showToast("Bạn cần có lịch đã hoàn thành và chưa được đánh giá.");
+      return;
+    }
+    if (commentText.trim().length < 3) {
+      showToast("Nội dung đánh giá cần có ít nhất 3 ký tự.");
       return;
     }
 
-    const newRev = {
-      id: "rev-" + Date.now(),
-      author: "Anh Hoàng Nam",
-      tier: "Khách VIP",
-      tierBadge: "gold",
-      date: "Vừa xong",
-      stars: userRating,
-      service: selectedService,
-      barber: selectedBarber,
-      comment: commentText.trim(),
-      verified: true
-    };
-
-    setReviewsList([newRev, ...reviewsList]);
-    setCommentText("");
-    showToast("Cảm ơn bạn đã gửi đánh giá trải nghiệm tại BarberHub!");
+    setSubmitting(true);
+    try {
+      await client.post("/customer/reviews", {
+        appointment_id: Number(selectedAppointmentId),
+        rating: userRating,
+        comment: commentText.trim(),
+      });
+      setCommentText("");
+      showToast("Cảm ơn bạn đã gửi đánh giá trải nghiệm tại BarberHub!");
+      await loadReviewData();
+    } catch (err) {
+      showToast(err?.message || "Không thể gửi đánh giá.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const filteredReviews = reviewsList.filter((r) => {
@@ -99,7 +110,6 @@ export default function ReviewPage() {
 
   return (
     <div className="cust-reviews-wrap">
-      {/* Self-contained CSS styles for Review Page */}
       <style>{`
         .cust-reviews-wrap {
           max-width: 1240px;
@@ -116,7 +126,7 @@ export default function ReviewPage() {
           align-items: flex-end;
           flex-wrap: wrap;
           gap: 16px;
-          border-bottom: 1px solid #232736;
+          border-bottom: 1px solid var(--border-medium);
           padding-bottom: 24px;
           margin-bottom: 32px;
         }
@@ -457,7 +467,6 @@ export default function ReviewPage() {
         }
       `}</style>
 
-      {/* TOAST NOTIFICATION */}
       {toastMessage && (
         <div className="cust-toast">
           <span>✓</span>
@@ -465,7 +474,6 @@ export default function ReviewPage() {
         </div>
       )}
 
-      {/* HEADER */}
       <div className="cust-header">
         <div>
           <span className="cust-header-tag">Cảm Nhận Thực Tế</span>
@@ -478,94 +486,67 @@ export default function ReviewPage() {
         </Link>
       </div>
 
-      {/* SUMMARY STATS HERO */}
       <div className="cust-summary-hero">
         <div className="cust-score-box">
-          <div className="cust-score-big">4.9</div>
-          <div className="cust-score-stars">★★★★★</div>
-          <div className="cust-score-count">248 đánh giá xác thực</div>
+          <div className="cust-score-big">{Number(reviewSummary.average_rating || 0).toFixed(1)}</div>
+          <div className="cust-score-stars">
+            {"★".repeat(Math.round(reviewSummary.average_rating || 0))}
+            {"☆".repeat(5 - Math.round(reviewSummary.average_rating || 0))}
+          </div>
+          <div className="cust-score-count">{reviewSummary.total_reviews} đánh giá xác thực</div>
         </div>
 
         <div className="cust-bars-list">
-          <div className="cust-bar-row">
-            <span className="cust-bar-lbl">5 sao</span>
-            <div className="cust-bar-track">
-              <div className="cust-bar-fill" style={{ width: "88%" }}></div>
-            </div>
-            <span className="cust-bar-pct">88%</span>
-          </div>
-
-          <div className="cust-bar-row">
-            <span className="cust-bar-lbl">4 sao</span>
-            <div className="cust-bar-track">
-              <div className="cust-bar-fill" style={{ width: "10%" }}></div>
-            </div>
-            <span className="cust-bar-pct">10%</span>
-          </div>
-
-          <div className="cust-bar-row">
-            <span className="cust-bar-lbl">3 sao</span>
-            <div className="cust-bar-track">
-              <div className="cust-bar-fill" style={{ width: "2%" }}></div>
-            </div>
-            <span className="cust-bar-pct">2%</span>
-          </div>
-
-          <div className="cust-bar-row">
-            <span className="cust-bar-lbl">2 sao</span>
-            <div className="cust-bar-track">
-              <div className="cust-bar-fill" style={{ width: "0%" }}></div>
-            </div>
-            <span className="cust-bar-pct">0%</span>
-          </div>
-
-          <div className="cust-bar-row">
-            <span className="cust-bar-lbl">1 sao</span>
-            <div className="cust-bar-track">
-              <div className="cust-bar-fill" style={{ width: "0%" }}></div>
-            </div>
-            <span className="cust-bar-pct">0%</span>
-          </div>
+          {[5, 4, 3, 2, 1].map((star) => {
+            const count = reviewSummary.breakdown?.[String(star)] || 0;
+            const percentage = reviewSummary.total_reviews
+              ? Math.round((count / reviewSummary.total_reviews) * 100)
+              : 0;
+            return (
+              <div className="cust-bar-row" key={star}>
+                <span className="cust-bar-lbl">{star} sao</span>
+                <div className="cust-bar-track">
+                  <div className="cust-bar-fill" style={{ width: `${percentage}%` }}></div>
+                </div>
+                <span className="cust-bar-pct">{percentage}%</span>
+              </div>
+            );
+          })}
         </div>
       </div>
 
-      {/* MAIN TWO COLUMN LAYOUT */}
       <div className="cust-two-col">
-        {/* Left Column: Review Form */}
         <div className="cust-form-box">
           <h3 className="cust-form-title">Gửi Đánh Giá Của Bạn</h3>
           <p className="cust-form-sub">Chia sẻ cảm nhận sau khi hoàn thành dịch vụ tại salon.</p>
+          {loadError && <p className="cust-form-sub" role="alert">{loadError}</p>}
 
           <form onSubmit={handleReviewSubmit}>
             <div className="cust-field">
-              <label className="cust-label">Dịch vụ đã sử dụng</label>
+              <label className="cust-label" htmlFor="review-appointment">Lịch đã hoàn thành</label>
               <select
-                value={selectedService}
-                onChange={(e) => setSelectedService(e.target.value)}
+                id="review-appointment"
+                value={selectedAppointmentId}
+                onChange={(e) => setSelectedAppointmentId(e.target.value)}
                 className="cust-select"
+                required
+                disabled={loading || completedBookings.length === 0}
               >
-                <option value="Combo Cắt + Gội + Massage Đăng Quang">Combo Cắt + Gội + Massage Đăng Quang</option>
-                <option value="Cắt Tóc Nam Chuẩn Barber">Cắt Tóc Nam Chuẩn Barber</option>
-                <option value="Uốn Xoăn Hàn Quốc / Fly / Texture">Uốn Xoăn Hàn Quốc / Fly / Texture</option>
-                <option value="Nhuộm Màu / Tẩy Tóc Cao Cấp">Nhuộm Màu / Tẩy Tóc Cao Cấp</option>
-                <option value="Cạo Râu & Mặt Khăn Nóng Classic">Cạo Râu & Mặt Khăn Nóng Classic</option>
-                <option value="Tẩy Tế Bào Chết & Trị Gàu Da Đầu">Tẩy Tế Bào Chết & Trị Gàu Da Đầu</option>
+                <option value="">
+                  {loading ? "Đang tải lịch hoàn thành..." : "Chọn lịch chưa đánh giá"}
+                </option>
+                {completedBookings.map((booking) => (
+                  <option value={booking.id} key={booking.id}>
+                    {booking.service_name} - {booking.barber_name} ({booking.date} {booking.time})
+                  </option>
+                ))}
               </select>
             </div>
-
-            <div className="cust-field">
-              <label className="cust-label">Master Barber thực hiện</label>
-              <select
-                value={selectedBarber}
-                onChange={(e) => setSelectedBarber(e.target.value)}
-                className="cust-select"
-              >
-                <option value="Tuấn Master">Tuấn Master (Fade & Cạo Classic)</option>
-                <option value="Minh Barber">Minh Barber (Uốn Texture & Sidepart)</option>
-                <option value="Hoàng Stylist">Hoàng Stylist (Nhuộm & Phối Màu)</option>
-                <option value="Dũng Barber">Dũng Barber (Phom Cổ Điển)</option>
-              </select>
-            </div>
+            {!loading && completedBookings.length === 0 && (
+              <p className="cust-form-sub">
+                Bạn chưa có lịch hoàn thành chưa được đánh giá.
+              </p>
+            )}
 
             <div className="cust-field">
               <label className="cust-label">Chấm điểm chất lượng</label>
@@ -589,48 +570,47 @@ export default function ReviewPage() {
                 value={commentText}
                 onChange={(e) => setCommentText(e.target.value)}
                 className="cust-textarea"
+                minLength={3}
                 required
               />
             </div>
 
-            <button type="submit" className="cust-btn-primary">
+            <button
+              type="submit"
+              className="cust-btn-primary"
+              disabled={loading || submitting || completedBookings.length === 0}
+            >
               <span>⭐</span>
-              <span>Gửi Đánh Giá Ngay</span>
+              <span>{submitting ? "Đang gửi..." : "Gửi Đánh Giá Ngay"}</span>
             </button>
           </form>
         </div>
 
-        {/* Right Column: Reviews List with Filters */}
         <div>
           <div className="cust-pills-row">
             <button
               onClick={() => setRatingFilter("all")}
               className={`cust-pill-btn ${ratingFilter === "all" ? "active" : ""}`}
             >
-              Tất Cả ({reviewsList.length})
+              Tất Cả ({reviewSummary.total_reviews})
             </button>
-            <button
-              onClick={() => setRatingFilter("5")}
-              className={`cust-pill-btn ${ratingFilter === "5" ? "active" : ""}`}
-            >
-              5 Sao
-            </button>
-            <button
-              onClick={() => setRatingFilter("4")}
-              className={`cust-pill-btn ${ratingFilter === "4" ? "active" : ""}`}
-            >
-              4 Sao
-            </button>
-            <button
-              onClick={() => setRatingFilter("3")}
-              className={`cust-pill-btn ${ratingFilter === "3" ? "active" : ""}`}
-            >
-              3 Sao
-            </button>
+            {[5, 4, 3, 2, 1].map((star) => (
+              <button
+                key={star}
+                onClick={() => setRatingFilter(String(star))}
+                className={`cust-pill-btn ${ratingFilter === String(star) ? "active" : ""}`}
+              >
+                {star} Sao ({reviewSummary.breakdown?.[String(star)] || 0})
+              </button>
+            ))}
           </div>
 
           <div className="cust-reviews-list">
-            {filteredReviews.map((r) => (
+            {loading ? <p className="cust-form-sub">Đang tải đánh giá...</p> : filteredReviews.length === 0 ? (
+              <p className="cust-form-sub">
+                {loadError || "Chưa có đánh giá nào phù hợp."}
+              </p>
+            ) : filteredReviews.map((r) => (
               <div key={r.id} className="cust-rev-card">
                 <div className="cust-rev-top">
                   <div className="cust-rev-author-box">

@@ -1,4 +1,3 @@
-// Phụ trách: Trần Việt Anh – Dashboard tổng quan cấp ứng dụng (Tone Vàng Đen Luxury)
 import { useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -101,71 +100,8 @@ export default function AppDashboard() {
     { name: "Phục hồi tóc & Chăm sóc da đầu", percent: 12, color: "#3b82f6" }
   ];
 
-  // Danh mục module Sprint 2
-  const sprintModules = [
-    {
-      title: "Giao diện Khách hàng (Customer)",
-      owner: "Lương Trọng Đạt",
-      links: [
-        { label: "Trang chủ", to: "/" },
-        { label: "Danh sách dịch vụ", to: "/services" },
-        { label: "Đội ngũ Barber", to: "/barbers" },
-        { label: "Lịch sử đặt lịch", to: "/my-bookings" }
-      ]
-    },
-    {
-      title: "Đặt lịch & Lịch biểu (Booking)",
-      owner: "Vũ Anh Đức",
-      links: [
-        { label: "1. Chọn dịch vụ", to: "/booking/service" },
-        { label: "2. Chọn Barber", to: "/booking/barber" },
-        { label: "3. Chọn khung giờ", to: "/booking/slot" },
-        { label: "4. Xác nhận đặt", to: "/booking/confirm" }
-      ]
-    },
-    {
-      title: "Giao diện Thợ cắt tóc (Barber)",
-      owner: "Vũ Quốc Khánh",
-      links: [
-        { label: "Bàn làm việc Barber", to: "/barber" },
-        { label: "Lịch hẹn thợ", to: "/barber/appointments" },
-        { label: "Đánh giá từ khách", to: "/barber/reviews" },
-        { label: "Thu nhập cá nhân", to: "/barber/earnings" }
-      ]
-    },
-    {
-      title: "Giao diện Quản trị (Admin)",
-      owner: "Trần Văn Thắng",
-      links: [
-        { label: "Admin Dashboard", to: "/admin" },
-        { label: "Quản lý Người dùng", to: "/admin/users" },
-        { label: "Quản lý Dịch vụ", to: "/admin/services" },
-        { label: "Thống kê Doanh thu", to: "/admin/revenue" }
-      ]
-    },
-    {
-      title: "Xác thực & Bảo mật (Auth)",
-      owner: "Thiều Tiến Dũng",
-      links: [
-        { label: "Đăng nhập", to: "/login" },
-        { label: "Đăng ký thành viên", to: "/register" },
-        { label: "Quên mật khẩu", to: "/forgot-password" }
-      ]
-    },
-    {
-      title: "Nền tảng & Tích hợp (Foundation)",
-      owner: "Trần Việt Anh",
-      links: [
-        { label: "Trang lỗi 404", to: "/page-not-found-demo" },
-        { label: "Điều khoản & Bảo mật", to: "/privacy" },
-        { label: "Quy ước API & Checklist", to: "/overview" }
-      ]
-    }
-  ];
-
   return (
     <div className="container" style={{ paddingBottom: "48px" }}>
-      {/* Top Banner Header Tone Sáng */}
       <div style={{
         background: "linear-gradient(135deg, #fffdf7 0%, #eff6ff 45%, #fef2f2 100%)",
         border: "1px solid var(--gold-border)",
@@ -176,7 +112,6 @@ export default function AppDashboard() {
         position: "relative",
         overflow: "hidden"
       }}>
-        {/* Vệt sáng trang trí */}
         <div style={{
           position: "absolute",
           top: "-50px",
@@ -220,7 +155,6 @@ export default function AppDashboard() {
         </div>
       </div>
 
-      {/* KPI Cards Grid */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "18px" }}>
         <h2 style={{ fontSize: "20px", fontWeight: "800", color: "var(--text-primary)", display: "flex", alignItems: "center", gap: "8px" }}>
           <span style={{ color: "var(--gold-deep)" }}>📊</span> Chỉ Số Vận Hành Cốt Lõi (Dữ liệu mẫu)
@@ -273,14 +207,12 @@ export default function AppDashboard() {
         ))}
       </div>
 
-      {/* Analytics & Recent Bookings */}
       <div style={{
         display: "grid",
         gridTemplateColumns: "1.7fr 1fr",
         gap: "24px",
         marginBottom: "40px"
       }}>
-        {/* Cột trái: Lịch hẹn hôm nay */}
         <div className="card">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>
             <h3 style={{ fontSize: "18px", fontWeight: "800", color: "var(--text-primary)", display: "flex", alignItems: "center", gap: "8px" }}>
@@ -326,7 +258,6 @@ export default function AppDashboard() {
           </div>
         </div>
 
-        {/* Cột phải: Tỷ trọng dịch vụ */}
         <div className="card">
           <h3 style={{ fontSize: "18px", fontWeight: "800", color: "var(--text-primary)", marginBottom: "8px", display: "flex", alignItems: "center", gap: "8px" }}>
             <span>✂️</span> Tỷ Trọng Dịch Vụ
@@ -360,67 +291,6 @@ export default function AppDashboard() {
         </div>
       </div>
 
-      {/* Điều hướng nhanh các phân hệ Sprint 2 */}
-      <h2 style={{ fontSize: "20px", fontWeight: "800", marginBottom: "20px", color: "var(--text-primary)", display: "flex", alignItems: "center", gap: "8px" }}>
-        <span style={{ color: "var(--gold-deep)" }}>🚀</span> Điều Hướng Kiểm Thử 7 Phân Hệ Sprint 2
-      </h2>
-
-      <div style={{
-        display: "grid",
-        gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
-        gap: "20px"
-      }}>
-        {sprintModules.map((mod, index) => (
-          <div key={index} className="card" style={{ display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
-            <div>
-              <h4 style={{ fontSize: "16px", fontWeight: "800", color: "var(--text-primary)", marginBottom: "4px" }}>
-                {mod.title}
-              </h4>
-              <div style={{ fontSize: "12px", color: "var(--gold-deep)", fontWeight: "700", marginBottom: "16px" }}>
-                👤 Phụ trách: {mod.owner}
-              </div>
-
-              <ul style={{ listStyle: "none", display: "flex", flexDirection: "column", gap: "8px" }}>
-                {mod.links.map((link, lIdx) => (
-                  <li key={lIdx}>
-                    <Link
-                      to={link.to}
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        padding: "9px 14px",
-                        background: "#fffdf7",
-                        borderRadius: "var(--radius-sm)",
-                        fontSize: "13px",
-                        color: "var(--text-primary)",
-                        border: "1px solid var(--border-subtle)",
-                        fontWeight: "500",
-                        transition: "all 0.2s"
-                      }}
-                      onMouseEnter={(e) => {
-                        e.currentTarget.style.borderColor = "var(--gold-primary)";
-                        e.currentTarget.style.color = "var(--gold-deep)";
-                        e.currentTarget.style.background = "#eff6ff";
-                        e.currentTarget.style.transform = "translateX(3px)";
-                      }}
-                      onMouseLeave={(e) => {
-                        e.currentTarget.style.borderColor = "var(--border-subtle)";
-                        e.currentTarget.style.color = "var(--text-primary)";
-                        e.currentTarget.style.background = "#fffdf7";
-                        e.currentTarget.style.transform = "translateX(0)";
-                      }}
-                    >
-                      <span>{link.label}</span>
-                      <span style={{ fontSize: "11px", color: "var(--gold-primary)", fontWeight: "700" }}>{link.to} →</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        ))}
-      </div>
     </div>
   );
 }

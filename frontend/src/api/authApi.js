@@ -1,31 +1,3 @@
-/**
- * Sprint 2 - Ngày 10: Lớp API xác thực - các form chỉ gọi file này.
- * Sprint 3 - Ngày 11: nối backend thật (POST /auth/register, GET /auth/check-email).
- *
- * Chuyển giữa dữ liệu giả và backend thật bằng biến môi trường (frontend/.env):
- *   VITE_USE_MOCK=true    -> dùng mockAuth.js (mặc định, chạy được khi chưa có backend)
- *   VITE_USE_MOCK=false   -> gọi backend thật qua api/client.js (VITE_API_BASE_URL)
- *
- * HỢP ĐỒNG API ĐỀ XUẤT cho backend (routers/auth.py, prefix /api/v1):
- *   POST /auth/login            body { email, password }
- *        200 -> { access_token, user: { email, full_name, role } }
- *        401 -> sai email hoặc mật khẩu
- *   POST /auth/register         body { full_name, email, phone, password }
- *        201 -> { id, email }
- *        409 -> email đã tồn tại
- *   GET  /auth/check-email?email=...   200 -> { data: { email, available } }
- *   POST /auth/forgot-password  body { email }
- *        200 -> { message }
- *        404 -> email chưa đăng ký
- * Backend bọc kết quả dạng { success, message, data } và lỗi dạng
- * { success:false, error:{ code, message } } (docs/API_CONVENTIONS.md);
- * lớp này tự bóc lấy `data` nên form không cần biết.
- * `role` là một trong: "admin" | "barber" | "customer".
- *
- * Mọi hàm ném lỗi dạng { code, message } với code chuẩn của form:
- *   INVALID_CREDENTIALS | EMAIL_EXISTS | EMAIL_NOT_FOUND | NETWORK_ERROR | khác
- *   (backend trả EMAIL_ALREADY_EXISTS -> đổi thành EMAIL_EXISTS)
- */
 import {
   mockCheckEmail,
   mockForgotPassword,
@@ -127,6 +99,16 @@ export async function forgotPassword(email) {
     },
     () => mockForgotPassword(email),
     { HTTP_404: "EMAIL_NOT_FOUND" }
+  );
+}
+
+export async function changePassword(oldPassword, newPassword) {
+  const client = await getClient();
+  return unwrap(
+    await client.put("/auth/change-password", {
+      old_password: oldPassword,
+      new_password: newPassword,
+    })
   );
 }
 

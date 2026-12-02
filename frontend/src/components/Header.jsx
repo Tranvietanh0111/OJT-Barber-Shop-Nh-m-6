@@ -1,4 +1,3 @@
-// Phụ trách: Trần Việt Anh – Header dùng chung (Chuẩn 1 DÒNG DUY NHẤT, trải rộng cân đối)
 import { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
@@ -136,13 +135,11 @@ export default function Header() {
   return (
     <header className="site-header">
       <div className="header-inner">
-        {/* Brand Logo - Bên trái */}
         <Link to="/" className="brand-logo" onClick={() => setMobileMenuOpen(false)}>
           <div className="brand-icon"><LineIcon name="scissors" size={22} /></div>
           <div>Barber<span>Hub</span></div>
         </Link>
 
-        {/* Navigation Links - Ở giữa, 1 HÀNG DUY NHẤT KHÔNG XUỐNG DÒNG */}
         <nav className={`nav-menu ${mobileMenuOpen ? "open" : ""}`}>
           <NavLink
             to="/"
@@ -189,9 +186,7 @@ export default function Header() {
           </NavLink>
         </nav>
 
-        {/* User Actions - Bên phải */}
         <div className="header-actions">
-          {/* User state */}
           {user ? (
             <div style={{ display: "flex", alignItems: "center", gap: "10px", flexShrink: 0 }}>
               {user.role === "customer" ? (
@@ -228,7 +223,6 @@ export default function Header() {
             </div>
           )}
 
-          {/* Mobile Menu Toggle Button */}
           <button
             className="mobile-toggle"
             onClick={toggleMobileMenu}

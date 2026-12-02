@@ -1,5 +1,3 @@
-// Phụ trách: Trần Văn Thắng
-// Quản lý Barber – Đầy đủ Thêm, Sửa, Đổi trạng thái, Xóa, Tìm kiếm & Lọc (kết nối /api/v1/admin/barbers)
 import { useCallback, useEffect, useRef, useState } from "react";
 import { barbersApi } from "./adminApi";
 import { AdminAlert, ConfirmDeleteModal } from "./AdminUiHelpers";

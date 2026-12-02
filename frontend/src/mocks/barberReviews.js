@@ -1,4 +1,4 @@
-// Dữ liệu mẫu đánh giá của khách về Barber (Sprint 3)
+// Dữ liệu mẫu đánh giá của khách về Barber.
 export const barberReviewsMock = [
     { id: 1, customer: "Nguyễn Văn An", service: "Cắt tóc nam", rating: 5, date: "2026-11-18T10:30", comment: "Cắt rất gọn, đúng kiểu mình muốn. Anh thợ tư vấn nhiệt tình, sẽ quay lại." },
     { id: 2, customer: "Trần Minh Quân", service: "Cắt + gội", rating: 5, date: "2026-11-17T15:10", comment: "Massage gội đầu rất thư giãn, tóc cắt đều và đẹp." },

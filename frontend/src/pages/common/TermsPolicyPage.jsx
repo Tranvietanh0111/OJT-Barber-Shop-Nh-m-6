@@ -1,4 +1,3 @@
-// Phụ trách: Trần Việt Anh – Điều khoản & Chính sách (Tone Vàng Đen)
 import { Link } from "react-router-dom";
 
 export default function TermsPolicyPage() {

@@ -1,5 +1,5 @@
-// Phụ trách: Vũ Quốc Khánh – Hồ sơ Barber: xem/sửa, có validation (dữ liệu mẫu, Sprint 2)
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import client from "../../api/client";
 import { barberProfileMock, SPECIALTY_OPTIONS, SERVICE_OPTIONS } from "../../mocks/barberProfile";
 
 const MIN_BIO = 20;
@@ -127,6 +127,29 @@ export default function BarberProfile() {
   const [avatarError, setAvatarError] = useState("");
   const [notice, setNotice] = useState("");
 
+  useEffect(() => {
+    const loadProfile = async () => {
+      try {
+        const res = await client.get("/barber/profile");
+        const data = res?.data || res;
+        if (!data) return;
+        const mapped = {
+          fullName: data.full_name || "",
+          avatar: data.avatar || null,
+          bio: data.bio || "",
+          yearsExperience: String(data.experience ?? 0),
+          specialties: data.specialties || [],
+          services: data.service_ids || [],
+        };
+        setProfile(mapped);
+        setDraft(mapped);
+      } catch {
+        // Giữ dữ liệu mẫu khi backend chưa chạy.
+      }
+    };
+    loadProfile();
+  }, []);
+
   const errors = validate(draft);
   const showError = (field) => (touched[field] || submitted) && errors[field];
   const update = (field, value) => setDraft((d) => ({ ...d, [field]: value }));
@@ -181,13 +204,26 @@ export default function BarberProfile() {
     reader.readAsDataURL(file);
   };
 
-  const handleSave = (e) => {
+  const handleSave = async (e) => {
     e.preventDefault();
     setSubmitted(true);
     if (Object.keys(errors).length > 0) return;
-    setProfile({ ...draft, fullName: draft.fullName.trim(), bio: draft.bio.trim(), yearsExperience: draft.yearsExperience.trim() });
+    const next = { ...draft, fullName: draft.fullName.trim(), bio: draft.bio.trim(), yearsExperience: draft.yearsExperience.trim() };
+    try {
+      await client.put("/barber/profile", {
+        full_name: next.fullName,
+        bio: next.bio,
+        experience: Number(next.yearsExperience),
+        specialties: next.specialties,
+        service_ids: next.services,
+        avatar: next.avatar,
+      });
+      setNotice("✅ Đã lưu hồ sơ lên hệ thống.");
+    } catch {
+      setNotice("✅ Đã lưu tạm hồ sơ trên trình duyệt.");
+    }
+    setProfile(next);
     setEditing(false);
-    setNotice("✅ Đã lưu hồ sơ (dữ liệu mẫu, chưa gửi lên máy chủ)");
   };
 
   /* ---------- Chế độ xem ---------- */

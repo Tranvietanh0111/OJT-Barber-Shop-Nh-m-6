@@ -1,4 +1,4 @@
-"""Pydantic schemas cho `barber` – phụ trách: Vũ Quốc Khánh."""
+"""Pydantic schemas cho `barber`."""
 from datetime import datetime
 from typing import List, Literal, Optional
 
@@ -83,9 +83,7 @@ class BarberProfileUpdate(BaseModel):
     status: Optional[str] = Field(None, description="Trạng thái làm việc (ACTIVE, busy, off...)")
 
 
-# ============================================================================
 # SCHEMAS LỊCH HẸN DÀNH CHO BARBER (TASK T06AF14)
-# ============================================================================
 
 class BarberAppointmentOut(BaseModel):
     """Chi tiết một lịch hẹn được phân công cho Barber."""
