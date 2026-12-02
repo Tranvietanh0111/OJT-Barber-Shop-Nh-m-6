@@ -132,6 +132,47 @@ def test_register_and_immediately_login():
     assert new_login.status_code == 200
 
 
+def test_customer_profile_updates_the_authenticated_user():
+    client.post(
+        "/api/v1/auth/register",
+        json={
+            "full_name": "Khách Hàng",
+            "email": "profile@example.com",
+            "phone": "0912000111",
+            "password": "Password123",
+        },
+    )
+    login_res = client.post(
+        "/api/v1/auth/login",
+        json={"email": "profile@example.com", "password": "Password123"},
+    )
+    token = login_res.json()["data"]["access_token"]
+    headers = {"Authorization": f"Bearer {token}"}
+
+    unauthenticated = client.get("/api/v1/customer/profile")
+    assert unauthenticated.status_code == 401
+
+    profile = client.get("/api/v1/customer/profile", headers=headers)
+    assert profile.status_code == 200
+    assert profile.json()["data"]["email"] == "profile@example.com"
+
+    updated = client.put(
+        "/api/v1/customer/profile",
+        headers=headers,
+        json={"full_name": "Tên Đã Sửa", "phone": "0912000222"},
+    )
+    assert updated.status_code == 200
+    assert updated.json()["data"]["full_name"] == "Tên Đã Sửa"
+
+    db = SessionLocal()
+    try:
+        saved_user = db.query(User).filter(User.email == "profile@example.com").one()
+        assert saved_user.full_name == "Tên Đã Sửa"
+        assert saved_user.phone == "0912000222"
+    finally:
+        db.close()
+
+
 def test_login_invalid_and_forgot_password():
     bad = client.post("/api/v1/auth/login", json={"email": "admin@example.com", "password": "wrongpassword"})
     assert bad.status_code == 401

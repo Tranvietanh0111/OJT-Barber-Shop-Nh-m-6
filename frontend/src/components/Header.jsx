@@ -189,9 +189,25 @@ export default function Header() {
         <div className="header-actions">
           {user ? (
             <div style={{ display: "flex", alignItems: "center", gap: "10px", flexShrink: 0 }}>
-              <span style={{ color: "var(--text-primary)", fontSize: "14px", fontWeight: "600", whiteSpace: "nowrap" }}>
-                <LineIcon name="user" size={16} /> {user.full_name || user.email || "Thành viên"}
-              </span>
+              {user.role === "customer" ? (
+                <Link
+                  to="/profile"
+                  className="header-customer-profile"
+                  aria-label="Mở hồ sơ khách hàng"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  <span className="header-customer-avatar" aria-hidden="true">
+                    {(user.full_name || user.email || "K").trim().charAt(0).toUpperCase()}
+                  </span>
+                  <span className="header-customer-name">
+                    {user.full_name || user.email || "Thành viên"}
+                  </span>
+                </Link>
+              ) : (
+                <span style={{ color: "var(--text-primary)", fontSize: "14px", fontWeight: "600", whiteSpace: "nowrap" }}>
+                  <LineIcon name="user" size={16} /> {user.full_name || user.email || "Thành viên"}
+                </span>
+              )}
               <button onClick={handleLogout} className="btn btn-secondary btn-sm" style={{ whiteSpace: "nowrap" }}>
                 Đăng xuất
               </button>

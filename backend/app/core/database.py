@@ -1,4 +1,3 @@
-from pathlib import Path
 from urllib.parse import urlparse
 
 import pymysql
@@ -9,10 +8,7 @@ from app.core.config import settings
 
 Base = declarative_base()
 
-_LOCAL_SQLITE_PATH = Path(__file__).resolve().parents[2] / "barberhub_local.db"
-_LOCAL_SQLITE_URL = f"sqlite:///{_LOCAL_SQLITE_PATH.as_posix()}"
-
-DB_BACKEND = "sqlite"
+DB_BACKEND = "uninitialized"
 
 
 def _ensure_mysql_database(url: str) -> None:
@@ -41,7 +37,7 @@ def _ensure_mysql_database(url: str) -> None:
 
 
 def _build_engine():
-    """Ưu tiên kết nối MySQL theo DATABASE_URL; nếu MySQL chưa cấu hình đúng mật khẩu/chưa bật sẽ fallback SQLite."""
+    """Connect only to the database configured by DATABASE_URL; never silently change backends."""
     global DB_BACKEND
     url = settings.DATABASE_URL
     if url.startswith("sqlite"):
@@ -49,17 +45,12 @@ def _build_engine():
         return create_engine(url, connect_args={"check_same_thread": False})
 
     if url.startswith("mysql"):
-        try:
-            _ensure_mysql_database(url)
-            primary = create_engine(url, pool_pre_ping=True, connect_args={"connect_timeout": 2})
-            with primary.connect() as conn:
-                conn.execute(text("SELECT 1"))
-            DB_BACKEND = "mysql"
-            return primary
-        except Exception as exc:
-            print(f"[DB] Chưa kết nối được MySQL ({exc}). Tạm dùng SQLite cục bộ: {_LOCAL_SQLITE_PATH.name}")
-            DB_BACKEND = "sqlite"
-            return create_engine(_LOCAL_SQLITE_URL, connect_args={"check_same_thread": False})
+        _ensure_mysql_database(url)
+        primary = create_engine(url, pool_pre_ping=True, connect_args={"connect_timeout": 2})
+        with primary.connect() as conn:
+            conn.execute(text("SELECT 1"))
+        DB_BACKEND = "mysql"
+        return primary
 
     primary = create_engine(url, pool_pre_ping=True)
     DB_BACKEND = "other"

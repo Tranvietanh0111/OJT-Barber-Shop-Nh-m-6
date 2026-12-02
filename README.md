@@ -35,6 +35,8 @@
 
     BarberHub dùng MySQL cài trên máy; không cần Docker. Hướng dẫn cài đặt đầy đủ,
     cấu hình Vercel và checklist demo nằm tại [docs/DEMO_SETUP.md](docs/DEMO_SETUP.md).
+    Backend sẽ báo lỗi nếu không kết nối được MySQL thay vì tự chuyển sang SQLite.
+    Sau khi khởi động, mở `http://localhost:8000/` và xác nhận `db_backend` là `mysql`.
 
     1. Cấu hình `backend\.env` từ `backend\.env.example`, sau đó khởi tạo MySQL:
        ```powershell

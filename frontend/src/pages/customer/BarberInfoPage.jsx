@@ -1,79 +1,14 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import useBookableBarbers from "../../hooks/useBookableBarbers";
 
 export default function BarberInfoPage() {
   const [filter, setFilter] = useState("all");
-
-  const barbers = [
-    {
-      id: "barber-1",
-      name: "Tuấn Master",
-      role: "Chuyên Gia Fade & Cạo Classic",
-      specialty: "fade",
-      rating: "4.98",
-      reviewsCount: 210,
-      chairName: "Ghế VIP 01",
-      experience: "8 năm kinh nghiệm",
-      completedCuts: 142,
-      status: "Sẵn sàng",
-      isReady: true,
-      avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&auto=format&fit=crop&q=80",
-      bio: "Tốt nghiệp Học viện Barber Singapore. Bậc thầy kỹ thuật Skin Fade, Taper Fade và nghệ thuật cạo râu khăn nóng hoàng gia.",
-      strengths: ["Skin Fade sắc nét", "Cạo khăn nóng", "Phom doanh nhân"]
-    },
-    {
-      id: "barber-2",
-      name: "Minh Barber",
-      role: "Thợ Chính Uốn Texture & Sidepart",
-      specialty: "perm",
-      rating: "4.95",
-      reviewsCount: 184,
-      chairName: "Ghế 02",
-      experience: "6 năm kinh nghiệm",
-      completedCuts: 128,
-      status: "Đang cắt",
-      isReady: false,
-      avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&auto=format&fit=crop&q=80",
-      bio: "Được mệnh danh là 'phù thủy uốn phồng tóc nam'. Chuyên xử lý các loại tóc chỉa, xẹp, mang lại lọn xoăn tự nhiên bồng bềnh.",
-      strengths: ["Uốn Fly / Texture", "Ép side nếp tóc", "Sidepart hiện đại"]
-    },
-    {
-      id: "barber-3",
-      name: "Hoàng Stylist",
-      role: "Chuyên Gia Nhuộm & Phối Màu",
-      specialty: "color",
-      rating: "4.90",
-      reviewsCount: 120,
-      chairName: "Ghế 03",
-      experience: "5 năm kinh nghiệm",
-      completedCuts: 95,
-      status: "Sẵn sàng",
-      isReady: true,
-      avatar: "https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?w=400&auto=format&fit=crop&q=80",
-      bio: "Chuyên sâu về lý thuyết màu sắc và kỹ thuật nâng nền chuẩn châu Âu. Cam kết màu chuẩn tone, không xót rát và tóc suôn mượt.",
-      strengths: ["Nhuộm khói & xám", "Tẩy không rát da", "Phục hồi Keratin"]
-    },
-    {
-      id: "barber-4",
-      name: "Dũng Barber",
-      role: "Thợ Cắt Phom Cổ Điển",
-      specialty: "classic",
-      rating: "4.92",
-      reviewsCount: 110,
-      chairName: "Ghế 04",
-      experience: "7 năm kinh nghiệm",
-      completedCuts: 88,
-      status: "Sẵn sàng",
-      isReady: true,
-      avatar: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=400&auto=format&fit=crop&q=80",
-      bio: "Đam mê nét đẹp cổ điển quý ông thập niên 60s. Khắc họa chính xác các kiểu tóc Pompadour, Slick Back và Ivy League sang trọng.",
-      strengths: ["Cắt Pompadour", "Slick Back bóng bẩy", "Viền sắc sảo"]
-    }
-  ];
+  const { barbers, loading, error } = useBookableBarbers();
 
   const filteredBarbers = barbers.filter((b) => {
     if (filter === "all") return true;
-    return b.specialty === filter;
+    return b.status === filter;
   });
 
   return (
@@ -207,6 +142,14 @@ export default function BarberInfoPage() {
           object-fit: cover;
           border: 2px solid rgba(220, 38, 38, 0.4);
         }
+        .cust-avatar-initials {
+          display: grid;
+          place-items: center;
+          background: linear-gradient(135deg, #1f2937, #475569);
+          color: #ffffff;
+          font-size: 30px;
+          font-weight: 800;
+        }
         .cust-status-badge {
           position: absolute;
           bottom: -4px;
@@ -338,7 +281,7 @@ export default function BarberInfoPage() {
         <div>
           <span className="cust-header-tag">Đội Ngũ Tay Nghề Cao</span>
           <h1 className="cust-header-title">Master Barbers & Nghệ Nhân Tạo Mẫu</h1>
-          <p className="cust-header-sub">Mỗi người thợ tại BarberHub đều có từ 5 năm kinh nghiệm và chứng chỉ nghề quốc tế.</p>
+          <p className="cust-header-sub">Xem chuyên môn và trạng thái nhận lịch của đội ngũ Barber.</p>
         </div>
         <Link to="/booking/barber" className="cust-btn-primary">
           <span>📅</span>
@@ -354,76 +297,69 @@ export default function BarberInfoPage() {
           Tất Cả Thợ ({barbers.length})
         </button>
         <button
-          onClick={() => setFilter("fade")}
-          className={`cust-pill-btn ${filter === "fade" ? "active" : ""}`}
+          onClick={() => setFilter("available")}
+          className={`cust-pill-btn ${filter === "available" ? "active" : ""}`}
         >
-          Chuyên Fade & Classic
+          Sẵn sàng
         </button>
         <button
-          onClick={() => setFilter("perm")}
-          className={`cust-pill-btn ${filter === "perm" ? "active" : ""}`}
+          onClick={() => setFilter("busy")}
+          className={`cust-pill-btn ${filter === "busy" ? "active" : ""}`}
         >
-          Chuyên Uốn Tạo Phồng
-        </button>
-        <button
-          onClick={() => setFilter("color")}
-          className={`cust-pill-btn ${filter === "color" ? "active" : ""}`}
-        >
-          Chuyên Nhuộm Thời Trang
-        </button>
-        <button
-          onClick={() => setFilter("classic")}
-          className={`cust-pill-btn ${filter === "classic" ? "active" : ""}`}
-        >
-          Phom Cổ Điển Quý Ông
+          Đang phục vụ
         </button>
       </div>
 
+      {/* BARBERS GRID */}
+      {loading ? (
+        <div className="cust-barbers-grid" role="status">Đang tải danh sách Barber...</div>
+      ) : error ? (
+        <div className="cust-barbers-grid" role="alert">{error}</div>
+      ) : filteredBarbers.length === 0 ? (
+        <div className="cust-barbers-grid">Không có Barber phù hợp với trạng thái đã chọn.</div>
+      ) : (
       <div className="cust-barbers-grid">
         {filteredBarbers.map((b) => (
           <div key={b.id} className="cust-barber-card">
             <div>
               <div className="cust-avatar-box">
-                <img src={b.avatar} alt={b.name} className="cust-avatar" />
-                <span className={`cust-status-badge ${b.isReady ? "ready" : "busy"}`}>
-                  {b.status}
+                {b.avatar ? (
+                  <img src={b.avatar} alt={b.full_name} className="cust-avatar" />
+                ) : (
+                  <div className="cust-avatar cust-avatar-initials">
+                    {b.full_name.split(/\s+/).slice(-2).map((part) => part[0]).join("").toUpperCase()}
+                  </div>
+                )}
+                <span className={`cust-status-badge ${b.status === "available" ? "ready" : "busy"}`}>
+                  {b.status === "available" ? "Sẵn sàng" : "Đang phục vụ"}
                 </span>
               </div>
 
-              <h3 className="cust-barber-title">{b.name}</h3>
-              <p className="cust-barber-role">{b.role}</p>
+              <h3 className="cust-barber-title">{b.full_name}</h3>
+              <p className="cust-barber-role">{b.specialty || "Chuyên môn đang cập nhật"}</p>
 
               <div className="cust-barber-meta">
-                <span>★ <strong>{b.rating}</strong></span>
+                <span>★ <strong>{Number(b.rating || 0).toFixed(1)}</strong></span>
                 <span>•</span>
-                <span>{b.chairName}</span>
-                <span>•</span>
-                <span>{b.completedCuts} ca</span>
+                <span>{b.experience_years} năm kinh nghiệm</span>
               </div>
 
-              <p className="cust-barber-bio">{b.bio}</p>
-
-              <div className="cust-strengths-box">
-                {b.strengths.map((str, idx) => (
-                  <span key={idx} className="cust-strength-tag">
-                    ✓ {str}
-                  </span>
-                ))}
-              </div>
+              <p className="cust-barber-bio">{b.completed_orders} lượt phục vụ hoàn thành</p>
             </div>
 
             <div>
               <Link
-                to={`/booking/barber?barber=${encodeURIComponent(b.name)}`}
+                to={`/booking/barber?barberId=${encodeURIComponent(b.id)}`}
                 className="cust-btn-book-barber"
               >
                 <span>✂️</span>
-                <span>Đặt Ghế Với {b.name.split(" ")[0]}</span>
+                <span>Đặt Ghế Với {b.full_name.split(" ").slice(-1)[0]}</span>
               </Link>
             </div>
           </div>
         ))}
       </div>
+      )}
 
       <div className="cust-standards-box">
         <div style={{ textAlign: "center", maxWidth: "600px", margin: "0 auto 32px" }}>
